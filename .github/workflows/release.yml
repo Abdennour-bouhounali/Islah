@@ -72,6 +72,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Caches Gradle downloads between runs (fewer requests to Maven Central,
+      # which can answer "429 Too Many Requests" to GitHub's shared runners).
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.version.outputs.skip != 'true'
+
       - uses: subosito/flutter-action@v2
         if: steps.version.outputs.skip != 'true'
         with:
@@ -105,9 +110,17 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          flutter build apk --release \
-            --build-name=${{ steps.version.outputs.name }} \
-            --build-number=${{ steps.version.outputs.build }}
+          # Retried: dependency downloads sometimes fail with a temporary 429/5xx.
+          for attempt in 1 2 3; do
+            if flutter build apk --release \
+                --build-name=${{ steps.version.outputs.name }} \
+                --build-number=${{ steps.version.outputs.build }}; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "Build failed (attempt $attempt), retrying in 60 s..."
+            sleep 60
+          done
           cp build/app/outputs/flutter-apk/app-release.apk "SAV-v${{ steps.version.outputs.name }}.apk"
 
       - name: Publish the release
