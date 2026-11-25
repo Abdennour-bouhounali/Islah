@@ -1,0 +1,946 @@
+{
+  "@@locale": "fr",
+  "stReceived": "Reçu",
+  "stAtSoficlef": "Chez SOFICLEF",
+  "stMissing": "Non livré",
+  "stReady": "Prêt",
+  "stExchange": "Échangé",
+  "stNotRepaired": "Non réparé",
+  "stHg": "Hors garantie",
+  "stAvoir": "Avoir",
+  "stToResend": "À renvoyer",
+  "stDelivered": "Remis",
+  "fAll": "Tous",
+  "navHome": "Accueil",
+  "navTickets": "Appareils",
+  "navReady": "À remettre",
+  "navMore": "Plus",
+  "hello": "Bonjour,",
+  "qaNew": "Nouvelle réception",
+  "qaNewS": "d’un client",
+  "qaPick": "Envoi SOFICLEF",
+  "qaPickS": "{p0} à envoyer",
+  "qaRet": "Retour SOFICLEF",
+  "qaRetS": "{p0} chez SOFICLEF",
+  "qaReady": "Remise au client",
+  "qaReadyS": "{p0} en attente",
+  "where": "Où sont les appareils",
+  "ppReceived": "À envoyer",
+  "ppAt": "Chez SOFICLEF",
+  "ppHand": "À remettre",
+  "ppDeliv": "Remis",
+  "attn": "À traiter",
+  "attnS": "Non livrés · H.G · renvois · retards",
+  "recent": "Activité récente",
+  "seeAll": "Tout voir",
+  "search": "N°, nom, tél., référence",
+  "none": "Aucun résultat",
+  "cycleN": "Cycle {p0}",
+  "vUnits": "Par appareil",
+  "vRcps": "Par réception",
+  "nUnits": "{count, plural, =0{aucun appareil} one{{count} appareil} other{{count} appareils}}",
+  "bReceived": "En magasin, reçu {p0}. Partira à la prochaine visite SOFICLEF.",
+  "bAt": "Parti avec le bon {p0} le {p1}, remis à {p2}.",
+  "bMissing": "Marqué NO LIVRE dans le retour {p0}. À réclamer à SOFICLEF.",
+  "bReady": "Revenu réparé (REPAR) le {p0}. À tester avant de prévenir le client.",
+  "bReadyOk": "Testé, fonctionne. Prévenir puis remettre.",
+  "bExchange": "Échangé par SOFICLEF (ÉCHANGE) le {p0}. Prévenir et remettre l’appareil neuf.",
+  "bNotRepaired": "Revenu non réparé (NO REPAR) le {p0}. À rendre en l’état ou à renvoyer.",
+  "bHg": "Refusé hors garantie (H.G) le {p0}. Appeler le client : le reprendre ou accepter une réparation payante.",
+  "bAvoir": "Revenu en AVOIR le {p0}. À rendre au client.",
+  "bToResend": "Présélectionné au prochain envoi (cycle {p0}).",
+  "bDelivered": "Remis le {p0} à {p1}. Dossier clos.",
+  "secClient": "Client",
+  "secCycles": "Cycles chez SOFICLEF",
+  "secHist": "Historique",
+  "secProducts": "Produits",
+  "recvBy": "Reçu le {p0} · {p1}",
+  "recvOn": "Reçu le {p0}",
+  "sent": "Envoyé",
+  "came": "Revenu",
+  "rcpOf": "Réception {p0}",
+  "unitOf": "Appareil {p0} sur {p1} de cette réception",
+  "chkOk": "Testé : OK",
+  "chkKo": "Toujours en panne",
+  "shopOk": "Test : OK",
+  "shopKo": "Test : en panne",
+  "noCycles": "Pas encore envoyé",
+  "untested": "Non testé",
+  "aPickup": "Envoyer maintenant",
+  "aRet": "Saisir le retour",
+  "aNotify": "Prévenir",
+  "aDeliver": "Remettre",
+  "aDeliverN": "Remettre ({p0})",
+  "aResend": "Renvoyer",
+  "aResendPaid": "Réparation payante",
+  "aGiveback": "Rendre au client",
+  "aReopen": "Rapporté par le client",
+  "aCall": "Appeler",
+  "notified": "Prévenu",
+  "eRecv": "Reçu du client · réception {p0}",
+  "eSent": "Envoyé à SOFICLEF · bon {p0} · cycle {p1}",
+  "eRet": "Retour SOFICLEF : {p0} · {p1}",
+  "eMissing": "NO LIVRE dans le retour {p0}",
+  "eCheckOk": "Testé en magasin : fonctionne",
+  "eCheckKo": "Testé : toujours en panne",
+  "eNotify": "Client prévenu par {p0}",
+  "eDeliver": "Remis à {p0} · {p1}",
+  "eReopen": "Rapporté : dossier rouvert",
+  "eResend": "Mis en renvoi",
+  "viaWa": "WhatsApp",
+  "viaPhone": "téléphone",
+  "modePickup": "Au magasin",
+  "modeShipped": "Expédié",
+  "lCreate": "{units, plural, =0{n’a reçu aucun appareil de {customer} · {number}} one{a reçu {units} appareil de {customer} · {number}} other{a reçu {units} appareils de {customer} · {number}}}",
+  "lShip": "{units, plural, =0{a remis le bon {bon} (aucun appareil) à {agent}} one{a remis le bon {bon} ({units} appareil) à {agent}} other{a remis le bon {bon} ({units} appareils) à {agent}}}",
+  "lRet": "a saisi le retour {p0} : {p1} reçus, {p2} non livrés",
+  "lOk": "a testé {p0} : OK",
+  "lKo": "a testé {p0} : en panne",
+  "lNotify": "a prévenu le client de {p0} ({p1})",
+  "lDeliver": "a remis {p0} à {p1}",
+  "lReopen": "a rouvert {p0}",
+  "lResend": "a mis {p0} en renvoi",
+  "lUcreate": "a créé le compte {p0}",
+  "lUupdate": "a modifié le compte {p0}",
+  "lUdisable": "a désactivé {p0}",
+  "lUenable": "a réactivé {p0}",
+  "lUdelete": "a supprimé {p0}",
+  "lLogin": "s’est connecté",
+  "lCcreate": "a ajouté le client {p0}",
+  "tNew": "Nouvelle réception",
+  "cSearch": "Chercher le client : nom ou téléphone",
+  "newClient": "Nouveau client",
+  "change": "Changer",
+  "backSearch": "Chercher un client existant",
+  "prevDev": "{count, plural, =0{aucun appareil déjà} one{{count} appareil déjà} other{{count} appareils déjà}}",
+  "fName": "Nom complet",
+  "fPhone": "Téléphone",
+  "fWa": "Ce numéro a WhatsApp",
+  "fWil": "Wilaya",
+  "fCom": "Commune",
+  "pickCom": "— Choisir la commune —",
+  "dupPh": "Numéro déjà connu : {p0}",
+  "useIt": "Le choisir",
+  "lineN": "Produit {p0}",
+  "remove": "Retirer",
+  "fRef": "Référence produit",
+  "fQty": "Qté",
+  "fPhoto": "Photo",
+  "fFault": "Description de la panne",
+  "optional": "facultatif",
+  "addLine": "Ajouter un autre produit",
+  "sumLines": "{units} · {refs}",
+  "auto": "Date {p0} · N° automatique",
+  "recvBy2": "Reçu par : {p0}",
+  "saveRecv": "Enregistrer",
+  "errReq": "Complétez les champs requis",
+  "errClient": "Choisissez ou ajoutez un client",
+  "tDone": "Enregistré",
+  "doneH": "Réception enregistrée",
+  "doneTag": "Une étiquette par appareil :",
+  "waReceipt": "Envoyer le reçu par WhatsApp",
+  "newRcp": "Nouvelle réception",
+  "openRcp": "Ouvrir la réception",
+  "receiptMsg": "Bonjour {p0}, nous avons reçu vos appareils le {p1}. Réception n° {p2}\n{p3}\nNous vous contacterons dès qu’ils seront prêts.",
+  "sentOk": "Message envoyé",
+  "tPick": "Envoi à SOFICLEF",
+  "st1": "Appareils",
+  "st2": "Bon",
+  "st3": "Vérification",
+  "pkHelp": "Cochez ce que l’agent emporte. Cocher une réception coche tous ses appareils.",
+  "selAll": "Tout cocher",
+  "selNone": "Tout décocher",
+  "nSel": "{p0} sélectionné(s)",
+  "next": "Suivant",
+  "prev": "Retour",
+  "fBon": "N° du bon",
+  "fDate": "Date",
+  "fAgent": "Agent SOFICLEF",
+  "newAgent": "+ Nouvel agent",
+  "fFn": "Prénom",
+  "fLn": "Nom",
+  "fAphone": "Tél. de l’agent",
+  "scan": "Photographier le document",
+  "scanOk": "Photo du document jointe",
+  "errBon": "Saisissez le n° du bon",
+  "errDup": "Ce bon existe déjà",
+  "errAgent": "Complétez l’agent",
+  "errSel": "Cochez au moins un appareil",
+  "pkCmp": "Comparez avec le bon papier avant de confirmer.",
+  "cRef": "Réf.",
+  "cQty": "Qté",
+  "total": "Total",
+  "confirmShip": "Confirmer l’envoi",
+  "shipOk": "Bon {p0} enregistré",
+  "tShips": "Bons SOFICLEF",
+  "retOf": "{p0}/{p1} revenus",
+  "closed": "Soldé",
+  "tShip": "Bon {p0}",
+  "secUnits": "Appareils de ce bon",
+  "tRet": "Retour SOFICLEF",
+  "rs1": "Document",
+  "rs2": "Appareils",
+  "rs3": "Résumé",
+  "fDoc": "N° du document (si présent)",
+  "fBons": "Bons concernés",
+  "rtHelp": "Choisissez pour chaque appareil le statut du document. Le statut du groupe s’applique à toute la référence.",
+  "vleg": "REPAR réparé · NO REPAR non réparé · H.G hors garantie · AVOIR rendu au client · ÉCHANGE échange · NO LIVRE non livré",
+  "allOk": "Tout REPAR",
+  "iv": "Intervention",
+  "errBons": "Choisissez au moins un bon",
+  "errUnits": "Renseignez au moins un appareil",
+  "sumRest": "Restent chez SOFICLEF (non listés)",
+  "confirmRet": "Confirmer le retour",
+  "retOk": "Retour {p0} enregistré",
+  "tReady": "À remettre",
+  "fRep": "Réparés/échangés",
+  "fNrep": "Non réparés/H.G",
+  "fAvoir": "Avoirs",
+  "waiting": "attend depuis {p0}",
+  "tNotify": "Prévenir le client",
+  "msgHead": "Bonjour {p0}, concernant la réception {p1} :",
+  "msgTail": "Vous pouvez passer au magasin. Merci.",
+  "mwReady": "réparé",
+  "mwExchange": "échangé contre un neuf",
+  "mwNotRepaired": "non réparable",
+  "mwHg": "hors garantie, votre accord est nécessaire",
+  "mwAvoir": "revenu du centre (AVOIR), à récupérer",
+  "openWa": "Ouvrir WhatsApp et envoyer",
+  "byPhone": "Prévenu par téléphone",
+  "cancel": "Annuler",
+  "tDeliver": "Remise au client",
+  "fMode": "Mode de remise",
+  "fTo": "Nom du destinataire",
+  "fNote": "Note (facultatif)",
+  "confirmDel": "{count, plural, =0{Confirmer la remise de aucun appareil} one{Confirmer la remise de {count} appareil} other{Confirmer la remise de {count} appareils}}",
+  "delOk": "{count, plural, =0{aucun appareil remis} one{{count} appareil remis} other{{count} appareils remis}}",
+  "tKo": "Toujours en panne",
+  "koS": "L’appareil sera renvoyé à la prochaine visite. La note est gardée dans son cycle.",
+  "fWhat": "Quel problème ?",
+  "confirm": "Confirmer",
+  "tReopen": "Appareil rapporté",
+  "reopenS": "Le même dossier est rouvert et mis en renvoi. L’historique est conservé.",
+  "fReason": "Motif",
+  "okSaved": "Enregistré",
+  "tAlerts": "À traiter",
+  "alMissing": "NO LIVRE — à réclamer",
+  "alResend": "À renvoyer à la prochaine visite",
+  "alHg": "Hors garantie — décision du client",
+  "alLate": "Chez SOFICLEF depuis +14 jours",
+  "alUnc": "À remettre depuis +7 jours",
+  "alNone": "Rien à traiter",
+  "tJournal": "Journal",
+  "allUsers": "Tous",
+  "tUsers": "Comptes",
+  "rAdmin": "Admin",
+  "rAgent": "Agent commercial",
+  "active": "Actif",
+  "disabled": "Désactivé",
+  "you": "Vous",
+  "adminOnly": "Écran réservé à l’admin",
+  "tUnew": "Nouveau compte",
+  "tUedit": "Modifier le compte",
+  "fUser": "Identifiant",
+  "fRole": "Rôle",
+  "fPw": "Mot de passe provisoire",
+  "save": "Enregistrer",
+  "uDisable": "Désactiver",
+  "uEnable": "Réactiver",
+  "uDelete": "Supprimer le compte",
+  "delS": "{p0} ne pourra plus se connecter et disparaîtra de la liste. Ses opérations restent dans le journal.",
+  "errUn": "Identifiant déjà utilisé",
+  "mShips": "Bons SOFICLEF",
+  "mClients": "Clients",
+  "mLang": "Langue · اللغة",
+  "mLogout": "Déconnexion",
+  "cSearch2": "Nom, téléphone ou commune",
+  "loginS": "Suivi des réparations",
+  "fPass": "Mot de passe",
+  "login": "Se connecter",
+  "quick": "Connexion démo rapide",
+  "toastCall": "Ouverture du téléphone : {p0}",
+  "app": "S.A.V",
+  "wilaya16": "Alger",
+  "wilaya35": "Boumerdès",
+  "accountDisabled": "Ce compte est désactivé",
+  "errNetwork": "Pas de connexion Internet",
+  "errStale": "Le statut a changé, actualisez",
+  "errGeneric": "Une erreur est survenue, réessayez",
+  "stCancelled": "Annulé",
+  "@qaPickS": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@qaRetS": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@qaReadyS": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@cycleN": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bReceived": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bAt": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "@bMissing": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bReady": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bExchange": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bNotRepaired": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bHg": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bAvoir": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bToResend": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bDelivered": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@recvBy": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@recvOn": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@rcpOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@unitOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@aDeliverN": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@eRecv": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@eSent": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@eRet": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@eMissing": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@eNotify": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@eDeliver": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@lRet": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "@lOk": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lKo": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lNotify": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@lDeliver": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@lReopen": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lResend": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lUcreate": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lUupdate": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lUdisable": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lUenable": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lUdelete": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lCcreate": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@dupPh": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lineN": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@auto": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@recvBy2": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@receiptMsg": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      },
+      "p3": {
+        "type": "String"
+      }
+    }
+  },
+  "@nSel": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@shipOk": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@retOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@tShip": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@retOk": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@waiting": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@msgHead": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@delS": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@toastCall": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@nUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@prevDev": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@confirmDel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@delOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@lCreate": {
+    "placeholders": {
+      "units": {
+        "type": "int"
+      },
+      "customer": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "@lShip": {
+    "placeholders": {
+      "bon": {
+        "type": "String"
+      },
+      "units": {
+        "type": "int"
+      },
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "@sumLines": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      },
+      "refs": {
+        "type": "String"
+      }
+    }
+  },
+  "nRefs": "{count, plural, =0{aucune réf.} one{{count} réf.} other{{count} réf.}}",
+  "@nRefs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agoDays": "{count, plural, =0{aujourd’hui} other{il y a {count} j}}",
+  "@agoDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retry": "Réessayer",
+  "photoCamera": "Appareil photo",
+  "photoGallery": "Galerie",
+  "photoRemove": "Retirer la photo",
+  "doneBtn": "Terminé",
+  "leaveSend": "Quitter l’envoi ?",
+  "leaveRet": "Quitter le retour ?",
+  "leaveLost": "Les données saisies seront perdues.",
+  "leaveQuit": "Quitter",
+  "leaveStay": "Continuer",
+  "errStaleList": "Certains appareils ont changé, la liste est à jour. Vérifiez avant de confirmer.",
+  "pkSel": "{selected, plural, one{{selected} sur {total} sélectionné} other{{selected} sur {total} sélectionnés}}",
+  "@pkSel": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "errFuture": "La date ne peut pas être dans le futur",
+  "pkEmpty": "Aucun appareil n’attend l’envoi.",
+  "shipNotFound": "Bon introuvable",
+  "sumReceived": "{count, plural, =0{aucun reçu} one{{count} reçu} other{{count} reçus}}",
+  "@sumReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sumMissing": "{count, plural, =0{aucun manquant} one{{count} manquant} other{{count} manquants}}",
+  "@sumMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retSum": "{received}, {missing}",
+  "@retSum": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "untouchedN": "{count, plural, =0{Tous les appareils ont un statut} one{{count} appareil sans statut : reste chez SOFICLEF sans changement} other{{count} appareils sans statut : restent chez SOFICLEF sans changement}}",
+  "@untouchedN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unmatchedTitle": "Écrit sur le document sans dossier correspondant",
+  "unmatchedAdd": "Ajouter une ligne",
+  "unmatchedWarn": "{count, plural, one{{count} ligne du document sans dossier, enregistrée avec un avertissement.} other{{count} lignes du document sans dossier, enregistrées avec un avertissement.}}",
+  "@unmatchedWarn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pwMin": "{count, plural, one{{count} caractère minimum} other{{count} caractères minimum}}",
+  "@pwMin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errUserFormat": "3 à 20 caractères : a-z, 0-9, . _ -",
+  "errUserBad": "Identifiant invalide",
+  "errSelfAction": "Action impossible sur votre propre compte",
+  "ufSelfNote": "Vous ne pouvez ni changer votre rôle, ni désactiver ou supprimer votre propre compte.",
+  "ufHandoverNote": "Remettez ce mot de passe à l’agent. Il pourra le changer après sa connexion.",
+  "ufNoResetNote": "L’admin ne peut pas réinitialiser un mot de passe. En cas d’oubli, désactivez le compte et créez-en un nouveau, ou l’utilisateur le change lui-même une fois connecté.",
+  "custReceptions": "{count, plural, one{{count} réc.} other{{count} réc.}}",
+  "@custReceptions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rcpWord": "Réception",
+  "listCapped": "Les {limit} plus récents sont affichés. Affinez la recherche pour voir le reste.",
+  "@listCapped": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "aCancel": "Annuler : le client l’a repris",
+  "tCancelFile": "Annuler le dossier",
+  "cancelS": "Le client reprend son appareil avant l’envoi. Le dossier reste archivé, rien n’est supprimé.",
+  "bCancelled": "Dossier annulé : repris par le client avant l’envoi.",
+  "resendS": "Le client accepte de renvoyer l’appareil. Il sera présélectionné au prochain envoi.",
+  "rcpTagHint": "Écrivez chaque numéro sur l’étiquette de l’appareil correspondant.",
+  "faultNoStart": "Ne démarre pas",
+  "faultBattery": "Batterie",
+  "faultMechanism": "Mécanisme",
+  "faultBoard": "Carte électronique",
+  "faultCharger": "Chargeur",
+  "lNeutral": "Action sur {label}",
+  "@lNeutral": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "lCancel": "a annulé {label}",
+  "@lCancel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "eCancel": "a annulé le dossier",
+  "lUpdate": "a modifié {label}",
+  "@lUpdate": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "errLogin": "Identifiant ou mot de passe incorrect",
+  "logoutAsk": "Se déconnecter de l’application ?",
+  "rsTitle": "Renvoyer à SOFICLEF ?",
+  "rsSub": "L’appareil n’est pas réparé. Renvoyez-le maintenant avec un nouveau bon, ou plus tard depuis sa fiche.",
+  "rsNewBon": "N° du nouveau bon",
+  "rsLater": "Plus tard",
+  "rsTag": "Renvoi à SOFICLEF",
+  "rsMixed": "Bons différents",
+  "rsRemove": "Annuler le renvoi",
+  "errBonSame": "Ce bon fait partie de ce retour : saisissez un nouveau numéro",
+  "errDupBon": "Le bon {bon} existe déjà : changez le n° du renvoi",
+  "@errDupBon": {
+    "placeholders": {
+      "bon": {
+        "type": "String"
+      }
+    }
+  },
+  "rsFail": "Retour enregistré, mais le renvoi (bon {bon}) a échoué. Renvoyez depuis « Envoyer à SOFICLEF ».",
+  "@rsFail": {
+    "placeholders": {
+      "bon": {
+        "type": "String"
+      }
+    }
+  },
+  "sumResent": "{count, plural, =0{aucun renvoyé} one{{count} renvoyé} other{{count} renvoyés}}",
+  "@sumResent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showCopies": "{count, plural, one{Afficher l’appareil} other{Afficher les {count} appareils}}",
+  "@showCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hideCopies": "Masquer les appareils",
+  "rtSearch": "N°, nom, tél., référence, bon, panne"
+}

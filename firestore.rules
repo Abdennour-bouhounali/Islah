@@ -1,0 +1,539 @@
+rules_version = '2';
+
+// Islah — Firestore security rules.
+//
+// Free plan: no Cloud Functions, so everything that must hold is enforced here.
+// Spec: docs/islah-blueprint.html sections 08-11, 13. Contracts: lib/core/data/contracts.dart.
+// The legitimate writers are the services in lib/core/data/*_impl.dart (plus
+// the login log line and the `lang` switch in features/auth/session_controller.dart);
+// every whitelist below is the set of fields those services write.
+//
+// ---------------------------------------------------------------------------
+// LIMITS (why the per-document checks below stay cheap)
+// ---------------------------------------------------------------------------
+// * Document access calls (get/exists/getAfter/existsAfter): at most 10 per
+//   single-document request and 20 per transaction/batch. Calls to the SAME
+//   path are cached and counted once for the whole request, across all the
+//   documents written in it.
+//   A reception writes up to ~50 tickets, a return touches dozens of tickets
+//   and shipments. Every one of those documents only reads paths that are the
+//   SAME for every document of the transaction:
+//     - users/{caller}            (signedIn(), log by.name / by.role)
+//     - logs/{lastLogId}          (exists() before + getAfter() after)
+//     - receptions/{receptionId}  (ticket create: getAfter)
+//     - shipments/{bon}           (ticket entering at_soficlef: getAfter)
+//     - counters/receptions-20YY  (reception create: exists/get/getAfter)
+//     - customers/{id}            (customerPhones create: getAfter)
+//   so a whole transaction costs < 10 distinct access calls whatever the
+//   number of tickets. Writing several log lines in one transaction is allowed
+//   but each distinct lastLogId costs 2 more calls: keep it <= 5.
+// * Expressions: each function below is flat (no recursion, no loops over
+//   lists); the transition table is a constant map lookup; the `cycles` check
+//   is one list slice comparison.
+// * Ordering: existsAfter/getAfter see the state after the WHOLE transaction,
+//   so the order of the writes inside a transaction does not matter.
+//
+// WHAT THE RULES CANNOT GUARANTEE
+// * A log line is always signed with the real caller (uid, name, role) and the
+//   server time, and every logged write points at a fresh one; but nothing can
+//   force its `data` / `changes` to describe the change exactly.
+// * A signed-in employee can still read everything and spend the free daily
+//   quota (reads/writes); App Check and account disabling are the answer.
+// ---------------------------------------------------------------------------
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- identity ----------
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function me() {
+      return get(userPath(request.auth.uid)).data;
+    }
+
+    // Authenticated AND users/{uid} says active and not deleted.
+    // A missing users doc makes get() null -> error -> denied.
+    function signedIn() {
+      return request.auth != null
+        && me().get('active', false) == true
+        && me().get('deleted', false) != true;
+    }
+
+    function isAdmin() {
+      return signedIn() && me().role == 'admin';
+    }
+
+    function isSelf(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // ---------- helpers ----------
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function unchanged(keys) {
+      return !changedKeys().hasAny(keys);
+    }
+
+    // Stamp fields every logged document carries (contracts.dart).
+    function stampKeys() {
+      return ['lastLogId', 'updatedBy', 'updatedAt'];
+    }
+
+    function nullableString(v) {
+      return v == null || v is string;
+    }
+
+    // ---------- log line written in the same request ----------
+
+    function logPath(logId) {
+      return /databases/$(database)/documents/logs/$(logId);
+    }
+
+    // The written document carries lastLogId / updatedBy / updatedAt, and
+    // lastLogId names a log line that (a) did not exist before this request,
+    // (b) exists after it, (c) was written by the caller.
+    // (a) stops pointing at an old log line; (b)+(c) are getAfter().
+    function logged() {
+      let d = request.resource.data;
+      return d.lastLogId is string
+        && d.updatedBy == request.auth.uid
+        && d.updatedAt == request.time
+        && !exists(logPath(d.lastLogId))
+        && getAfter(logPath(d.lastLogId)).data.by.uid == request.auth.uid;
+    }
+
+    // Same, and the log line lists this ticket in its ticketIds.
+    function loggedTicket(ticketId) {
+      return logged()
+        && ticketId in getAfter(logPath(request.resource.data.lastLogId)).data.ticketIds;
+    }
+
+    // ---------- ticket status table (lib/core/models/ticket_status.dart) ----------
+
+    function nextStatuses() {
+      return {
+        'received':     ['at_soficlef', 'cancelled'],
+        'to_resend':    ['at_soficlef'],
+        'at_soficlef':  ['ready', 'exchange', 'not_repaired', 'hg', 'avoir'],
+        'ready':        ['delivered', 'to_resend'],
+        'exchange':     ['delivered'],
+        'not_repaired': ['delivered', 'to_resend'],
+        'hg':           ['delivered', 'to_resend'],
+        'avoir':        ['delivered'],
+        'delivered':    ['to_resend'],
+        'cancelled':    []
+      };
+    }
+
+    function statusMoveOk() {
+      return request.resource.data.status == resource.data.status
+        || request.resource.data.status in nextStatuses().get(resource.data.status, []);
+    }
+
+    // ---------- users ----------
+
+    function validUser(d) {
+      return d.username is string
+        && d.username.matches('^[a-z0-9._-]{3,20}$')
+        && d.displayName is string
+        && d.role in ['admin', 'agent']
+        && d.active is bool
+        && d.deleted is bool
+        && !(d.deleted == true && d.active == true)
+        && d.lang in ['ar', 'fr'];
+    }
+
+    match /users/{uid} {
+      // Own doc always readable: a disabled user must be able to see that.
+      allow read: if isSelf(uid) || signedIn();
+
+      allow create: if isAdmin()
+        && validUser(incoming())
+        && incoming().deleted == false
+        && incoming().createdBy == request.auth.uid;
+
+      allow update: if
+        // Anyone may change only their own language.
+        (isSelf(uid)
+          && changedKeys().hasOnly(['lang'])
+          && incoming().lang in ['ar', 'fr'])
+        // Admin edits; username (= Auth email) and creation stamp are fixed;
+        // an admin can never disable, soft-delete or demote their own account.
+        || (isAdmin()
+          && validUser(incoming())
+          && unchanged(['username', 'createdAt', 'createdBy'])
+          && (!isSelf(uid) || unchanged(['role', 'active', 'deleted'])));
+
+      allow delete: if false;
+    }
+
+    // ---------- logs: append-only ----------
+
+    // Every value of LogAction (lib/core/models/soficlef_docs.dart). An
+    // allow-list, not a pattern: "user.disable\n" or "User.create" are refused.
+    function logActions() {
+      return [
+        'reception.create', 'customer.create',
+        'ticket.update', 'ticket.cancel', 'ticket.check', 'ticket.resend',
+        'ticket.notify', 'ticket.deliver', 'ticket.reopen',
+        'shipment.create', 'return.create',
+        'user.create', 'user.update', 'user.disable', 'user.enable', 'user.delete',
+        'auth.login'
+      ];
+    }
+
+    function userLogActions() {
+      return ['user.create', 'user.update', 'user.disable', 'user.enable', 'user.delete'];
+    }
+
+    match /logs/{logId} {
+      allow read: if signedIn();
+      // `by` is exactly Actor.of(<caller's users doc>).toMap().
+      allow create: if signedIn()
+        && incoming().keys().hasAll(['at', 'by', 'action', 'entity', 'ticketIds'])
+        && incoming().keys().hasOnly(['at', 'by', 'action', 'entity', 'ticketIds', 'data', 'changes'])
+        && incoming().by is map
+        && incoming().by.keys().hasAll(['uid', 'name', 'role'])
+        && incoming().by.keys().hasOnly(['uid', 'name', 'role'])
+        && incoming().by.uid == request.auth.uid
+        && incoming().by.name == me().displayName
+        && incoming().by.role == me().role
+        && incoming().at == request.time
+        && incoming().action in logActions()
+        && incoming().ticketIds is list
+        // Only admins write account log lines.
+        && (!(incoming().action in userLogActions()) || me().role == 'admin');
+      allow update, delete: if false;
+    }
+
+    // ---------- logged collections ----------
+
+    // ----- tickets -----
+
+    function receptionPath(id) {
+      return /databases/$(database)/documents/receptions/$(id);
+    }
+
+    function shipmentPath(bon) {
+      return /databases/$(database)/documents/shipments/$(bon);
+    }
+
+    // Fields written by reception_service_impl.dart when a ticket is created.
+    function ticketCreateKeys() {
+      return [
+        'number', 'receptionId', 'receptionNumber', 'index', 'status', 'missing',
+        'customer', 'productRef', 'fault', 'photoIds', 'receivedAt', 'cycles',
+        'cycleCount', 'currentBon', 'shopCheck', 'search', 'createdBy',
+        'lastLogId', 'updatedBy', 'updatedAt'
+      ];
+    }
+
+    // Fields that may change after creation: those written by ticket_transitions /
+    // shipment / return / ticket_workflow services, plus the phase-2 delivery
+    // fields (notifiedAt/notifiedVia/delivery/outcome). Everything else
+    // (number, receptionId, receptionNumber, index, customer, productRef, fault,
+    // photoIds, receivedAt, search, createdBy) is immutable.
+    function ticketMutableKeys() {
+      return [
+        'status', 'missing', 'cycles', 'cycleCount', 'currentBon', 'shopCheck',
+        'notifiedAt', 'notifiedVia', 'cancelReason', 'delivery', 'outcome',
+        'lastLogId', 'updatedBy', 'updatedAt'
+      ];
+    }
+
+    function enteringSoficlef() {
+      return request.resource.data.status == 'at_soficlef'
+        && resource.data.status != 'at_soficlef';
+    }
+
+    // The cycle the shipment service appends: n = previous count + 1, the bon
+    // is the ticket's currentBon and that bon (written in the same request or
+    // before) lists the ticket.
+    function newCycleOk(c, n, ticketId) {
+      return c is map
+        && c.n == n + 1
+        && c.bonNumber == request.resource.data.currentBon
+        && ticketId in getAfter(shipmentPath(c.bonNumber)).data.ticketIds;
+    }
+
+    // The last cycle may be completed (verdict, return, shop check) but keeps
+    // its identity.
+    function sameCycle(a, b) {
+      return a is map
+        && a.n == b.n
+        && a.bonNumber == b.bonNumber
+        && a.sentAt == b.sentAt;
+    }
+
+    // `cycles` is append-or-edit-last: it grows by exactly one cycle when (and
+    // only when) the ticket enters at_soficlef, the older cycles never change,
+    // and otherwise only the last cycle may be edited.
+    // (An empty slice list[0:0] is an evaluation error, hence the n == 0 / n == 1 guards.)
+    function cyclesOk(ticketId) {
+      let before = resource.data.get('cycles', []);
+      let after = request.resource.data.get('cycles', []);
+      let n = before.size();
+      return after is list
+        && (enteringSoficlef()
+          ? (after.size() == n + 1
+            && (n == 0 || after[0:n] == before)
+            && newCycleOk(after[n], n, ticketId))
+          : (after == before
+            || (n > 0
+              && after.size() == n
+              && (n == 1 || after[0:n - 1] == before[0:n - 1])
+              && sameCycle(after[n - 1], before[n - 1]))));
+    }
+
+    function ticketUpdateOk(ticketId) {
+      let d = request.resource.data;
+      return changedKeys().hasOnly(ticketMutableKeys())
+        && statusMoveOk()
+        && d.missing is bool
+        && (d.missing == false || d.status == 'at_soficlef')
+        && cyclesOk(ticketId)
+        && (!changedKeys().hasAny(['cycleCount']) || d.cycleCount == d.cycles.size())
+        && (!changedKeys().hasAny(['currentBon']) || enteringSoficlef())
+        && (!changedKeys().hasAny(['cancelReason']) || (d.status == 'cancelled' && d.cancelReason is string));
+    }
+
+    // A ticket is only ever created together with its reception, which lists it.
+    function ticketCreateOk(ticketId) {
+      let d = request.resource.data;
+      let rec = getAfter(receptionPath(d.receptionId)).data;
+      return d.keys().hasOnly(ticketCreateKeys())
+        && d.keys().hasAll([
+          'number', 'receptionId', 'receptionNumber', 'index', 'status', 'missing',
+          'customer', 'productRef', 'receivedAt', 'cycles', 'createdBy'])
+        && d.status == 'received'
+        && d.missing == false
+        && d.cycles == []
+        && d.get('cycleCount', 0) == 0
+        && d.get('currentBon', null) == null
+        && d.get('shopCheck', null) == null
+        && d.index is int
+        && d.index >= 1
+        && d.receptionNumber is string
+        && d.number == d.receptionNumber + '-' + string(d.index)
+        && d.customer is map
+        && d.productRef is string
+        && nullableString(d.get('fault', null))
+        && d.get('photoIds', []) is list
+        && d.get('search', []) is list
+        && d.receivedAt == request.time
+        && d.createdBy == request.auth.uid
+        && d.receptionId is string
+        && rec.number == d.receptionNumber
+        && ticketId in rec.ticketIds;
+    }
+
+    match /tickets/{ticketId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && loggedTicket(ticketId)
+        && ticketCreateOk(ticketId);
+      allow update: if signedIn()
+        && loggedTicket(ticketId)
+        && ticketUpdateOk(ticketId);
+      allow delete: if false;
+    }
+
+    // ----- receptions -----
+
+    function counterPath(id) {
+      return /databases/$(database)/documents/counters/$(id);
+    }
+
+    // "R26-0052" was taken from counters/receptions-2026 in this request:
+    // the counter read 52 before (or did not exist and the number is 1) and
+    // 53 after. With the counter rule (+1 per write) no number is issued twice.
+    function receptionNumberOk(number) {
+      let parts = number.split('-');
+      let seq = int(parts[1]);
+      let counterId = 'receptions-20' + parts[0].replace('R', '');
+      return getAfter(counterPath(counterId)).data.next == seq + 1
+        && (exists(counterPath(counterId)) ? get(counterPath(counterId)).data.next == seq : seq == 1);
+    }
+
+    match /receptions/{receptionId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && logged()
+        && incoming().keys().hasOnly([
+          'number', 'customer', 'lines', 'ticketIds', 'counts',
+          'createdAt', 'createdBy', 'lastLogId', 'updatedBy', 'updatedAt'])
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().customer is map
+        && incoming().lines is list
+        && incoming().ticketIds is list
+        && incoming().ticketIds.size() > 0
+        && incoming().counts == {'received': incoming().ticketIds.size()}
+        && incoming().number is string
+        && incoming().number.matches('^R[0-9]{2}-[0-9]{4,}$')
+        && receptionNumberOk(incoming().number);
+      // Only the status counters (ticket_transitions.dart) change afterwards.
+      allow update: if signedIn()
+        && logged()
+        && changedKeys().hasOnly(['counts', 'lastLogId', 'updatedBy', 'updatedAt'])
+        && incoming().counts is map;
+      allow delete: if false;
+    }
+
+    // ----- shipments -----
+
+    // Document id = printed bon number. A set() over an existing bon is
+    // evaluated as an UPDATE, which may only touch returnedCount / status /
+    // stamps: a second registration of the same bon is therefore refused.
+    match /shipments/{bon} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && logged()
+        && incoming().keys().hasOnly([
+          'bonNumber', 'date', 'agent', 'lines', 'ticketIds', 'unitCount',
+          'returnedCount', 'status', 'scanPhotoId',
+          'createdAt', 'createdBy', 'lastLogId', 'updatedBy', 'updatedAt'])
+        && incoming().bonNumber == bon
+        && incoming().date is timestamp
+        && incoming().agent is map
+        && incoming().lines is list
+        && incoming().ticketIds is list
+        && incoming().ticketIds.size() > 0
+        && incoming().unitCount == incoming().ticketIds.size()
+        && incoming().returnedCount == 0
+        && incoming().status == 'open'
+        && nullableString(incoming().get('scanPhotoId', null))
+        && incoming().createdAt == request.time
+        && incoming().createdBy == request.auth.uid;
+      // return_service_impl.dart: returnedCount only grows, never past
+      // unitCount, and the bon is closed exactly when every unit is back.
+      allow update: if signedIn()
+        && logged()
+        && changedKeys().hasOnly(['returnedCount', 'status', 'lastLogId', 'updatedBy', 'updatedAt'])
+        && incoming().returnedCount is int
+        && incoming().returnedCount >= resource.data.returnedCount
+        && incoming().returnedCount <= resource.data.unitCount
+        && incoming().status == (incoming().returnedCount == resource.data.unitCount ? 'closed' : 'open');
+      allow delete: if false;
+    }
+
+    // ----- returns: immutable after create (except the stamps) -----
+
+    match /returns/{returnId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && logged()
+        && incoming().keys().hasOnly([
+          'docNumber', 'date', 'agent', 'bonNumbers', 'units', 'unmatched',
+          'receivedCount', 'missingCount', 'scanPhotoId',
+          'createdAt', 'createdBy', 'lastLogId', 'updatedBy', 'updatedAt'])
+        && incoming().docNumber is string
+        && incoming().docNumber.size() > 0
+        && incoming().date is timestamp
+        && incoming().agent is map
+        && incoming().bonNumbers is list
+        && incoming().units is list
+        && incoming().get('unmatched', []) is list
+        && incoming().receivedCount is int
+        && incoming().missingCount is int
+        && incoming().receivedCount + incoming().missingCount == incoming().units.size()
+        && nullableString(incoming().get('scanPhotoId', null))
+        && incoming().createdAt == request.time
+        && incoming().createdBy == request.auth.uid;
+      allow update: if signedIn()
+        && logged()
+        && changedKeys().hasOnly(stampKeys());
+      allow delete: if false;
+    }
+
+    // ---------- reference data ----------
+
+    function customerPath(id) {
+      return /databases/$(database)/documents/customers/$(id);
+    }
+
+    // Names, commune, WhatsApp flag... stay editable (agents fix typos);
+    // the creation stamp does not.
+    match /customers/{customerId} {
+      allow read, create: if signedIn();
+      allow update: if signedIn() && unchanged(['createdAt', 'createdBy']);
+      allow delete: if false;
+    }
+
+    // Phone uniqueness: create-only. A second customer with the same phone
+    // means a write over an existing doc = update = denied. The id is the
+    // normalised phone (search_index.dart normalizePhone: digits only, 10 for
+    // a mobile, 9 for a landline) and must be the customer's phone after the write.
+    match /customerPhones/{phone} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && phone.matches('^[0-9]{9,10}$')
+        && incoming().keys().hasOnly(['customerId'])
+        && incoming().customerId is string
+        && getAfter(customerPath(incoming().customerId)).data.phone == phone;
+      allow update, delete: if false;
+    }
+
+    match /soficlefAgents/{agentId} {
+      allow read, create, update: if signedIn();
+      allow delete: if false;
+    }
+
+    match /productRefs/{ref} {
+      allow read, create, update: if signedIn();
+      allow delete: if false;
+    }
+
+    // counters/receptions-20YY: { next } = the next reception sequence.
+    // reception_service_impl.dart creates it with next = 2 (the first
+    // reception takes 1) and then adds exactly 1 per reception.
+    match /counters/{counterId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && counterId.matches('^receptions-20[0-9]{2}$')
+        && incoming().keys().hasOnly(['next'])
+        && incoming().next == 2;
+      allow update: if signedIn()
+        && counterId.matches('^receptions-20[0-9]{2}$')
+        && incoming().keys().hasOnly(['next'])
+        && incoming().next == resource.data.next + 1;
+      allow delete: if false;
+    }
+
+    // One JPEG per document (contracts.dart: <= 300 KB). 300 KiB guard on the
+    // blob, and a fixed field list so the document cannot be padded.
+    // Writers: reception_service_impl.dart (kind 'device', + receptionId),
+    // soficlef_common.dart scanPhotoData (kind 'bon' + bonNumber, kind
+    // 'return' + returnId, docNumber).
+    match /photos/{photoId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && incoming().keys().hasOnly([
+          'bytes', 'kind', 'receptionId', 'bonNumber', 'returnId', 'docNumber', 'createdAt', 'createdBy'])
+        && incoming().bytes is bytes
+        && incoming().bytes.size() <= 307200
+        && incoming().kind in ['device', 'bon', 'return']
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /settings/{settingId} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Anything not matched above (other collections, subcollections) is denied.
+  }
+}

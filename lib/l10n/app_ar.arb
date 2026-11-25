@@ -1,0 +1,946 @@
+{
+  "@@locale": "ar",
+  "stReceived": "مستلم",
+  "stAtSoficlef": "عند SOFICLEF",
+  "stMissing": "لم يصل",
+  "stReady": "جاهز",
+  "stExchange": "جهاز بديل",
+  "stNotRepaired": "لم يُصلَّح",
+  "stHg": "خارج الضمان",
+  "stAvoir": "أفوار",
+  "stToResend": "يُعاد إرساله",
+  "stDelivered": "سُلِّم",
+  "fAll": "الكل",
+  "navHome": "الرئيسية",
+  "navTickets": "الأجهزة",
+  "navReady": "للتسليم",
+  "navMore": "المزيد",
+  "hello": "مرحبًا،",
+  "qaNew": "استلام أجهزة",
+  "qaNewS": "من زبون",
+  "qaPick": "إرسال إلى SOFICLEF",
+  "qaPickS": "{p0} جاهز للإرسال",
+  "qaRet": "استرجاع من SOFICLEF",
+  "qaRetS": "{p0} عند SOFICLEF",
+  "qaReady": "تسليم للزبون",
+  "qaReadyS": "{p0} في الانتظار",
+  "where": "أين الأجهزة الآن",
+  "ppReceived": "ينتظر الإرسال",
+  "ppAt": "عند SOFICLEF",
+  "ppHand": "للتسليم",
+  "ppDeliv": "سُلِّم",
+  "attn": "يتطلب متابعة",
+  "attnS": "لم تصل · خارج الضمان · إعادة إرسال · تأخر",
+  "recent": "آخر النشاطات",
+  "seeAll": "عرض الكل",
+  "search": "ابحث: رقم، اسم، هاتف، مرجع",
+  "none": "لا توجد نتائج",
+  "cycleN": "الدورة {p0}",
+  "vUnits": "حسب الجهاز",
+  "vRcps": "حسب الطلبية",
+  "nUnits": "{count, plural, zero{لا أجهزة} one{جهاز واحد} two{جهازان} few{{count} أجهزة} many{{count} جهازًا} other{{count} جهاز}}",
+  "bReceived": "في المحل، استُلم {p0}. سيخرج مع زيارة عون SOFICLEF القادمة.",
+  "bAt": "خرج بالوصل {p0} يوم {p1} مع {p2}.",
+  "bMissing": "مذكور في وثيقة الإرجاع {p0} بـ NO LIVRE: لم يصل. طالب به عون SOFICLEF.",
+  "bReady": "عاد مُصلَّحًا (REPAR) يوم {p0}. جرّبه قبل إبلاغ الزبون.",
+  "bReadyOk": "جُرِّب ويشتغل. أبلغ الزبون ثم سلّمه.",
+  "bExchange": "استبدلته SOFICLEF بجهاز جديد (ÉCHANGE) يوم {p0}. أبلغ الزبون وسلّمه الجهاز البديل.",
+  "bNotRepaired": "عاد دون تصليح (NO REPAR) يوم {p0}. يُرجع للزبون على حاله، أو يُعاد إرساله.",
+  "bHg": "رفضت SOFICLEF تصليحه في الضمان (H.G) يوم {p0}. اتصل بالزبون: يسترجعه على حاله أو يوافق على تصليح بمقابل.",
+  "bAvoir": "عاد بحالة AVOIR يوم {p0}. يُرجع الجهاز للزبون.",
+  "bToResend": "سيكون محددًا تلقائيًا في الإرسال القادم (الدورة {p0}).",
+  "bDelivered": "سُلِّم يوم {p0} لـ {p1}. الملف مغلق.",
+  "secClient": "الزبون",
+  "secCycles": "الدورات عند SOFICLEF",
+  "secHist": "سجل الجهاز",
+  "secProducts": "المنتجات",
+  "recvBy": "استُلم {p0} · {p1}",
+  "recvOn": "استُلم {p0}",
+  "sent": "خرج",
+  "came": "عاد",
+  "rcpOf": "الطلبية {p0}",
+  "unitOf": "الجهاز {p0} من {p1} في هذه الطلبية",
+  "chkOk": "جُرِّب: يشتغل",
+  "chkKo": "ما زال معطلًا",
+  "shopOk": "الفحص: يشتغل",
+  "shopKo": "الفحص: معطل",
+  "noCycles": "لم يُرسل بعد",
+  "untested": "لم يُجرَّب",
+  "aPickup": "إرسال الآن",
+  "aRet": "تسجيل الاسترجاع",
+  "aNotify": "إبلاغ",
+  "aDeliver": "تسليم",
+  "aDeliverN": "تسليم ({p0})",
+  "aResend": "إعادة إرسال",
+  "aResendPaid": "تصليح بمقابل",
+  "aGiveback": "إرجاع للزبون",
+  "aReopen": "الزبون أعاده",
+  "aCall": "اتصال",
+  "notified": "أُبلغ",
+  "eRecv": "استُلم من الزبون · الطلبية {p0}",
+  "eSent": "خرج إلى SOFICLEF · وصل {p0} · الدورة {p1}",
+  "eRet": "عاد من SOFICLEF: {p0} · {p1}",
+  "eMissing": "NO LIVRE في الإرجاع {p0}: لم يصل",
+  "eCheckOk": "جُرِّب في المحل: يشتغل",
+  "eCheckKo": "جُرِّب في المحل: ما زال معطلًا",
+  "eNotify": "أُبلغ الزبون عبر {p0}",
+  "eDeliver": "سُلِّم لـ {p0} · {p1}",
+  "eReopen": "أعاده الزبون: أُعيد فتح الملف",
+  "eResend": "تقرر إعادة إرساله",
+  "viaWa": "واتساب",
+  "viaPhone": "الهاتف",
+  "modePickup": "في المحل",
+  "modeShipped": "بالإرسال",
+  "lCreate": "{units, plural, zero{استلم لا أجهزة من {customer} · {number}} one{استلم جهاز واحد من {customer} · {number}} two{استلم جهازين من {customer} · {number}} few{استلم {units} أجهزة من {customer} · {number}} many{استلم {units} جهازًا من {customer} · {number}} other{استلم {units} جهاز من {customer} · {number}}}",
+  "lShip": "{units, plural, zero{سلّم الوصل {bon} (لا أجهزة) لـ {agent}} one{سلّم الوصل {bon} (جهاز واحد) لـ {agent}} two{سلّم الوصل {bon} (جهازان) لـ {agent}} few{سلّم الوصل {bon} ({units} أجهزة) لـ {agent}} many{سلّم الوصل {bon} ({units} جهازًا) لـ {agent}} other{سلّم الوصل {bon} ({units} جهاز) لـ {agent}}}",
+  "lRet": "سجّل الإرجاع {p0}: {p1} وصل، {p2} لم يصل",
+  "lOk": "جرّب {p0}: يشتغل",
+  "lKo": "جرّب {p0}: ما زال معطلًا",
+  "lNotify": "أبلغ زبون {p0} عبر {p1}",
+  "lDeliver": "سلّم {p0} لـ {p1}",
+  "lReopen": "أعاد فتح {p0}",
+  "lResend": "حدّد {p0} لإعادة الإرسال",
+  "lUcreate": "أنشأ حساب {p0}",
+  "lUupdate": "عدّل حساب {p0}",
+  "lUdisable": "عطّل حساب {p0}",
+  "lUenable": "أعاد تفعيل {p0}",
+  "lUdelete": "حذف حساب {p0}",
+  "lLogin": "سجّل الدخول",
+  "lCcreate": "أضاف الزبون {p0}",
+  "tNew": "استلام أجهزة",
+  "cSearch": "ابحث عن الزبون بالاسم أو رقم الهاتف",
+  "newClient": "زبون جديد",
+  "change": "تغيير",
+  "backSearch": "بحث عن زبون موجود",
+  "prevDev": "{count, plural, zero{لا أجهزة سابقة} one{جهاز سابق واحد} two{جهازان سابقان} few{{count} أجهزة سابقة} many{{count} جهازًا سابقًا} other{{count} جهاز سابق}}",
+  "fName": "الاسم الكامل",
+  "fPhone": "رقم الهاتف",
+  "fWa": "هذا الرقم لديه واتساب",
+  "fWil": "الولاية",
+  "fCom": "البلدية",
+  "pickCom": "— اختر البلدية —",
+  "dupPh": "هذا الرقم لزبون موجود: {p0}",
+  "useIt": "اختره",
+  "lineN": "منتج {p0}",
+  "remove": "حذف",
+  "fRef": "مرجع المنتج",
+  "fQty": "الكمية",
+  "fPhoto": "صورة",
+  "fFault": "وصف العطب",
+  "optional": "اختياري",
+  "addLine": "إضافة منتج آخر",
+  "sumLines": "{units} · {refs}",
+  "auto": "التاريخ {p0} · رقم الطلبية تلقائي",
+  "recvBy2": "يستلمها: {p0}",
+  "saveRecv": "حفظ الاستلام",
+  "errReq": "أكمل الحقول المطلوبة",
+  "errClient": "اختر الزبون أو أضف زبونًا جديدًا",
+  "tDone": "تم التسجيل",
+  "doneH": "تم تسجيل الطلبية",
+  "doneTag": "ملصق لكل جهاز بالرقم الخاص به:",
+  "waReceipt": "إرسال الوصل عبر واتساب",
+  "newRcp": "طلبية جديدة",
+  "openRcp": "فتح الطلبية",
+  "receiptMsg": "السلام عليكم {p0}، استلمنا أجهزتكم للتصليح يوم {p1}. رقم الطلبية: {p2}\n{p3}\nسنتصل بكم عند جاهزيتها.",
+  "sentOk": "أُرسلت الرسالة",
+  "tPick": "إرسال إلى SOFICLEF",
+  "st1": "الأجهزة",
+  "st2": "الوصل",
+  "st3": "المراجعة",
+  "pkHelp": "حدِّد الأجهزة التي سيأخذها عون SOFICLEF الآن. الضغط على الطلبية يحدد كل أجهزتها.",
+  "selAll": "تحديد الكل",
+  "selNone": "إلغاء الكل",
+  "nSel": "{p0} محدد",
+  "next": "التالي",
+  "prev": "رجوع",
+  "fBon": "رقم الوصل (N°)",
+  "fDate": "التاريخ",
+  "fAgent": "عون SOFICLEF",
+  "newAgent": "+ عون جديد",
+  "fFn": "الاسم",
+  "fLn": "اللقب",
+  "fAphone": "هاتف العون",
+  "scan": "صوّر الوثيقة الورقية",
+  "scanOk": "أُرفقت صورة الوثيقة",
+  "errBon": "أدخل رقم الوصل",
+  "errDup": "هذا الوصل مسجّل من قبل",
+  "errAgent": "أكمل بيانات العون",
+  "errSel": "حدِّد جهازًا واحدًا على الأقل",
+  "pkCmp": "قارن مع الوصل الورقي قبل التأكيد.",
+  "cRef": "المرجع",
+  "cQty": "الكمية",
+  "total": "المجموع",
+  "confirmShip": "تأكيد الإرسال",
+  "shipOk": "سُجِّل الوصل {p0}",
+  "tShips": "وصولات SOFICLEF",
+  "retOf": "عاد {p0} من {p1}",
+  "closed": "مكتمل",
+  "tShip": "الوصل {p0}",
+  "secUnits": "الأجهزة في هذا الوصل",
+  "tRet": "استرجاع من SOFICLEF",
+  "rs1": "الوثيقة",
+  "rs2": "الأجهزة",
+  "rs3": "الملخص",
+  "fDoc": "رقم الوثيقة (إن وُجد)",
+  "fBons": "الوصولات المعنية",
+  "rtHelp": "اختر لكل جهاز الحالة المكتوبة في وثيقة SOFICLEF. الحالة في رأس المجموعة تُطبَّق على كل أجهزة نفس المرجع.",
+  "vleg": "REPAR مُصلَّح · NO REPAR غير مُصلَّح · H.G خارج الضمان · AVOIR يُرجع للزبون · ÉCHANGE جهاز بديل · NO LIVRE لم يصل",
+  "allOk": "الكل REPAR",
+  "iv": "التدخل",
+  "errBons": "اختر وصلًا واحدًا على الأقل",
+  "errUnits": "حدِّد حالة جهاز واحد على الأقل",
+  "sumRest": "يبقى عند SOFICLEF (غير مذكور)",
+  "confirmRet": "تأكيد الاسترجاع",
+  "retOk": "سُجِّل الإرجاع {p0}",
+  "tReady": "أجهزة للتسليم",
+  "fRep": "مُصلَّحة/بديلة",
+  "fNrep": "غير مُصلَّحة/H.G",
+  "fAvoir": "أفوار",
+  "waiting": "ينتظر منذ {p0}",
+  "tNotify": "إبلاغ الزبون",
+  "msgHead": "السلام عليكم {p0}، بخصوص الطلبية {p1}:",
+  "msgTail": "يمكنكم المرور إلى المحل. شكرًا.",
+  "mwReady": "تم تصليحه",
+  "mwExchange": "استُبدل بجهاز جديد",
+  "mwNotRepaired": "لم يمكن إصلاحه",
+  "mwHg": "خارج الضمان، نحتاج موافقتكم",
+  "mwAvoir": "عاد من مركز التصليح (AVOIR)، يمكنكم استرجاعه",
+  "openWa": "فتح واتساب وإرسال",
+  "byPhone": "أُبلغ هاتفيًا",
+  "cancel": "إلغاء",
+  "tDeliver": "تسليم للزبون",
+  "fMode": "طريقة التسليم",
+  "fTo": "اسم المستلم",
+  "fNote": "ملاحظة (اختياري)",
+  "confirmDel": "{count, plural, zero{تأكيد تسليم لا أجهزة} one{تأكيد تسليم جهاز واحد} two{تأكيد تسليم جهازين} few{تأكيد تسليم {count} أجهزة} many{تأكيد تسليم {count} جهازًا} other{تأكيد تسليم {count} جهاز}}",
+  "delOk": "{count, plural, zero{لم يُسلَّم أي جهاز} one{سُلِّم جهاز واحد} two{سُلِّم جهازان} few{سُلِّم {count} أجهزة} many{سُلِّم {count} جهازًا} other{سُلِّم {count} جهاز}}",
+  "tKo": "ما زال معطلًا",
+  "koS": "سيُحدَّد الجهاز لإعادة الإرسال مع الزيارة القادمة، وتُحفظ الملاحظة في دورته.",
+  "fWhat": "ما المشكلة؟",
+  "confirm": "تأكيد",
+  "tReopen": "الزبون أعاد الجهاز",
+  "reopenS": "يُعاد فتح نفس الملف ويُحدَّد لإعادة الإرسال. يبقى كل ما سبق محفوظًا.",
+  "fReason": "السبب",
+  "okSaved": "تم الحفظ",
+  "tAlerts": "يتطلب متابعة",
+  "alMissing": "NO LIVRE — طالب بها",
+  "alResend": "تُعاد مع الزيارة القادمة",
+  "alHg": "خارج الضمان — في انتظار قرار الزبون",
+  "alLate": "عند SOFICLEF منذ أكثر من 14 يومًا",
+  "alUnc": "للتسليم منذ أكثر من 7 أيام",
+  "alNone": "لا شيء يتطلب المتابعة",
+  "tJournal": "سجل النشاطات",
+  "allUsers": "الجميع",
+  "tUsers": "حسابات المستخدمين",
+  "rAdmin": "مدير",
+  "rAgent": "عون تجاري",
+  "active": "نشط",
+  "disabled": "معطّل",
+  "you": "أنت",
+  "adminOnly": "هذه الشاشة للمدير فقط",
+  "tUnew": "حساب جديد",
+  "tUedit": "تعديل الحساب",
+  "fUser": "اسم المستخدم",
+  "fRole": "الدور",
+  "fPw": "كلمة سر مؤقتة",
+  "save": "حفظ",
+  "uDisable": "تعطيل الحساب",
+  "uEnable": "إعادة التفعيل",
+  "uDelete": "حذف الحساب",
+  "delS": "لن يستطيع {p0} الدخول، وسيختفي من القائمة. عملياته السابقة تبقى في السجل باسمه.",
+  "errUn": "اسم المستخدم مستعمل",
+  "mShips": "وصولات SOFICLEF",
+  "mClients": "الزبائن",
+  "mLang": "اللغة · Langue",
+  "mLogout": "تسجيل الخروج",
+  "cSearch2": "ابحث بالاسم أو الهاتف أو البلدية",
+  "loginS": "متابعة تصليح الأجهزة",
+  "fPass": "كلمة السر",
+  "login": "دخول",
+  "quick": "دخول تجريبي سريع",
+  "toastCall": "سيفتح تطبيق الهاتف: {p0}",
+  "app": "S.A.V",
+  "wilaya16": "الجزائر",
+  "wilaya35": "بومرداس",
+  "accountDisabled": "هذا الحساب معطَّل",
+  "errNetwork": "لا يوجد اتصال بالإنترنت",
+  "errStale": "تغيّرت الحالة، حدِّث الصفحة",
+  "errGeneric": "حدث خطأ، حاول مجددًا",
+  "stCancelled": "ملغى",
+  "@qaPickS": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@qaRetS": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@qaReadyS": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@cycleN": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bReceived": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bAt": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "@bMissing": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bReady": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bExchange": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bNotRepaired": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bHg": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bAvoir": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bToResend": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@bDelivered": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@recvBy": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@recvOn": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@rcpOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@unitOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@aDeliverN": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@eRecv": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@eSent": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@eRet": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@eMissing": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@eNotify": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@eDeliver": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@lRet": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "@lOk": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lKo": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lNotify": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@lDeliver": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@lReopen": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lResend": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lUcreate": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lUupdate": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lUdisable": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lUenable": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lUdelete": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lCcreate": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@dupPh": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lineN": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@auto": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@recvBy2": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@receiptMsg": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      },
+      "p3": {
+        "type": "String"
+      }
+    }
+  },
+  "@nSel": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@shipOk": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@retOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@tShip": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@retOk": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@waiting": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@msgHead": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "@delS": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@toastCall": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@nUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@prevDev": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@confirmDel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@delOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@lCreate": {
+    "placeholders": {
+      "units": {
+        "type": "int"
+      },
+      "customer": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "@lShip": {
+    "placeholders": {
+      "bon": {
+        "type": "String"
+      },
+      "units": {
+        "type": "int"
+      },
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "@sumLines": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      },
+      "refs": {
+        "type": "String"
+      }
+    }
+  },
+  "nRefs": "{count, plural, zero{لا مراجع} one{مرجع واحد} two{مرجعان} few{{count} مراجع} many{{count} مرجعًا} other{{count} مرجع}}",
+  "@nRefs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agoDays": "{count, plural, zero{اليوم} one{منذ يوم} two{منذ يومين} few{منذ {count} أيام} many{منذ {count} يومًا} other{منذ {count} يوم}}",
+  "@agoDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retry": "إعادة المحاولة",
+  "photoCamera": "الكاميرا",
+  "photoGallery": "المعرض",
+  "photoRemove": "إزالة الصورة",
+  "doneBtn": "تم",
+  "leaveSend": "مغادرة الإرسال؟",
+  "leaveRet": "مغادرة الاسترجاع؟",
+  "leaveLost": "ستُفقد البيانات التي أدخلتها.",
+  "leaveQuit": "مغادرة",
+  "leaveStay": "متابعة التعبئة",
+  "errStaleList": "تغيّرت حالة بعض الأجهزة، حُدّثت القائمة. راجعها قبل التأكيد.",
+  "pkSel": "{selected} من {total} محدد",
+  "@pkSel": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "errFuture": "التاريخ لا يمكن أن يكون في المستقبل",
+  "pkEmpty": "لا توجد أجهزة تنتظر الإرسال.",
+  "shipNotFound": "الوصل غير موجود",
+  "sumReceived": "{count, plural, zero{لم يصل أي جهاز} one{وصل جهاز واحد} two{وصل جهازان} few{وصل {count} أجهزة} many{وصل {count} جهازًا} other{وصل {count} جهاز}}",
+  "@sumReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sumMissing": "{count, plural, zero{لا جهاز ناقص} one{لم يصل جهاز واحد} two{لم يصل جهازان} few{لم يصل {count} أجهزة} many{لم يصل {count} جهازًا} other{لم يصل {count} جهاز}}",
+  "@sumMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retSum": "{received}، {missing}",
+  "@retSum": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "untouchedN": "{count, plural, zero{كل الأجهزة لها حالة} one{جهاز واحد بلا حالة: يبقى عند SOFICLEF دون تغيير} two{جهازان بلا حالة: يبقيان عند SOFICLEF دون تغيير} few{{count} أجهزة بلا حالة: تبقى عند SOFICLEF دون تغيير} many{{count} جهازًا بلا حالة: تبقى عند SOFICLEF دون تغيير} other{{count} جهاز بلا حالة: تبقى عند SOFICLEF دون تغيير}}",
+  "@untouchedN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unmatchedTitle": "مكتوب في الوثيقة ولا يقابله أي ملف",
+  "unmatchedAdd": "إضافة سطر",
+  "unmatchedWarn": "{count, plural, zero{لا توجد أسطر دون ملف} one{سطر واحد في الوثيقة لا يقابله أي ملف، سيُحفظ مع تحذير.} two{سطران في الوثيقة لا يقابلهما أي ملف، سيُحفظان مع تحذير.} few{{count} أسطر في الوثيقة لا يقابلها أي ملف، ستُحفظ مع تحذير.} many{{count} سطرًا في الوثيقة لا يقابلها أي ملف، ستُحفظ مع تحذير.} other{{count} سطر في الوثيقة لا يقابلها أي ملف، ستُحفظ مع تحذير.}}",
+  "@unmatchedWarn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pwMin": "{count, plural, zero{لا خانات على الأقل} one{خانة واحدة على الأقل} two{خانتان على الأقل} few{{count} خانات على الأقل} many{{count} خانة على الأقل} other{{count} خانة على الأقل}}",
+  "@pwMin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errUserFormat": "من 3 إلى 20 حرفًا: a-z و 0-9 و . _ -",
+  "errUserBad": "اسم مستخدم غير صالح",
+  "errSelfAction": "لا يمكنك تعديل حسابك بهذه الطريقة",
+  "ufSelfNote": "لا يمكنك تغيير دورك أو تعطيل حسابك أو حذفه.",
+  "ufHandoverNote": "سلّم كلمة السر هذه للعون. يمكنه تغييرها بعد الدخول.",
+  "ufNoResetNote": "لا يمكن للمدير إعادة تعيين كلمة السر. إذا نُسيت، عطّل الحساب وأنشئ حسابًا جديدًا، أو يغيّرها صاحبها بنفسه بعد الدخول.",
+  "custReceptions": "{count, plural, zero{لا طلبيات} one{طلبية واحدة} two{طلبيتان} few{{count} طلبيات} many{{count} طلبية} other{{count} طلبية}}",
+  "@custReceptions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rcpWord": "الطلبية",
+  "listCapped": "عرضنا أحدث {limit} نتيجة. دقّق البحث لتجد الباقي.",
+  "@listCapped": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "aCancel": "إلغاء: الزبون استرجع جهازه",
+  "tCancelFile": "إلغاء الملف",
+  "cancelS": "الزبون استرجع جهازه قبل إرساله. يبقى الملف في الأرشيف ولا يُحذف.",
+  "bCancelled": "أُلغي الملف: استرجعه الزبون قبل الإرسال.",
+  "resendS": "يوافق الزبون على إعادة إرسال الجهاز. سيُحدَّد تلقائيًا في الإرسال القادم.",
+  "rcpTagHint": "اكتب كل رقم على ملصق الجهاز المطابق له.",
+  "faultNoStart": "لا يشتغل",
+  "faultBattery": "البطارية",
+  "faultMechanism": "الميكانيزم",
+  "faultBoard": "بطاقة إلكترونية",
+  "faultCharger": "الشاحن",
+  "lNeutral": "عملية على {label}",
+  "@lNeutral": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "lCancel": "ألغى {label}",
+  "@lCancel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "eCancel": "ألغى الملف",
+  "lUpdate": "عدّل {label}",
+  "@lUpdate": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "errLogin": "اسم المستخدم أو كلمة السر غير صحيحة",
+  "logoutAsk": "هل تريد تسجيل الخروج؟",
+  "rsTitle": "إعادة الإرسال إلى SOFICLEF؟",
+  "rsSub": "الجهاز لم يُصلَح. أعد إرساله الآن بوصل جديد، أو لاحقًا من بطاقته.",
+  "rsNewBon": "رقم الوصل الجديد (N°)",
+  "rsLater": "لاحقًا",
+  "rsTag": "يُعاد إلى SOFICLEF",
+  "rsMixed": "وصولات مختلفة",
+  "rsRemove": "إلغاء إعادة الإرسال",
+  "errBonSame": "هذا الوصل ضمن هذا الإرجاع: أدخل رقمًا جديدًا",
+  "errDupBon": "الوصل {bon} مسجّل من قبل: غيّر رقم إعادة الإرسال",
+  "@errDupBon": {
+    "placeholders": {
+      "bon": {
+        "type": "String"
+      }
+    }
+  },
+  "rsFail": "سُجِّل الإرجاع، لكن فشلت إعادة الإرسال (وصل {bon}). أعد الإرسال من «إرسال إلى SOFICLEF».",
+  "@rsFail": {
+    "placeholders": {
+      "bon": {
+        "type": "String"
+      }
+    }
+  },
+  "sumResent": "{count, plural, zero{لا جهاز أُعيد إرساله} one{أُعيد إرسال جهاز واحد} two{أُعيد إرسال جهازين} few{أُعيد إرسال {count} أجهزة} many{أُعيد إرسال {count} جهازًا} other{أُعيد إرسال {count} جهاز}}",
+  "@sumResent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showCopies": "{count, plural, other{عرض الأجهزة ({count})}}",
+  "@showCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hideCopies": "إخفاء الأجهزة",
+  "rtSearch": "ابحث: رقم، اسم، هاتف، مرجع، وصل، عطل"
+}

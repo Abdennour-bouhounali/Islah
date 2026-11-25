@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "253648403967",
+    "project_id": "islah-3f301",
+    "storage_bucket": "islah-3f301.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:253648403967:android:6f298d1ae099848ecafbca",
+        "android_client_info": {
+          "package_name": "com.islah.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAGPREKZWfrQLtS3sP21urJEV-R9Y4KZys"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

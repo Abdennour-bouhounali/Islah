@@ -1,0 +1,122 @@
+name: Release APK
+
+# Every push to main (normally a merge from dev) builds a signed APK and
+# publishes it as a GitHub Release with a new version.
+#
+# Versioning (from the commit messages since the last vX.Y.Z tag):
+#   "feat: ..."                         -> minor  (1.2.3 -> 1.3.0)
+#   "fix!: ..." or "BREAKING CHANGE"    -> major  (1.2.3 -> 2.0.0)
+#   anything else                       -> patch  (1.2.3 -> 1.2.4)
+# The first release uses the version in pubspec.yaml; raising it there by hand
+# also wins. The Android versionCode is the number of commits on main, so it
+# always increases and phones accept the update.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags and history for the version
+
+      - name: Compute version
+        id: version
+        run: |
+          set -euo pipefail
+          tagged=$(git tag --points-at HEAD | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)
+          if [ -n "$tagged" ]; then
+            echo "HEAD is already released as $tagged"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base=$(grep -m1 '^version:' pubspec.yaml | sed -E 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          last=$(git describe --tags --match 'v[0-9]*.[0-9]*.[0-9]*' --abbrev=0 2>/dev/null || true)
+          if [ -z "$last" ]; then
+            next=$base
+          else
+            IFS=. read -r major minor patch <<< "${last#v}"
+            log=$(git log --format='%s%n%b' "$last"..HEAD)
+            if grep -qE '^[a-z]+(\([^)]*\))?!:|BREAKING CHANGE' <<< "$log"; then
+              major=$((major + 1)); minor=0; patch=0
+            elif grep -qE '^feat(\([^)]*\))?:' <<< "$log"; then
+              minor=$((minor + 1)); patch=0
+            else
+              patch=$((patch + 1))
+            fi
+            next="$major.$minor.$patch"
+            # A version raised by hand in pubspec.yaml wins.
+            if [ "$base" != "$next" ] && [ "$(printf '%s\n%s\n' "$base" "$next" | sort -V | tail -1)" = "$base" ]; then
+              next=$base
+            fi
+          fi
+          build=$(git rev-list --count HEAD)
+          echo "Version $next (build $build), previous: ${last:-none}"
+          echo "name=$next" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        if: steps.version.outputs.skip != 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        if: steps.version.outputs.skip != 'true'
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+
+      - name: Analyze and test
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Restore the release key
+        if: steps.version.outputs.skip != 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 is missing: the APK would not be installable over the previous one."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        if: steps.version.outputs.skip != 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          flutter build apk --release \
+            --build-name=${{ steps.version.outputs.name }} \
+            --build-number=${{ steps.version.outputs.build }}
+          cp build/app/outputs/flutter-apk/app-release.apk "SAV-v${{ steps.version.outputs.name }}.apk"
+
+      - name: Publish the release
+        if: steps.version.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ steps.version.outputs.name }}
+          gh release create "v$v" "SAV-v$v.apk" \
+            --target "$GITHUB_SHA" \
+            --title "S.A.V v$v" \
+            --generate-notes

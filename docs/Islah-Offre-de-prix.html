@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عرض سعر — تطبيق إصلاح</title>
+<style>
+@font-face{font-family:Cairo;font-weight:400;src:url("file:///home/abdennour/.local/share/fonts/Cairo-Regular.ttf")}
+@font-face{font-family:Cairo;font-weight:700;src:url("file:///home/abdennour/.local/share/fonts/Cairo-Bold.ttf")}
+@font-face{font-family:Cairo;font-weight:900;src:url("file:///home/abdennour/.local/share/fonts/Cairo-Black.ttf")}
+@page{size:A4;margin:0}
+:root{--ink:#0f1f2e;--muted:#5b6b7a;--brand:#0b5d5a;--brand2:#0e7c76;--accent:#e8a33d;--soft:#eef6f5;--line:#d9e6e4;--warm:#fff7ea}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:210mm;height:297mm;background:#fff}
+body{font-family:Cairo,sans-serif;color:var(--ink);font-size:9.4pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden;position:relative}
+.ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+
+header{background:linear-gradient(135deg,#083f3d 0%,var(--brand) 55%,var(--brand2) 100%);color:#fff;padding:7mm 13mm 6mm;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:-30mm;top:-40mm;width:95mm;height:95mm;border-radius:50%;border:14mm solid rgba(255,255,255,.06)}
+header::before{content:"";position:absolute;left:30mm;bottom:-30mm;width:50mm;height:50mm;border-radius:50%;background:rgba(232,163,61,.18)}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.tag{display:inline-block;background:var(--accent);color:#2a1a00;font-weight:700;font-size:8.5pt;padding:.4mm 3.5mm;border-radius:10mm;margin-bottom:1.5mm}
+h1{font-size:23pt;font-weight:900;line-height:1.15}
+h1 span{color:var(--accent)}
+.sub{font-size:10.2pt;opacity:.92;margin-top:1mm;max-width:120mm}
+.meta{text-align:left;font-size:8.6pt;line-height:1.7;opacity:.95;border-right:1px solid rgba(255,255,255,.3);padding-right:4mm}
+.meta b{font-weight:700;font-size:9.6pt;display:block}
+
+main{padding:4.5mm 13mm 0}
+.lead{font-size:9.8pt;color:#24394b;background:var(--soft);border-right:1.2mm solid var(--brand2);padding:2.2mm 4mm;border-radius:1.5mm}
+.lead b{color:var(--brand)}
+h2{font-size:12pt;font-weight:900;color:var(--brand);margin:4mm 0 2mm;display:flex;align-items:center;gap:2.5mm}
+h2::before{content:"";width:2.4mm;height:5mm;background:var(--accent);border-radius:1mm}
+
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:2.5mm;overflow:hidden}
+thead th{background:var(--brand);color:#fff;font-weight:700;font-size:9pt;padding:2mm 2.5mm;text-align:right}
+thead th.c{text-align:center}
+tbody td{padding:2.3mm 2.5mm;border-top:1px solid var(--line);vertical-align:middle}
+tbody tr:nth-child(even) td{background:#f8fbfb}
+td.num{width:8mm;text-align:center}
+td.num span{display:inline-flex;width:6mm;height:6mm;border-radius:50%;background:var(--soft);color:var(--brand);font-weight:700;font-size:8.4pt;align-items:center;justify-content:center}
+td.w b{display:block;font-size:9.7pt;font-weight:700;line-height:1.35}
+td.w p{font-size:8.1pt;color:var(--muted);line-height:1.4}
+td.when{width:26mm;text-align:center}
+.pill{display:inline-block;font-size:7.8pt;font-weight:700;padding:.3mm 2.5mm;border-radius:10mm;background:var(--soft);color:var(--brand2);white-space:nowrap}
+.pill.hot{background:var(--accent);color:#2a1a00}
+td.p{width:27mm;text-align:left;font-weight:700;font-size:10.5pt;white-space:nowrap}
+td.p small{font-size:7.8pt;color:var(--muted);font-weight:400;margin-right:.8mm}
+tr.wk td{background:var(--warm)!important}
+tfoot td{background:linear-gradient(135deg,#083f3d,var(--brand));color:#fff;padding:3mm 3.5mm}
+tfoot .lbl{font-size:11pt;font-weight:900}
+tfoot .lbl small{display:block;font-size:8pt;font-weight:400;opacity:.85}
+tfoot .tot{text-align:left;font-size:21pt;font-weight:900;white-space:nowrap;line-height:1.1}
+tfoot .tot em{font-style:normal;font-size:11pt;color:var(--accent);margin-left:1.2mm}
+
+.note{margin-top:4mm;display:flex;gap:3mm;align-items:flex-start;background:var(--warm);border:1px solid #f1d7a8;border-radius:2mm;padding:2.4mm 3.5mm;font-size:8.8pt;color:#3a2a10}
+.note .ic{flex:none;width:7mm;height:7mm;border-radius:50%;background:var(--accent);color:#2a1a00;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:10pt}
+.note b{color:#8a520a}
+
+footer{position:absolute;bottom:0;left:0;right:0;padding:0 13mm 5.5mm}
+.sign{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--line);padding-top:3mm}
+.sign .who{font-size:8.6pt;color:var(--muted)}
+.sign .who b{display:block;font-size:12pt;color:var(--ink);font-weight:900}
+.sign .box{text-align:center;font-size:8.4pt;color:var(--muted);width:55mm}
+.sign .box div{height:9mm;border-bottom:1px dashed #b9c8c6;margin-bottom:1mm}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div>
+      <div class="tag">عرض سعر مفصّل</div>
+      <h1>تطبيق <span>«إصلاح»</span></h1>
+      <div class="sub">نظام متكامل لمتابعة تصليح الأجهزة: من يد الزبون، إلى SOFICLEF، ثم العودة إليه — كل خطوة مسجّلة وكل جهاز معروف المكان.</div>
+    </div>
+    <div class="meta">
+      <b>بهون علي عبدالنور</b>
+      مطوّر التطبيق<br>
+      التاريخ: <span class="ltr">20 / 11 / 2026</span><br>
+      <span class="ltr">Android · Flutter · Firebase</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p class="lead">المحل يعمل اليوم بالدفاتر والأوراق. هذا التطبيق يحوّل كل ورقة إلى بيانات منظّمة، ويجيب في أي لحظة عن السؤال الأهم: <b>أين هذا الجهاز الآن، ومن فعل به ماذا، ومتى؟</b></p>
+
+  <h2>تفاصيل الأعمال والأسعار</h2>
+  <table>
+    <thead>
+      <tr><th class="c">#</th><th>العمل</th><th class="c">موعد الاستلام</th><th style="text-align:left">السعر</th></tr>
+    </thead>
+    <tbody>
+      <tr class="wk"><td class="num"><span>1</span></td><td class="w"><b>التصميم وتجربة الاستعمال</b><p>واجهات عصرية بالعربية والفرنسية، مصمَّمة خصيصًا للهاتف.</p></td><td class="when"><span class="pill hot">الأسبوع الأول</span></td><td class="p"><span class="ltr">5 000</span><small>دج</small></td></tr>
+      <tr class="wk"><td class="num"><span>2</span></td><td class="w"><b>التأسيس والحماية والحسابات</b><p>قاعدة بيانات سحابية Firebase بقواعد حماية صارمة، الدخول، حسابات المدير والأعوان وصلاحياتهم.</p></td><td class="when"><span class="pill hot">الأسبوع الأول</span></td><td class="p"><span class="ltr">9 000</span><small>دج</small></td></tr>
+      <tr class="wk"><td class="num"><span>3</span></td><td class="w"><b>استلام الطلبيات وملفات الأجهزة</b><p>الزبون يُسجَّل مرة واحدة، سطر لكل منتج بالكمية والعطب والصورة، ورقم تلقائي لكل جهاز يُكتب على ملصقه.</p></td><td class="when"><span class="pill hot">الأسبوع الأول</span></td><td class="p"><span class="ltr">10 000</span><small>دج</small></td></tr>
+      <tr class="wk"><td class="num"><span>4</span></td><td class="w"><b>قائمة الأجهزة، البحث، ولوحة «أين الأجهزة الآن؟»</b><p>بحث فوري بالاسم أو الهاتف أو المرجع، فلاتر بالحالة، وعدّاد لكل حالة في الصفحة الرئيسية.</p></td><td class="when"><span class="pill hot">الأسبوع الأول</span></td><td class="p"><span class="ltr">6 000</span><small>دج</small></td></tr>
+      <tr class="wk"><td class="num"><span>5</span></td><td class="w"><b>الإرسال إلى SOFICLEF وأرشيف الوصولات</b><p>ثلاث خطوات تنتهي بوصل رقمي مطابق للورقي، مع اسم العون وصورة الوصل. رقم الوصل المكرر يُرفض.</p></td><td class="when"><span class="pill hot">الأسبوع الأول</span></td><td class="p"><span class="ltr">8 000</span><small>دج</small></td></tr>
+      <tr class="wk"><td class="num"><span>6</span></td><td class="w"><b>الاسترجاع ومتابعة الدورات</b><p>الحالات الست كما في الوثيقة، الفحص وإعادة الإرسال، وكل دورة محفوظة: <span class="ltr" style="display:block;text-align:right;font-weight:700;color:#0e7c76;font-size:7.8pt">REPAR · NO REPAR · H.G · AVOIR · ÉCHANGE · NO LIVRE</span></p></td><td class="when"><span class="pill hot">الأسبوع الأول</span></td><td class="p"><span class="ltr">10 000</span><small>دج</small></td></tr>
+      <tr><td class="num"><span>7</span></td><td class="w"><b>التسليم للزبون وإبلاغه بواتساب</b><p>قائمة ما عاد مجمّعًا حسب الطلبية، رسالة واتساب واحدة، تسليم الكل أو جزء منه، وإعادة فتح الملف.</p></td><td class="when"><span class="pill">المرحلة 2</span></td><td class="p"><span class="ltr">7 000</span><small>دج</small></td></tr>
+      <tr><td class="num"><span>8</span></td><td class="w"><b>السجل الكامل وسجل النشاطات</b><p>كل عملية مسجّلة باسم صاحبها وتاريخها ولا تُمحى، مع فلاتر حسب المستخدم والتاريخ والعملية.</p></td><td class="when"><span class="pill">المرحلة 3</span></td><td class="p"><span class="ltr">5 000</span><small>دج</small></td></tr>
+      <tr><td class="num"><span>9</span></td><td class="w"><b>العمل دون إنترنت والتنبيهات</b><p>التطبيق يعمل عند انقطاع الاتصال ثم يُزامن تلقائيًا، وتنبيه «يتطلب متابعة» للأجهزة المتأخرة.</p></td><td class="when"><span class="pill">المرحلة 3</span></td><td class="p"><span class="ltr">5 000</span><small>دج</small></td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td colspan="3" class="lbl">المجموع الإجمالي<small>خمسة وستون ألف دينار جزائري — يشمل كل الأعمال أعلاه</small></td><td class="tot ltr">65 000<em>DA</em></td></tr>
+    </tfoot>
+  </table>
+
+  <div class="note"><div class="ic">!</div><div>يُطوَّر التطبيق <b>تدريجيًا</b>: الأعمال 1 إلى 6 تُسلَّم <b>خلال 7 أيام كحد أقصى</b> فيبدأ المستخدمون العمل بالتطبيق، ثم تُضاف المراحل التالية كتحديثات <b>دون توقف العمل ودون فقدان أي بيانات</b>. كل مرحلة تُجرَّب في المحل قبل الانتقال للتي بعدها.</div></div>
+</main>
+
+<footer>
+  <div class="sign">
+    <div class="who">أُعِدّ من طرف<b>بهون علي عبدالنور</b></div>
+    <div class="box"><div></div>موافقة الزبون والتوقيع</div>
+  </div>
+</footer>
+
+</body>
+</html>

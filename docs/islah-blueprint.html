@@ -1,0 +1,1894 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إصلاح — مخطط نظام متابعة التصليح</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F1E8;--surface:#FFFDF7;--surface2:#ECE6D8;--ink:#1C1B18;--muted:#6B655A;--line:#DCD4C3;
+  --accent:#C2410C;--accent-soft:#FBE3D3;--code:#211F1B;--code-ink:#EFE8DA;--code-c:#9C9383;--code-k:#F2A66B;--code-s:#9FD3C7;
+  --fd:"Alexandria","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  --fb:"IBM Plex Sans Arabic","IBM Plex Sans","Segoe UI",Tahoma,system-ui,sans-serif;
+  --fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#151412;--surface:#1E1C19;--surface2:#282521;--ink:#F0EADF;--muted:#A69F91;--line:#383430;
+  --accent:#FF8A4C;--accent-soft:#3B2417;--code:#0E0D0C;--code-ink:#EFE8DA;
+}}
+:root[data-theme=dark]{
+  --bg:#151412;--surface:#1E1C19;--surface2:#282521;--ink:#F0EADF;--muted:#A69F91;--line:#383430;
+  --accent:#FF8A4C;--accent-soft:#3B2417;--code:#0E0D0C;--code-ink:#EFE8DA;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16.5px/1.85 var(--fb);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code{font:500 .86em var(--fm);background:var(--surface2);padding:.1em .38em;border-radius:5px;direction:ltr;unicode-bidi:isolate;display:inline-block;line-height:1.5}
+bdi{unicode-bidi:isolate}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* ---------- layout ---------- */
+.shell{display:grid;grid-template-columns:244px minmax(0,1fr);max-width:1500px;margin:0 auto}
+.side{position:sticky;top:0;height:100vh;padding:26px 22px 20px 16px;border-inline-end:1px solid var(--line);overflow:auto;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand i{width:36px;height:36px;border-radius:11px;background:var(--accent);display:grid;place-items:center;color:#fff;flex:none}
+.brand i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.brand b{font:800 21px/1.1 var(--fd)}
+.brand small{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
+.toc{display:flex;flex-direction:column;gap:1px}
+.toc a{display:flex;gap:10px;padding:5px 8px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:14.2px;line-height:1.5}
+.toc a span{font:500 11px/2 var(--fm);opacity:.7;min-width:18px}
+.toc a:hover{color:var(--ink);background:var(--surface2)}
+.toc a.on{color:var(--ink);background:var(--surface);box-shadow:0 0 0 1px var(--line);font-weight:600}
+.toc a.on span{color:var(--accent);opacity:1}
+.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;font-size:12px;color:var(--muted);line-height:1.5}
+.tbtn{font:600 13px var(--fb);padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+main{padding:0 clamp(16px,4vw,60px) 110px;min-width:0;overflow-x:clip}
+section{padding-top:84px}
+.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sh .no{font:600 13px var(--fm);color:var(--accent)}
+h2{font:800 clamp(26px,3.2vw,38px)/1.3 var(--fd);margin:0}
+h3{font:700 19px/1.5 var(--fd);margin:36px 0 8px}
+h4{font:600 16px/1.5 var(--fb);margin:0 0 2px}
+p{max-width:78ch;margin:.6em 0}
+.lead{font-size:18.5px;line-height:1.8;color:var(--muted);max-width:70ch;margin-top:4px}
+ul,ol{max-width:78ch;padding-inline-start:1.3em}
+li{margin:.25em 0}
+.sm{font-size:14px;color:var(--muted)}
+
+/* ---------- hero ---------- */
+.hero{padding:70px 0 26px;position:relative}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:100%;background:radial-gradient(var(--line) 1.1px,transparent 1.2px) 0 0/20px 20px;-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 92%);mask-image:linear-gradient(180deg,#000 0,transparent 92%);opacity:.75;pointer-events:none}
+.hero>*{position:relative}
+.eyebrow{font-size:13.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.eyebrow b{color:var(--accent);font-weight:600}
+h1{font:800 clamp(36px,5.6vw,74px)/1.25 var(--fd);margin:16px 0 18px;max-width:17ch}
+h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{font-size:clamp(17px,1.55vw,20.5px);color:var(--ink);opacity:.88}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:32px 0 18px;max-width:1000px}
+.facts div{background:var(--surface);padding:14px 18px}
+.facts b{display:block;font:800 30px/1.3 var(--fd)}
+.facts span{font-size:13.5px;color:var(--muted);line-height:1.5;display:block}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.cta{display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:12px;text-decoration:none;font-weight:600}
+.cta.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cta:hover{background:var(--accent);color:#fff;box-shadow:none}
+
+/* ---------- generic blocks ---------- */
+.grid{display:grid;gap:14px;margin:18px 0}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.card p{margin:.25em 0 0;font-size:15px;color:var(--muted);line-height:1.75}
+.card .n{font:600 12px var(--fm);color:var(--accent);display:block;margin-bottom:4px}
+.callout{border:1px solid var(--line);border-inline-start:4px solid var(--accent);background:var(--surface);border-radius:12px;padding:12px 18px;margin:18px 0;max-width:92ch}
+.callout p{margin:.25em 0}
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table.t{border-collapse:collapse;width:100%;font-size:14.8px;min-width:680px;line-height:1.7}
+.t th{font:600 13px var(--fb);color:var(--muted);text-align:start;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface2);white-space:nowrap}
+.t td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.t tr:last-child td{border-bottom:0}
+.t td.c,.t th.c{text-align:center}
+.yes{color:#15803D;font-weight:700}.no{color:var(--muted)}
+pre{background:var(--code);color:var(--code-ink);padding:18px 20px;border-radius:14px;overflow:auto;font:400 12.8px/1.62 var(--fm);margin:16px 0;tab-size:2;direction:ltr;text-align:left}
+pre .c{color:var(--code-c)}pre .k{color:var(--code-k)}pre .s{color:var(--code-s)}
+
+/* ---------- status colours (shared by doc + phone) ---------- */
+.s-received{--sc:#1D4ED8;--sb:#DBEAFE}.s-soficlef{--sc:#6D28D9;--sb:#EDE9FE}.s-missing{--sc:#B91C1C;--sb:#FEE2E2}
+.s-ready{--sc:#15803D;--sb:#DCFCE7}.s-unrep{--sc:#57534E;--sb:#E7E5E4}.s-resend{--sc:#C2410C;--sb:#FFEDD5}.s-delivered{--sc:#0F766E;--sb:#CCFBF1}
+.s-exchange{--sc:#0369A1;--sb:#E0F2FE}.s-hg{--sc:#A16207;--sb:#FEF3C7}.s-avoir{--sc:#BE185D;--sb:#FCE7F3}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;line-height:1.6;color:var(--sc);background:var(--sb);white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sc);flex:none}
+.mk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font:700 12px/1 var(--fm);vertical-align:middle;flex:none}
+
+/* ---------- journey chart ---------- */
+.jr{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:10px;overflow-x:auto;margin:20px 0 14px}
+.jr svg{min-width:900px;width:100%;height:auto;display:block;direction:rtl}
+.jr .lane{fill:var(--bg);stroke:var(--line)}
+.jr .lane.b{fill:var(--surface)}
+.jr .ln{font:700 15px var(--fd);fill:var(--ink);text-anchor:middle}
+.jr .ln2{font:400 11.5px var(--fb);fill:var(--muted);text-anchor:middle}
+.jr .nd rect{fill:var(--sb);stroke:var(--sc);stroke-width:1.8}
+.jr .nd text{fill:#1C1B18;font:700 15px var(--fb);text-anchor:middle}
+.jr .nd text.s{font:500 11.5px var(--fb);fill:var(--sc)}
+.jr .nd.x rect{fill:var(--surface2);stroke:var(--muted);stroke-dasharray:4 4}
+.jr .nd.x text{fill:var(--ink)}
+.jr .nd.x text.s{fill:var(--muted)}
+.jr .ed{fill:none;stroke:var(--muted);stroke-width:1.8}
+.jr .ed.d{stroke-dasharray:6 5}
+.jr .ed.hot{stroke:var(--accent)}
+.jr .bd circle{fill:var(--accent)}
+.jr .bd text{fill:#fff;font:700 13px var(--fm);text-anchor:middle}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;margin:14px 0}
+.legend div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.4px;color:var(--muted);line-height:1.7}
+.legend b{color:var(--ink);font-size:15.5px;display:flex;gap:8px;align-items:center;margin-bottom:3px}
+.legend .to{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+
+/* ---------- storyboard (mini phones) ---------- */
+.story{display:flex;gap:22px;overflow-x:auto;padding:22px 4px 18px;margin:8px -4px 0;scroll-snap-type:x proximity}
+.shot{flex:none;width:262px;scroll-snap-align:start;display:flex;flex-direction:column;gap:12px;position:relative}
+.shot:not(:last-child)::after{content:"←";position:absolute;top:250px;inset-inline-end:-19px;color:var(--accent);font-weight:700;font-size:18px;line-height:1}
+.cap{display:flex;flex-direction:column;gap:4px;font-size:13.8px;color:var(--muted);line-height:1.65}
+.cap b{color:var(--ink);font:700 15.5px/1.5 var(--fd);display:flex;gap:8px;align-items:center}
+.cap .pill{align-self:flex-start;margin-top:2px}
+.ph.mini{width:262px;height:520px;min-height:0;border-radius:34px;padding:8px;pointer-events:none;overflow:hidden;cursor:pointer}
+.ph.mini .scale{position:absolute;left:8px;top:8px;width:372px;height:762px;transform:scale(.6613);transform-origin:0 0;border-radius:38px;overflow:hidden}
+.shotbtn{all:unset;cursor:pointer;display:block;border-radius:34px}
+.shotbtn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.shotbtn:hover .ph{box-shadow:0 0 0 3px var(--accent),0 30px 50px -26px rgba(0,0,0,.55)}
+
+/* ---------- paper replicas ---------- */
+.paper{background:#FCFBF6;color:#26241F;border:1px solid #CFC8B8;border-radius:6px;padding:16px 16px 14px;box-shadow:0 10px 30px -18px rgba(0,0,0,.5);font:400 13px/1.5 "IBM Plex Sans",sans-serif;position:relative;direction:ltr;text-align:left}
+.paper h5{margin:0 0 12px;font:700 12px "IBM Plex Sans",sans-serif;letter-spacing:.05em;text-transform:uppercase;background:#3F3F3F;color:#fff;padding:6px 10px;display:inline-block}
+.paper .hw{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#1E3A8A;font-size:14px}
+.paper .rw{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.paper label{font-weight:700;font-size:11px;margin-right:6px}
+.paper table{width:100%;border-collapse:collapse;margin-top:8px}
+.paper th{background:#CFCFCF;font:700 10.5px "IBM Plex Sans",sans-serif;padding:5px 6px;text-align:left;letter-spacing:.04em}
+.paper td{padding:4px 6px;border-bottom:1px dotted #9a9a9a;white-space:nowrap}
+.paper .stamp{margin-top:12px;display:flex;justify-content:space-between;gap:10px;font-size:10.5px;font-weight:700}
+.paper .stamp span{border:1px solid #bbb;padding:8px 10px;flex:1;min-height:44px}
+.paper .pr td{font:500 11.5px var(--fm)}
+.paper .mk{width:18px;height:18px;font-size:10.5px;margin:0 3px}
+.pscroll{overflow-x:auto}
+.map{list-style:none;padding:0;margin:14px 0 0;font-size:14.6px}
+.map li{display:flex;gap:9px;align-items:baseline;margin:.5em 0}
+.map .mk{width:20px;height:20px;font-size:11px;position:relative;top:3px}
+
+/* ---------- prototype stage ---------- */
+.proto{display:grid;grid-template-columns:minmax(0,396px) minmax(0,1fr);gap:44px;align-items:start;margin-top:26px}
+.stage{position:sticky;top:14px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.sg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.sg button{padding:6px 12px;font:600 13px var(--fb);background:none;border:0;color:var(--muted);cursor:pointer}
+.sg button.on{background:var(--ink);color:var(--bg)}
+.stage .hint{text-align:center;font-size:13px;color:var(--muted);margin:12px auto 0;max-width:340px;line-height:1.6}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.cat h3{grid-column:1/-1;margin:22px 0 0;font:700 15px var(--fd);color:var(--muted)}
+.cat h3:first-child{margin-top:0}
+.scr{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px;display:flex;flex-direction:column;gap:5px;transition:box-shadow .15s,border-color .15s}
+.scr.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.scr header{display:flex;gap:10px;align-items:flex-start}
+.scr .no{font:600 12px/2.1 var(--fm);color:var(--accent)}
+.scr h4{flex:1}
+.scr h4 small{display:block;font:400 12.5px "IBM Plex Sans",sans-serif;color:var(--muted);direction:ltr;text-align:right}
+.scr p{font-size:14.4px;margin:0;line-height:1.7}
+.scr ul{margin:2px 0 6px;padding-inline-start:1.1em;font-size:13.8px;color:var(--muted);line-height:1.65}
+.scr li{margin:.15em 0}
+.scr button{align-self:flex-start;margin-top:auto;font:600 13px var(--fb);padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.scr button:hover,.scr.on button{background:var(--accent);border-color:var(--accent);color:#fff}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0 0}
+.rules div{border-top:2px solid var(--ink);padding-top:8px;font-size:14.4px;color:var(--muted);line-height:1.7}
+.rules b{display:block;color:var(--ink);font:700 15.5px/1.6 var(--fd)}
+
+/* ---------- architecture / plan ---------- */
+.arch{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1.5fr);align-items:stretch;margin:18px 0;max-width:920px}
+.arch .bx{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.arch .bx b{font-family:var(--fd)}
+.arch .bx small{display:block;color:var(--muted);font-size:13.5px;line-height:1.6}
+.arch .ar2{display:grid;place-items:center;color:var(--accent);font-weight:700}
+.arch .stack{display:grid;gap:8px}
+.phase{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 14px;padding:12px 0;border-top:1px solid var(--line);max-width:920px}
+.phase b.k{font:800 26px/1.3 var(--fd);color:var(--accent)}
+.phase p{margin:.1em 0 0;font-size:14.8px;color:var(--muted)}
+.q{counter-reset:q;list-style:none;padding:0;max-width:920px}
+.q li{counter-increment:q;position:relative;padding:11px 0;padding-inline-start:46px;border-top:1px solid var(--line);margin:0}
+.q li::before{content:"س" counter(q);position:absolute;inset-inline-start:0;top:12px;font:700 13px var(--fd);color:var(--accent)}
+.q li span{display:block;font-size:14.4px;color:var(--muted)}
+
+/* =====================================================================
+   PHONE PROTOTYPE  (every rule scoped under .app)
+   ===================================================================== */
+.ph{width:372px;max-width:100%;height:min(770px,calc(100vh - 150px));min-height:560px;background:#0B0F16;border-radius:46px;padding:11px;box-shadow:0 34px 60px -26px rgba(0,0,0,.55),inset 0 0 0 2px #2B303B;margin:0 auto;position:relative}
+.app{--pb:#F1F2F5;--pc:#fff;--pi:#131A26;--pm:#667085;--pl:#E3E6EC;--pp:#12263F;--pa:#E8590C;
+  height:100%;border-radius:36px;overflow:hidden;background:var(--pb);color:var(--pi);display:flex;flex-direction:column;position:relative;
+  font:400 14px/1.45 "IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;text-align:start}
+.app[dir=rtl]{font-family:"IBM Plex Sans Arabic","IBM Plex Sans","Segoe UI",Tahoma,sans-serif;font-size:14.5px;line-height:1.55}
+.app button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:start;padding:0}
+.app input,.app textarea,.app select{font:inherit;color:inherit}
+.app h1,.app h2,.app h3,.app p{margin:0;max-width:none;font-family:inherit}
+.app small{font-size:12px}
+.app .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app[dir=rtl] .i.flip{transform:scaleX(-1)}
+.app .ref{font:600 14px "IBM Plex Mono",ui-monospace,monospace}
+.app .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+.app .ph-status{background:var(--pp);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:9px 24px 3px;font:600 12px "IBM Plex Sans",sans-serif;flex:none;direction:ltr}
+.app .ph-status i{display:inline-block;width:16px;height:9px;border:1.5px solid #fff;border-radius:3px;position:relative;opacity:.9}
+.app .ph-status i::after{content:"";position:absolute;inset:1px 4px 1px 1px;background:#fff;border-radius:1px}
+.app .ph-bar{background:var(--pp);color:#fff;display:flex;align-items:center;gap:6px;padding:8px 10px 12px;flex:none;min-height:50px}
+.app .ph-bar h1{font-size:17px;font-weight:600;flex:1;padding-inline-start:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .ph-bar .ib{color:#fff;background:rgba(255,255,255,.12)}
+.app .ph-hero{background:var(--pp);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 18px 30px;flex:none}
+.app .ph-hero small{opacity:.65;font-size:12px}
+.app .ph-hero h1{font-size:21px;font-weight:600}
+.app .av{width:40px;height:40px;border-radius:50%;background:var(--pa);color:#fff;display:grid;place-items:center;font:700 14px "IBM Plex Sans",sans-serif;flex:none;text-align:center}
+.app .av.sm{width:38px;height:38px;background:#E4E9F2;color:var(--pp);font-size:13px}
+.app .ph-body{flex:1;overflow-y:auto;padding:14px 14px 20px;scrollbar-width:none}
+.app .ph-body::-webkit-scrollbar{display:none}
+.app .ph-foot{flex:none;background:var(--pc);border-top:1px solid var(--pl);padding:10px 14px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.app .ph-nav{flex:none;background:var(--pc);border-top:1px solid var(--pl);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px 10px}
+.app .ph-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--pm);padding:4px 0;text-align:center;position:relative}
+.app .ph-nav button.on{color:var(--pp);font-weight:600}
+.app .ph-nav .fab{width:50px;height:50px;border-radius:17px;background:var(--pa);color:#fff;justify-content:center;margin:-22px auto 0;box-shadow:0 8px 18px -6px rgba(232,89,12,.7)}
+.app .ph-nav .fab .i{width:24px;height:24px;stroke-width:2.2}
+.app .ph-nav em{position:absolute;top:0;inset-inline-start:calc(50% + 5px);background:#15803D;color:#fff;font:700 9.5px/15px "IBM Plex Sans",sans-serif;min-width:15px;height:15px;border-radius:8px;padding:0 4px;font-style:normal}
+
+.app .ph-body>.ph-hero{margin:-14px -14px 0;padding:10px 18px 44px}
+.app .qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-30px;position:relative;z-index:1}
+.app .qa-b{background:var(--pc);border-radius:16px;padding:13px 13px 12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 2px rgba(16,24,40,.08);min-height:92px}
+.app .qa-b .i{width:22px;height:22px;margin-bottom:6px;color:var(--pp)}
+.app .qa-b b{font-size:14px;font-weight:600;line-height:1.3}
+.app .qa-b small{color:var(--pm)}
+.app .qa-b.pri{background:var(--pa);color:#fff}
+.app .qa-b.pri .i,.app .qa-b.pri small{color:#fff;opacity:.95}
+.app .sec{font-size:12.5px;font-weight:600;color:var(--pm);margin:20px 2px 8px;display:flex;justify-content:space-between;align-items:center}
+.app .lnk{color:var(--pa);font-weight:600;font-size:12.5px}
+.app .pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.app .pp{background:var(--sb);color:var(--sc);border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px}
+.app .pp b{font:700 20px/1.1 "IBM Plex Sans",sans-serif}
+.app .pp span{font-size:10.5px;font-weight:600;line-height:1.3}
+.app .alert{width:100%;display:flex;align-items:center;gap:10px;background:#FFF4E5;border:1px solid #FBD9A5;color:#8A4B08;border-radius:14px;padding:11px 12px;margin-top:14px}
+.app .alert span{flex:1;display:flex;flex-direction:column}
+.app .alert small{opacity:.85}
+.app .alert em{font-style:normal;font-weight:700;background:#C2410C;color:#fff;border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center;padding:0 7px;font-size:12.5px}
+.app .lg{display:flex;gap:10px;background:var(--pc);border-radius:13px;padding:10px 12px;margin-bottom:7px;width:100%}
+.app .lg-i{width:32px;height:32px;border-radius:10px;background:var(--pb);display:grid;place-items:center;flex:none;color:var(--pp)}
+.app .lg-i .i{width:17px;height:17px}
+.app .lg>div{flex:1;min-width:0}
+.app .lg-h{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+.app .lg-h time{color:var(--pm);font-size:11px;white-space:nowrap;direction:ltr}
+.app .lg p{font-size:13px;color:#344054;line-height:1.5}
+
+.app .tk{width:100%;display:flex;align-items:center;gap:11px;background:var(--pc);border-radius:14px;padding:10px 11px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.app .tk>.i{color:#B5BCC9;width:18px;height:18px}
+.app .th{width:44px;height:44px;border-radius:11px;background:#E9EDF3;color:#7B8698;display:grid;place-items:center;flex:none;overflow:hidden}
+.app .th img{width:100%;height:100%;object-fit:cover}
+.app .th.lg2{width:72px;height:72px;border-radius:14px}
+.app .th.lg2 .i{width:28px;height:28px}
+.app .tk-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.app .tk-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.app .tk-s{font-size:12.5px;color:#475467;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .dim{color:var(--pm);font-size:11.5px}
+.app .cyb{color:var(--pa);font-weight:600}
+.app .sp{flex:1}
+.app .srch{display:flex;align-items:center;gap:8px;background:var(--pc);border-radius:12px;padding:0 12px;border:1px solid var(--pl)}
+.app .srch .i{color:var(--pm);width:18px}
+.app .srch input{flex:1;border:0;outline:0;background:none;padding:11px 0;min-width:0}
+.app .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:none}
+.app .chips::-webkit-scrollbar{display:none}
+.app .chips.wrap{flex-wrap:wrap;padding:0}
+.app .chip{flex:none;background:var(--pc);border:1px solid var(--pl);border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.app .chip i{font-style:normal;color:var(--pm);font-size:11px;margin-inline-start:2px}
+.app .chip.on{background:var(--pp);border-color:var(--pp);color:#fff}
+.app .chip.on i{color:#fff;opacity:.7}
+.app .empty{text-align:center;color:var(--pm);padding:44px 20px;font-size:13.5px}
+.app .empty .i{width:30px;height:30px;margin-bottom:8px}
+.app .help{font-size:12.5px;color:var(--pm);margin:0 2px 10px;line-height:1.55}
+
+.app .ban{background:var(--sb);border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin-bottom:10px}
+.app .ban p{font-size:13px;color:#1D2939;line-height:1.5}
+.app .ban .pill{background:#fff}
+.app .ban .meta{font-size:12px;color:#344054;display:flex;gap:6px;flex-wrap:wrap}
+.app .ban .meta span{background:rgba(255,255,255,.7);border-radius:7px;padding:2px 7px}
+.app .cardx{background:var(--pc);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.app .dv{display:flex;gap:12px}
+.app .dv .ref{font-size:17px}
+.app .dv p{font-size:13.5px;margin:2px 0 4px}
+.app .dv small{display:block;color:var(--pm)}
+.app .cl{display:flex;align-items:center;gap:10px}
+.app .cl>div:first-child{flex:1;display:flex;flex-direction:column;min-width:0}
+.app .cl small{color:var(--pm)}
+.app .cl-b{display:flex;gap:7px}
+.app .ib{width:38px;height:38px;border-radius:12px;background:var(--pb);display:grid;place-items:center;flex:none;color:var(--pp)}
+.app .ib.wa{background:#DCFCE7;color:#15803D}
+.app .cy{background:var(--pc);border-radius:14px;padding:11px 12px;margin-bottom:8px;border-inline-start:3px solid #6D28D9}
+.app .cy-h{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.app .cy-h button{color:#6D28D9;font-weight:600;font-size:12.5px}
+.app .cy-g{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:8px 0 6px;font-size:12px;color:var(--pm)}
+.app .cy-g b{display:block;color:var(--pi);font:600 13px "IBM Plex Sans",sans-serif}
+.app .cy-g>span:last-child{text-align:end}
+.app .cy-v{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px}
+.app .cy q,.app .tl q{display:block;font-size:12.5px;color:#9A3412;margin-top:4px;quotes:"« " " »"}
+.app .tl{list-style:none;margin:0;padding:0;max-width:none}
+.app .tl li{position:relative;padding:0 0 14px;padding-inline-start:22px;margin:0}
+.app .tl li::before{content:"";position:absolute;inset-inline-start:4px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--pp);box-shadow:0 0 0 3px var(--pb)}
+.app .tl li::after{content:"";position:absolute;inset-inline-start:8px;top:15px;bottom:-5px;width:1.5px;background:#CDD3DD}
+.app .tl li:last-child::after{display:none}
+.app .tl b{display:block;font-size:13.5px;font-weight:600;line-height:1.45}
+.app .tl small{color:var(--pm);font-size:11.5px}
+
+.app .btn{flex:1 1 40%;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--pc);border:1px solid #CFD5DF;border-radius:13px;padding:10px 12px;font-weight:600;font-size:13.5px;text-align:center;line-height:1.3;min-height:44px}
+.app .btn .i{width:18px;height:18px}
+.app .btn.pri{background:var(--pa);border-color:var(--pa);color:#fff}
+.app .btn.ok{border-color:#86EFAC;background:#F0FDF4;color:#166534}
+.app .btn.danger{border-color:#FDBA74;background:#FFF7ED;color:#C2410C}
+.app .btn.wa{background:#16A34A;border-color:#16A34A;color:#fff}
+.app .btn.ghost{border-color:transparent;background:none;color:var(--pm)}
+.app .btn.full{flex-basis:100%}
+.app .btn.sm{padding:7px 6px;font-size:12.5px;min-height:38px;border-radius:11px;flex:1 1 0}
+.app .btn:disabled{opacity:.45}
+.app .cnt{flex:1;font-size:12.5px;color:var(--pm)}
+
+.app .form{background:var(--pc);border-radius:14px;padding:13px 13px 3px}
+.app .fld{margin-bottom:11px}
+.app .fld>label{display:block;font-size:12px;font-weight:600;color:#475467;margin-bottom:4px}
+.app .fld input,.app .fld textarea,.app .fld select,.app .ro{width:100%;border:1px solid #CFD5DF;border-radius:11px;padding:9px 11px;background:#fff;outline:0;display:block;resize:none}
+.app .fld input:focus,.app .fld textarea:focus{border-color:var(--pp);box-shadow:0 0 0 3px #DCE4F0}
+.app .fld.bad input,.app .fld.bad textarea{border-color:#DC2626;background:#FEF2F2}
+.app[dir=rtl] input[dir=ltr]{text-align:right}
+.app .ro{background:var(--pb);color:#475467}
+.app .ro.ag{display:flex;gap:8px;align-items:center;margin-bottom:11px}
+.app .ro.ag .i{width:16px}
+.app .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.app .known{font-size:12px;color:#15803D;font-weight:600;margin:-6px 0 9px;display:flex;gap:5px;align-items:center}
+.app .known .i{width:14px;height:14px}
+.app .sw{display:flex;align-items:center;gap:10px;font-size:13.5px;margin:2px 0 13px;cursor:pointer}
+.app .sw input{position:absolute;opacity:0;width:0}
+.app .sw span{width:40px;height:23px;border-radius:99px;background:#CDD3DD;position:relative;flex:none;transition:background .15s}
+.app .sw span::after{content:"";position:absolute;top:2.5px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.app .sw input:checked+span{background:#16A34A}
+.app .sw input:checked+span::after{transform:translateX(16px)}
+.app[dir=rtl] .sw input:checked+span::after{transform:translateX(-16px)}
+.app .photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1.5px dashed #B5BCC9;border-radius:13px;height:96px;color:var(--pm);font-size:12.5px;cursor:pointer;overflow:hidden;background:var(--pb)}
+.app .photo img{width:100%;height:100%;object-fit:contain}
+.app .scan{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed #B5BCC9;border-radius:13px;padding:13px;color:var(--pm);font-size:13px;margin-bottom:11px}
+.app .scan.on{border-style:solid;border-color:#86EFAC;background:#F0FDF4;color:#166534}
+
+.app .steps{list-style:none;display:flex;margin:0 0 14px;padding:0;gap:4px;max-width:none}
+.app .steps li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--pm);margin:0;position:relative;text-align:center}
+.app .steps li i{width:24px;height:24px;border-radius:50%;background:#D9DEE7;color:#fff;display:grid;place-items:center;font:700 12px "IBM Plex Sans",sans-serif;z-index:1;font-style:normal}
+.app .steps li i .i{width:14px;height:14px;stroke-width:2.6}
+.app .steps li::before{content:"";position:absolute;top:11px;inset-inline-start:-50%;width:100%;height:2px;background:#D9DEE7}
+.app .steps li:first-child::before{display:none}
+.app .steps li.on{color:var(--pi);font-weight:600}
+.app .steps li.on i{background:var(--pa)}
+.app .steps li.done i,.app .steps li.done+li::before{background:var(--pp)}
+.app .ck{width:100%;display:flex;gap:11px;align-items:center;background:var(--pc);border:1.5px solid transparent;border-radius:14px;padding:11px;margin-bottom:8px}
+.app .ck.on{border-color:var(--pp)}
+.app .box{width:22px;height:22px;border-radius:7px;border:1.5px solid #B5BCC9;display:grid;place-items:center;flex:none;color:#fff}
+.app .ck.on .box{background:var(--pp);border-color:var(--pp)}
+.app .box .i{width:14px;height:14px;stroke-width:2.8}
+.app .bon{background:#FFFEF9;border:1px solid #D9D2BF;border-radius:10px;padding:13px;margin-bottom:12px;box-shadow:0 6px 14px -10px rgba(0,0,0,.35)}
+.app .bon-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #1D2939;padding-bottom:7px;margin-bottom:8px}
+.app .bon-h b{font-size:16px}
+.app .bon-h span{font-size:12.5px;direction:ltr}
+.app .bon-a{display:flex;gap:7px;align-items:center;font-size:12.5px;color:#475467;margin-bottom:8px;flex-wrap:wrap}
+.app .bon-a .i{width:15px;height:15px}
+.app .bon table{width:100%;border-collapse:collapse;font-size:13px}
+.app .bon th{font-size:11px;color:var(--pm);text-align:start;padding:5px 4px;background:#EFECE2}
+.app .bon td{padding:6px 4px;border-bottom:1px dotted #B8B19F}
+.app .bon td:not(:first-child),.app .bon th:not(:first-child){text-align:end;width:64px}
+.app .bon td:not(:first-child){font-family:"IBM Plex Mono",monospace}
+.app .bon .tot td{border:0;font-weight:700;padding-top:8px}
+.app .bar{height:5px;border-radius:9px;background:#E4E7EC;overflow:hidden;margin:5px 0 2px;display:block}
+.app .bar i{display:block;height:100%;background:#15803D;border-radius:9px}
+.app .un{background:var(--pc);border-radius:14px;padding:11px;margin-bottom:8px;border:1.5px solid transparent}
+.app .un.set{border-color:#B8C2D3}
+.app .seg{display:flex;background:var(--pb);border-radius:11px;padding:3px;gap:3px;margin-top:8px}
+.app .seg button{flex:1;text-align:center;padding:7px 4px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--pm);line-height:1.3}
+.app .seg button.on{background:#fff;color:var(--pi);box-shadow:0 1px 3px rgba(16,24,40,.18)}
+.app .seg button.on.v-rep,.app .seg button.on.g-1{background:#15803D;color:#fff}
+.app .seg button.on.v-nrep{background:#57534E;color:#fff}
+.app .seg button.on.g-0{background:#B91C1C;color:#fff}
+.app .seg.inl{margin-top:0;display:inline-flex}
+.app .seg.inl button{padding:5px 10px}
+.app .un-2{display:grid;grid-template-columns:1.2fr 1fr;gap:7px;margin-top:7px;align-items:stretch}
+.app .un-2 .seg{margin:0}
+.app .un-2 select{border:1px solid #CFD5DF;border-radius:11px;padding:0 8px;background:#fff;font-size:12.5px;min-width:0;width:100%}
+.app .all{font-size:12.5px;font-weight:600;color:var(--pa)}
+.app .sum{border-radius:14px;padding:11px 12px;margin-bottom:8px;background:var(--sb);color:#1D2939}
+.app .sum h3{font-size:13px;font-weight:600;color:var(--sc);display:flex;justify-content:space-between;gap:8px}
+.app .sum h3 b{font:700 17px/1.2 "IBM Plex Sans",sans-serif}
+.app .sum div{font-size:12.5px;margin-top:4px;line-height:1.8}
+.app .tabs{display:grid;grid-template-columns:1fr 1fr;background:#E3E6EC;border-radius:12px;padding:3px;margin-bottom:12px}
+.app .tabs button{text-align:center;padding:8px;border-radius:10px;font-weight:600;font-size:13px;color:var(--pm)}
+.app .tabs button.on{background:#fff;color:var(--pi);box-shadow:0 1px 3px rgba(16,24,40,.15)}
+.app .tabs i{font-style:normal;opacity:.6;font-size:12px}
+.app .rc{background:var(--pc);border-radius:16px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.06);overflow:hidden}
+.app .rc-h{display:flex;gap:11px;padding:12px 12px 8px;width:100%;align-items:center}
+.app .rc-m{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--pm);padding:0 12px 10px}
+.app .rc-m .i{width:14px;height:14px}
+.app .rc-m.late{color:#B45309}
+.app .rc-a{display:flex;gap:6px;padding:9px 10px 10px;border-top:1px solid var(--pl);background:#FAFBFC}
+.app .okb{font-size:11px;font-weight:600;color:#15803D;background:#DCFCE7;border-radius:6px;padding:1px 6px}
+.app .you{font-size:11px;color:var(--pm);border:1px solid var(--pl);border-radius:6px;padding:0 6px}
+.app .cnt2{font:600 12.5px "IBM Plex Mono",monospace;background:var(--pb);border-radius:8px;padding:2px 8px}
+
+.app .done{text-align:center;padding:18px 8px 0}
+.app .done .okc{width:58px;height:58px;border-radius:50%;background:#DCFCE7;color:#15803D;display:grid;place-items:center;margin:0 auto 10px}
+.app .done .okc .i{width:30px;height:30px;stroke-width:2.4}
+.app .done h2{font-size:19px;font-weight:600}
+.app .tagx{margin:22px auto 14px;background:#FFF7E6;border:1.5px solid #E7C98A;border-radius:10px;padding:16px 20px 16px 44px;position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;transform:rotate(-2deg);box-shadow:0 10px 18px -12px rgba(0,0,0,.45);direction:ltr}
+.app .tagx::before{content:"";position:absolute;left:14px;top:50%;width:14px;height:14px;border-radius:50%;background:var(--pb);border:1.5px solid #E7C98A;transform:translateY(-50%)}
+.app .tagx b{font:700 30px/1.1 "IBM Plex Mono",monospace}
+.app .tagx small{color:#8A6D2F;font-family:"IBM Plex Mono",monospace}
+.app .done p{font-size:13px;color:#475467;display:flex;gap:6px;justify-content:center;align-items:center}
+.app .done p .i{width:16px;height:16px;color:var(--pa)}
+
+.app .ph-bg{position:absolute;inset:0;background:rgba(10,15,25,.5);z-index:5}
+.app .ph-sheet{position:absolute;inset:auto 0 0 0;background:var(--pc);border-radius:22px 22px 0 0;padding:8px 16px 14px;z-index:6;display:flex;flex-direction:column;gap:8px;max-height:86%;overflow:auto;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.mini .ph-sheet{animation:none}
+.app .grip{width:38px;height:4px;border-radius:4px;background:#D0D5DD;margin:2px auto 6px;display:block}
+.app .ph-sheet h3{font-size:17px;font-weight:600}
+.app .sh-s{font-size:13px;color:var(--pm);margin-bottom:4px}
+.app .ph-sheet .fld{margin-bottom:4px}
+.app .ph-sheet .btn{flex:none}
+.app .bubble{background:#E7F8D9;border-radius:14px 14px 14px 4px;padding:11px 13px;font-size:13.5px;line-height:1.6;margin:2px 0 6px;color:#1D2939}
+.app .ph-toast{position:absolute;inset:auto 16px 86px 16px;background:#101828;color:#fff;border-radius:12px;padding:11px 14px;font-size:13px;text-align:center;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:9}
+.app .ph-toast.on{opacity:1;transform:none}
+.app .prof{display:flex;gap:12px;align-items:center}
+.app .prof>div{display:flex;flex-direction:column}
+.app .prof small{color:var(--pm)}
+.app .menu{background:var(--pc);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.app .mi{width:100%;display:flex;align-items:center;gap:12px;padding:13px;border-bottom:1px solid var(--pl);font-size:14px}
+.app .mi:last-child{border:0}
+.app .mi>span{flex:1}
+.app .mi>.i:first-child{color:var(--pp)}
+.app .mi>.i.flip{color:#B5BCC9;width:17px}
+.app .mi.red,.app .mi.red>.i:first-child{color:#B42318}
+.app .mi em{font-style:normal;font:600 12px "IBM Plex Mono",monospace;background:var(--pb);border-radius:8px;padding:2px 8px}
+.app .login{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 6px 0;gap:4px}
+.app .logo{width:62px;height:62px;border-radius:20px;background:var(--pa);color:#fff;display:grid;place-items:center;margin-bottom:8px}
+.app .logo .i{width:30px;height:30px}
+.app .login h1{font-size:25px;font-weight:700}
+.app .login>p{color:var(--pm);margin-bottom:16px}
+.app .login .form{width:100%;text-align:start;margin-bottom:16px;padding-bottom:13px}
+.app .login>small{color:var(--pm);margin-bottom:8px}
+.app .login .tk{text-align:start}
+
+/* multi-product reception, groups, verdicts */
+.app .line{background:var(--pc);border-radius:14px;padding:11px 12px 2px;margin-bottom:10px;border:1px solid var(--pl)}
+.app .line-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:600;font-size:13px}
+.app .line-h .sp,.app .grp .sp,.app .ul .sp{flex:1}
+.app .x{color:#B42318;font-size:12.5px;font-weight:600}
+.app .row-q{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}
+.app .stp{display:flex;align-items:center;border:1px solid #CFD5DF;border-radius:11px;overflow:hidden;height:41px;background:#fff;direction:ltr}
+.app .stp button{width:36px;height:100%;display:grid;place-items:center;font-size:18px;font-weight:600;color:var(--pp);text-align:center;background:var(--pb)}
+.app .stp b{min-width:36px;text-align:center;font:600 15px "IBM Plex Mono",monospace}
+.app .addl{width:100%;border:1.5px dashed #B5BCC9;border-radius:13px;padding:11px;font-weight:600;color:var(--pp);display:flex;justify-content:center;gap:6px;align-items:center;margin-bottom:6px}
+.app .photo.sm{height:62px}
+.app .tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:4px 0 10px}
+.app .tg{font:600 11.5px "IBM Plex Mono",monospace;background:#FFF7E6;border:1px solid #E7C98A;border-radius:6px;padding:2px 6px;direction:ltr}
+.app .grp{display:flex;align-items:center;gap:8px;margin:12px 2px 6px;font-size:13px;font-weight:600}
+.app .ck.sub{padding:8px 10px;margin-inline-start:16px;width:calc(100% - 16px);border-radius:12px}
+.app .ck.hd{background:#E9EDF3}
+.app .box.part{background:#9AA9C0;border-color:#9AA9C0}
+.app .vch{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;direction:ltr}
+.app[dir=rtl] .vch{justify-content:flex-end}
+.app .vch button{font:600 11px "IBM Plex Sans",sans-serif;padding:4px 7px;border-radius:7px;border:1px solid var(--pl);background:var(--pb);color:#475467;text-align:center}
+.app .vch button.on{background:var(--sc);border-color:var(--sc);color:#fff}
+.app .vleg{font-size:11.5px;color:var(--pm);line-height:1.7;background:var(--pc);border-radius:11px;padding:8px 10px;margin-bottom:8px}
+.app .vleg b{font:600 11px "IBM Plex Mono",monospace;color:var(--pi)}
+.app .rgrp{background:#E9EDF3;border-radius:14px;padding:9px 10px 2px;margin-bottom:10px}
+.app .rgrp .grp{margin:0 0 4px}
+.app .ul{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border-top:1px dashed var(--pl);font-size:13px}
+.app .ul .ref{font-size:13px}
+.app .mini{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.app .mini .pill{font-size:10.5px;padding:0 7px}
+.app .rlink{width:100%;display:flex;align-items:center;gap:10px;background:var(--pc);border-radius:14px;padding:10px 12px;margin-bottom:10px;border:1px dashed #B8C2D3}
+.app .rlink>span{flex:1;display:flex;flex-direction:column}
+.app .rlink small{color:var(--pm)}
+.app .warn{font-size:12px;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:8px 10px;margin:-4px 0 10px;display:flex;gap:8px;align-items:center}
+.app .warn button{color:var(--pa);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+.app .newc{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:12px;color:var(--pa);font-weight:600;border:1.5px dashed #F4B58C;margin-top:4px}
+.comm{columns:4 190px;column-gap:24px;font-size:14px;line-height:1.9;margin:10px 0 0;padding:0;list-style:none;max-width:none}
+.comm li{margin:0;break-inside:avoid}
+.comm small{color:var(--muted);font-family:var(--fm);font-size:11px;margin-inline-start:6px}
+details.dd{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:12px 0}
+details.dd summary{cursor:pointer;font:700 16px var(--fd)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1060px){
+  .shell{display:block}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;padding:12px 16px;border:0;border-bottom:1px solid var(--line)}
+  .toc,.side .foot span{display:none}
+  .side .foot{margin:0}
+  .proto{grid-template-columns:minmax(0,1fr)}
+  .stage{position:static}
+  .arch{grid-template-columns:1fr}
+  .arch .ar2{padding:6px;transform:rotate(-90deg)}
+  section{padding-top:60px}
+  .hero{padding-top:36px}
+}
+@media (max-width:440px){
+  .ph:not(.mini){border-radius:38px;padding:8px;height:720px}
+  .ph:not(.mini) .app{border-radius:31px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5M12 15V3M7 8l5-5 5 5"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5M12 3v12M7 10l5 5 5-5"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><path d="M7.5 7.5h.01"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM14 2v6h6M9 13h6M9 17h6"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a7 7 0 0 1 4 5.5"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><path d="M9 3h6v3H9zM9 5H5v16h14V5h-4M9 11h6M9 15h6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+</defs></svg>
+
+<div class="shell">
+<aside class="side">
+  <a class="brand" href="#top"><i><svg viewBox="0 0 24 24"><use href="#i-tool"/></svg></i><span><b>إصلاح</b><small>مخطط النظام · v1</small></span></a>
+  <nav class="toc" id="toc">
+    <a href="#s1"><span>01</span>نظرة عامة</a>
+    <a href="#s2"><span>02</span>رحلة الجهاز — المخطط</a>
+    <a href="#s3"><span>03</span>الرحلة على شاشة الهاتف</a>
+    <a href="#s4"><span>04</span>الحالات</a>
+    <a href="#s5"><span>05</span>الوثيقتان الورقيتان</a>
+    <a href="#s6"><span>06</span>قرارات التصميم</a>
+    <a href="#s7"><span>07</span>النموذج التفاعلي والشاشات</a>
+    <a href="#s8"><span>08</span>الأدوار والصلاحيات</a>
+    <a href="#s9"><span>09</span>قاعدة البيانات</a>
+    <a href="#s10"><span>10</span>سجل العمليات</a>
+    <a href="#s11"><span>11</span>قواعد الحماية</a>
+    <a href="#s12"><span>12</span>بنية Flutter</a>
+    <a href="#s13"><span>13</span>الحالات الخاصة</a>
+    <a href="#s14"><span>14</span>خطة الإنجاز</a>
+    <a href="#s15"><span>15</span>أسئلة للتأكيد</a>
+  </nav>
+  <div class="foot"><button class="tbtn" data-ctl="theme">الوضع الفاتح / الداكن</button><span>«إصلاح» اسم مؤقت للتطبيق. كل البيانات الظاهرة في النموذج تجريبية.</span></div>
+</aside>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="eyebrow"><b>مخطط النظام</b><span>·</span><span>Flutter + Firebase</span><span>·</span><span>العربية / Français</span><span>·</span><span>20 نوفمبر 2026</span></div>
+  <h1>رحلة كل جهاز، من يد <em>الزبون</em> حتى تعود إليه.</h1>
+  <p class="lead">تطبيق لمتابعة تصليح الأجهزة في المحل: استلام الجهاز من الزبون، تسليمه لعون SOFICLEF، استرجاعه، ثم إعادته لصاحبه — مع حفظ كل تاريخ، وكل دورة، واسم المستخدم الذي نفّذ كل عملية.</p>
+  <div class="facts">
+    <div><b>2</b><span>مستويان للحسابات: مدير وعون تجاري</span></div>
+    <div><b>10</b><span>حالات يمر بها الجهاز، منها 6 من وثيقة SOFICLEF</span></div>
+    <div><b>2</b><span>وثيقتان ورقيتان تتحولان إلى بيانات</span></div>
+    <div><b>19</b><span>شاشة، كلها في النموذج التفاعلي</span></div>
+    <div><b>100%</b><span>من العمليات مسجّلة باسم صاحبها</span></div>
+  </div>
+  <div class="ctas"><a class="cta" href="#s2">شاهد رحلة الجهاز ↓</a><a class="cta alt" href="#s7">جرّب التطبيق مباشرة</a></div>
+</header>
+
+<!-- ================= 01 ================= -->
+<section id="s1">
+  <div class="sh"><span class="no">01</span><h2>نظرة عامة</h2></div>
+  <p class="lead">المحل يعمل اليوم بالورق: وصل SOFICLEF يُحفظ مطبوعًا، ووثيقة الإرجاع تُؤشَّر بالقلم. التطبيق يحوّل هذه الأوراق إلى بيانات، ويجيب في أي لحظة عن سؤال واحد: <b>أين هذا الجهاز الآن، ومن فعل به ماذا، ومتى؟</b></p>
+  <h3>من يشارك في الدورة؟</h3>
+  <div class="grid g4">
+    <div class="card"><span class="n">خارج التطبيق</span><h4>الزبون</h4><p>يُسجَّل مرة واحدة: الاسم الكامل، الهاتف، واتساب، والبلدية (ولاية 16 أو 35). في المرة القادمة يُبحث عنه بالاسم أو الهاتف.</p></div>
+    <div class="card"><span class="n">مستخدم · Agent commercial</span><h4>العون التجاري</h4><p>موظف المحل. ينفّذ كل العمليات اليومية: الاستلام، الإرسال، الاسترجاع، التسليم.</p></div>
+    <div class="card"><span class="n">مستخدم · Admin</span><h4>المدير</h4><p>كل ما يفعله العون التجاري، زائد إنشاء حسابات الأعوان وتعديلها وحذفها.</p></div>
+    <div class="card"><span class="n">خارج التطبيق</span><h4>عون SOFICLEF</h4><p>يأخذ الأجهزة المعطلة ويُرجع المُصلَّحة. نسجّل اسمه ولقبه وهاتفه مع كل وصل.</p></div>
+  </div>
+  <div class="callout"><p><b>القاعدة الأساسية:</b> الزبون يُحضر <b>طلبية</b> قد تحتوي عدة منتجات (مثلًا 5 × DCD-771 و 2 × DCD-791). الطلبية تأخذ رقمًا واحدًا <span class="ltr">R26-0052</span>، وكل جهاز داخلها يأخذ ملفًا خاصًا به <span class="ltr">R26-0052-1 … -7</span>. هكذا نتابع كل جهاز وحده، ونرى الطلبية كاملة في نفس الوقت. الجهاز قد يذهب إلى SOFICLEF أكثر من مرة، وكل ذهاب وعودة يُسمّى <b>دورة</b>.</p></div>
+</section>
+
+<!-- ================= 02 JOURNEY CHART ================= -->
+<section id="s2">
+  <div class="sh"><span class="no">02</span><h2>رحلة الجهاز — المخطط</h2></div>
+  <p class="lead">ثلاثة أماكن: عند الزبون، في المحل، عند SOFICLEF. كل مربع ملوّن هو <b>حالة</b> في التطبيق، وكل سهم مرقّم هو <b>عملية</b> يسجّلها المستخدم. اقرأ المخطط من اليمين إلى اليسار.</p>
+
+  <div class="jr">
+  <svg viewBox="0 0 1110 790" role="img" aria-label="مخطط رحلة الجهاز بين الزبون والمحل و SOFICLEF">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+      <marker id="ah2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+    </defs>
+    <rect class="lane" x="10" y="14" width="1090" height="152" rx="14"/>
+    <rect class="lane b" x="10" y="166" width="1090" height="474" rx="14"/>
+    <rect class="lane" x="10" y="640" width="1090" height="140" rx="14"/>
+    <line x1="1010" y1="14" x2="1010" y2="780" style="stroke:var(--line)"/>
+    <text class="ln" x="1055" y="86">الزبون</text><text class="ln2" x="1055" y="108">خارج المحل</text>
+    <text class="ln" x="1055" y="392">المحل</text><text class="ln2" x="1055" y="414">هنا يُستعمل</text><text class="ln2" x="1055" y="431">التطبيق</text>
+    <text class="ln" x="1055" y="706" style="font-size:13px">SOFICLEF</text><text class="ln2" x="1055" y="728">ورشة التصليح</text>
+
+    <path class="ed" d="M920 117 V318" marker-end="url(#ah)"/>
+    <path class="ed" d="M920 374 V717 H797" marker-end="url(#ah)"/>
+    <path class="ed" d="M645 717 H597" marker-end="url(#ah)"/>
+    <path class="ed" d="M621 717 V277 H597" marker-end="url(#ah)"/>
+    <path class="ed" d="M621 351 H597" marker-end="url(#ah)"/>
+    <path class="ed" d="M621 425 H597" marker-end="url(#ah)"/>
+    <path class="ed" d="M621 499 H597" marker-end="url(#ah)"/>
+    <path class="ed" d="M621 573 H597" marker-end="url(#ah)"/>
+    <path class="ed hot" d="M520 250 V213 H643" marker-end="url(#ah2)"/>
+    <path class="ed hot" d="M720 240 V688" marker-end="url(#ah2)"/>
+    <path class="ed" d="M445 277 H270 V119" marker-end="url(#ah)"/>
+    <path class="ed" d="M445 351 H245 V119" marker-end="url(#ah)"/>
+    <path class="ed" d="M445 425 H220 V119" marker-end="url(#ah)"/>
+    <path class="ed" d="M445 499 H195 V119" marker-end="url(#ah)"/>
+    <path class="ed" d="M445 573 H170 V119" marker-end="url(#ah)"/>
+    <path class="ed d" d="M290 90 H720 V184" marker-end="url(#ah)"/>
+    <path class="ed d" d="M520 744 V766 H720 V746" marker-end="url(#ah)"/>
+
+    <g class="nd x"><rect x="845" y="63" width="150" height="54" rx="13"/><text x="920" y="87">الزبون يُحضر أجهزته</text><text class="s" x="920" y="105">طلبية: مرجع × كمية</text></g>
+    <g class="nd s-received"><rect x="845" y="320" width="150" height="54" rx="13"/><text x="920" y="344">مستلم</text><text class="s" x="920" y="362">ملف لكل جهاز</text></g>
+    <g class="nd s-resend"><rect x="645" y="186" width="150" height="54" rx="13"/><text x="720" y="210">يُعاد إرساله</text><text class="s" x="720" y="228">ما زال معطلًا / بمقابل</text></g>
+    <g class="nd s-soficlef"><rect x="645" y="690" width="150" height="54" rx="13"/><text x="720" y="714">عند SOFICLEF</text><text class="s" x="720" y="732">خرج بوصل مرقّم</text></g>
+    <g class="nd s-ready"><rect x="445" y="250" width="150" height="54" rx="13"/><text x="520" y="274">جاهز</text><text class="s" x="520" y="292">REPAR</text></g>
+    <g class="nd s-exchange"><rect x="445" y="324" width="150" height="54" rx="13"/><text x="520" y="348">جهاز بديل</text><text class="s" x="520" y="366">ÉCHANGE</text></g>
+    <g class="nd s-unrep"><rect x="445" y="398" width="150" height="54" rx="13"/><text x="520" y="422">لم يُصلَّح</text><text class="s" x="520" y="440">NO REPAR</text></g>
+    <g class="nd s-hg"><rect x="445" y="472" width="150" height="54" rx="13"/><text x="520" y="496">خارج الضمان</text><text class="s" x="520" y="514">H.G</text></g>
+    <g class="nd s-avoir"><rect x="445" y="546" width="150" height="54" rx="13"/><text x="520" y="570">أفوار</text><text class="s" x="520" y="588">AVOIR</text></g>
+    <g class="nd s-missing"><rect x="445" y="690" width="150" height="54" rx="13"/><text x="520" y="714">لم يصل</text><text class="s" x="520" y="732">NO LIVRE</text></g>
+    <g class="nd s-delivered"><rect x="140" y="63" width="150" height="54" rx="13"/><text x="215" y="87">سُلِّم للزبون</text><text class="s" x="215" y="105">أُغلق الملف</text></g>
+
+    <g class="bd"><circle cx="920" cy="220" r="12"/><text x="920" y="224.5">1</text></g>
+    <g class="bd"><circle cx="858" cy="717" r="12"/><text x="858" y="721.5">2</text></g>
+    <g class="bd"><circle cx="621" cy="645" r="12"/><text x="621" y="649.5">3</text></g>
+    <g class="bd"><circle cx="578" cy="213" r="12"/><text x="578" y="217.5">4</text></g>
+    <g class="bd"><circle cx="720" cy="460" r="12"/><text x="720" y="464.5">5</text></g>
+    <g class="bd"><circle cx="360" cy="277" r="12"/><text x="360" y="281.5">6</text></g>
+    <g class="bd"><circle cx="360" cy="573" r="12"/><text x="360" y="577.5">6</text></g>
+    <g class="bd"><circle cx="500" cy="90" r="12"/><text x="500" y="94.5">7</text></g>
+    <g class="bd"><circle cx="620" cy="766" r="12"/><text x="620" y="770.5">8</text></g>
+  </svg>
+  </div>
+
+  <div class="legend">
+    <div><b><span class="mk">1</span>الاستلام من الزبون</b>البحث عن الزبون بالاسم أو الهاتف (أو إضافته مرة واحدة مع بلديته)، ثم سطر لكل منتج: المرجع، الكمية، العطب، صورة. رقم الطلبية وملفات الأجهزة تلقائية.<div class="to"><span class="pill s-received">مستلم</span></div></div>
+    <div><b><span class="mk">2</span>الإرسال إلى SOFICLEF</b>عند مجيء عون SOFICLEF: اختيار الأجهزة الخارجة، رقم الوصل، التاريخ، اسم العون ولقبه وهاتفه. لكل مرجع كميته.<div class="to"><span class="pill s-soficlef">عند SOFICLEF</span></div></div>
+    <div><b><span class="mk">3</span>الاسترجاع من SOFICLEF</b>لكل جهاز تُختار الحالة المكتوبة في الوثيقة، بنفس الكلمات: REPAR، NO REPAR، H.G، AVOIR، ÉCHANGE، NO LIVRE. يمكن تطبيق حالة واحدة على كل أجهزة نفس المرجع بضغطة.<div class="to"><span class="pill s-ready">جاهز</span><span class="pill s-exchange">جهاز بديل</span><span class="pill s-unrep">لم يُصلَّح</span><span class="pill s-hg">خارج الضمان</span><span class="pill s-avoir">أفوار</span><span class="pill s-missing">لم يصل</span></div></div>
+    <div><b><span class="mk">4</span>الفحص أو قرار الزبون</b>جهاز عليه REPAR لكنه ما زال معطلًا، أو NO REPAR يُعاد، أو H.G وافق الزبون على تصليحه بمقابل: يُسجَّل السبب ويدخل قائمة الإرسال القادم.<div class="to"><span class="pill s-resend">يُعاد إرساله</span></div></div>
+    <div><b><span class="mk">5</span>دورة جديدة</b>يخرج الجهاز مع الزيارة القادمة بوصل جديد. عدّاد الدورات يزيد بواحد وتبقى تواريخ الدورة السابقة محفوظة.<div class="to"><span class="pill s-soficlef">عند SOFICLEF · الدورة 2</span></div></div>
+    <div><b><span class="mk">6</span>التسليم للزبون</b>شاشة تجمع ما عاد، مجمّعًا حسب الطلبية مع اسم الزبون وهاتفه: رسالة واتساب واحدة لكل الطلبية، ثم تسليم الكل أو بعضه. NO REPAR و H.G يُرجعان على حالهما، و AVOIR يُرجع للزبون كذلك.<div class="to"><span class="pill s-delivered">سُلِّم</span></div></div>
+    <div><b><span class="mk">7</span>الزبون يعيد الجهاز</b>إن عاد الزبون بعد التسليم لأن العطب لم يُحلّ، يُعاد فتح نفس الملف بدل إنشاء ملف جديد، فيبقى التاريخ كله في مكان واحد.<div class="to"><span class="pill s-resend">يُعاد إرساله</span></div></div>
+    <div><b><span class="mk">8</span>وصل متأخرًا</b>الجهاز الموسوم NO LIVRE يبقى مطلوبًا من SOFICLEF ويظهر في قائمة المتابعة، إلى أن يصل مع إرجاع لاحق.<div class="to"><span class="pill s-missing">لم يصل</span></div></div>
+  </div>
+</section>
+
+<!-- ================= 03 STORYBOARD ================= -->
+<section id="s3">
+  <div class="sh"><span class="no">03</span><h2>الرحلة نفسها على شاشة الهاتف</h2></div>
+  <p class="lead">نفس الخطوات كما يراها العون في التطبيق، شاشة بعد شاشة. اسحب أفقيًا، واضغط على أي هاتف لفتح شاشته في النموذج التفاعلي.</p>
+  <div class="ctl" style="justify-content:flex-start;margin:14px 0 0">
+    <div class="sg"><button data-ctl="lang" data-v="ar">العربية</button><button data-ctl="lang" data-v="fr">Français</button></div>
+  </div>
+  <div class="story">
+    <div class="shot"><button class="shotbtn" data-jump="new" aria-label="افتح شاشة الاستلام"><div class="ph mini"><div class="scale"><div class="app" data-shot="new"></div></div></div></button>
+      <div class="cap"><b><span class="mk">1</span>استلام الطلبية</b>بحث عن الزبون بالاسم أو الهاتف، ثم سطر لكل منتج مع زرّي − و + للكمية: 5 × PA520D.18M و 2 × WA-500 في ثوانٍ.<span class="pill s-received">مستلم</span></div></div>
+    <div class="shot"><button class="shotbtn" data-jump="done" aria-label="افتح شاشة رقم الملف"><div class="ph mini"><div class="scale"><div class="app" data-shot="done"></div></div></div></button>
+      <div class="cap"><b><span class="mk">1</span>رقم الطلبية والملصقات</b>رقم واحد للطلبية، ورقم لكل جهاز يُكتب على ملصقه. وصل الاستلام يذهب للزبون عبر واتساب.<span class="pill s-received">مستلم</span></div></div>
+    <div class="shot"><button class="shotbtn" data-jump="pickup3" aria-label="افتح شاشة الإرسال"><div class="ph mini"><div class="scale"><div class="app" data-shot="pickup"></div></div></div></button>
+      <div class="cap"><b><span class="mk">2</span>الإرسال إلى SOFICLEF</b>التطبيق يبني نسخة رقمية من الوصل (مرجع × كمية) لتقارنها بالوصل الورقي قبل التأكيد.<span class="pill s-soficlef">عند SOFICLEF</span></div></div>
+    <div class="shot"><button class="shotbtn" data-jump="ret2" aria-label="افتح شاشة الاسترجاع"><div class="ph mini"><div class="scale"><div class="app" data-shot="ret"></div></div></div></button>
+      <div class="cap"><b><span class="mk">3</span>الاسترجاع</b>الحالات الست بنفس كلمات وثيقة SOFICLEF، مجمّعة حسب المرجع: حالة واحدة لكل المجموعة أو لكل جهاز وحده.<span class="pill s-ready">جاهز</span></div></div>
+    <div class="shot"><button class="shotbtn" data-jump="tk_ready" aria-label="افتح ملف جهاز جاهز"><div class="ph mini"><div class="scale"><div class="app" data-shot="tk_ready"></div></div></div></button>
+      <div class="cap"><b><span class="mk">4</span>الفحص في المحل</b>زرّان واضحان في أسفل الملف: «جُرِّب: يشتغل» أو «ما زال معطلًا».<span class="pill s-resend">يُعاد إرساله</span></div></div>
+    <div class="shot"><button class="shotbtn" data-jump="ticket" aria-label="افتح ملف جهاز في الدورة الثانية"><div class="ph mini"><div class="scale"><div class="app" data-shot="tk_cycle"></div></div></div></button>
+      <div class="cap"><b><span class="mk">5</span>الدورة الثانية</b>الملف يعرض كل دورة ببطاقة: رقم الوصل، تاريخ الخروج، تاريخ العودة، والنتيجة.<span class="pill s-soficlef">عند SOFICLEF · الدورة 2</span></div></div>
+    <div class="shot"><button class="shotbtn" data-jump="ready" aria-label="افتح قائمة التسليم"><div class="ph mini"><div class="scale"><div class="app" data-shot="ready"></div></div></div></button>
+      <div class="cap"><b><span class="mk">6</span>قائمة التسليم</b>بطاقة لكل طلبية: أجهزتها العائدة وحالة كل واحد، هاتف الزبون ومدة الانتظار، ثم اتصال، إبلاغ، تسليم.<span class="pill s-ready">جاهز</span></div></div>
+    <div class="shot"><button class="shotbtn" data-jump="deliver" aria-label="افتح نافذة التسليم"><div class="ph mini"><div class="scale"><div class="app" data-shot="deliver"></div></div></div></button>
+      <div class="cap"><b><span class="mk">6</span>تسليم جماعي</b>كل أجهزة الطلبية محددة، ويمكن إزالة ما لن يُسلَّم اليوم. ثم الطريقة واسم المستلم.<span class="pill s-delivered">سُلِّم</span></div></div>
+    <div class="shot"><button class="shotbtn" data-jump="tk_done" aria-label="افتح ملف جهاز مُسلَّم"><div class="ph mini"><div class="scale"><div class="app" data-shot="tk_done"></div></div></div></button>
+      <div class="cap"><b><span class="mk">✓</span>السجل الكامل</b>جهاز عاد ÉCHANGE وسُلِّم: كل تاريخ وكل دورة واسم المستخدم بجانب كل عملية، ورابط إلى طلبيته.<span class="pill s-delivered">سُلِّم</span></div></div>
+  </div>
+</section>
+
+<!-- ================= 04 STATES ================= -->
+<section id="s4">
+  <div class="sh"><span class="no">04</span><h2>الحالات</h2></div>
+  <p class="lead">للجهاز حالة واحدة فقط في كل لحظة: أربع حالات للمسار، وست حالات تأتي من وثيقة SOFICLEF بنفس كلماتها. اللون والكلمة يظهران معًا دائمًا.</p>
+  <div class="tw"><table class="t">
+    <tr><th>الحالة</th><th>بالفرنسية</th><th>أين الجهاز؟</th><th>المعنى</th><th>ما الذي ينقله إلى الحالة التالية</th></tr>
+    <tr><td><span class="pill s-received">مستلم</span></td><td><span class="ltr">Reçu</span></td><td>في المحل</td><td>استُلم من الزبون وينتظر زيارة عون SOFICLEF.</td><td>تسجيل وصل إرسال يتضمنه</td></tr>
+    <tr><td><span class="pill s-soficlef">عند SOFICLEF</span></td><td><span class="ltr">Chez SOFICLEF</span></td><td>عند SOFICLEF</td><td>خرج بوصل مرقّم. نعرف رقم الوصل والتاريخ والعون.</td><td>تسجيل وثيقة إرجاع تذكره</td></tr>
+    <tr><td><span class="pill s-missing">لم يصل</span></td><td><span class="ltr">NO LIVRE</span></td><td>عند SOFICLEF</td><td>مذكور في وثيقة الإرجاع بـ <span class="ltr">NO LIVRE</span> (أو <span class="ltr">N/L</span> بخط اليد): لم يكن ضمن ما استلمناه.</td><td>وصوله مع إرجاع لاحق</td></tr>
+    <tr><td><span class="pill s-ready">جاهز</span></td><td><span class="ltr">REPAR</span></td><td>في المحل</td><td>عاد مُصلَّحًا. يُجرَّب، يُبلَّغ الزبون، ثم يُسلَّم.</td><td>التسليم، أو فحص فاشل</td></tr>
+    <tr><td><span class="pill s-exchange">جهاز بديل</span></td><td><span class="ltr">ÉCHANGE</span></td><td>في المحل</td><td>SOFICLEF أرجعت جهازًا جديدًا بدل القديم.</td><td>التسليم</td></tr>
+    <tr><td><span class="pill s-unrep">لم يُصلَّح</span></td><td><span class="ltr">NO REPAR</span></td><td>في المحل</td><td>عاد دون تصليح. يُرجع للزبون على حاله.</td><td>الإرجاع للزبون، أو إعادة إرسال</td></tr>
+    <tr><td><span class="pill s-hg">خارج الضمان</span></td><td><span class="ltr">H.G · Hors garantie</span></td><td>في المحل</td><td>SOFICLEF رفضت التصليح في إطار الضمان. ننتظر قرار الزبون.</td><td>الإرجاع على حاله، أو إعادة إرسال لتصليح بمقابل</td></tr>
+    <tr><td><span class="pill s-avoir">أفوار</span></td><td><span class="ltr">AVOIR</span></td><td>في المحل</td><td>الجهاز عاد من SOFICLEF بحالة AVOIR، ويُرجع للزبون.</td><td>الإرجاع للزبون</td></tr>
+    <tr><td><span class="pill s-resend">يُعاد إرساله</span></td><td><span class="ltr">À renvoyer</span></td><td>في المحل</td><td>مكتوب عليه «مُصلَّح» لكنه ما زال معطلًا، أو أعاده الزبون بعد التسليم.</td><td>وصل الإرسال القادم (دورة جديدة)</td></tr>
+    <tr><td><span class="pill s-delivered">سُلِّم</span></td><td><span class="ltr">Remis</span></td><td>عند الزبون</td><td>أُغلق الملف. نحفظ طريقة التسليم والتاريخ ومن سلّم.</td><td>لا شيء، إلا إن أعاده الزبون</td></tr>
+  </table></div>
+  <div class="callout"><p><b>الانتقالات المسموحة فقط.</b> التطبيق لا يسمح بالقفز بين الحالات: لا يمكن تسليم جهاز ما زال عند SOFICLEF، ولا إرسال جهاز سُلِّم. كل انتقال يمرّ عبر خدمة واحدة في الكود تتحقق منه وتكتب سطرًا في السجل في نفس اللحظة.</p></div>
+<pre><span class="c">// جدول الانتقالات: الحالة الحالية ← الحالات الممكنة بعدها</span>
+<span class="k">received</span>     → at_soficlef · cancelled
+<span class="k">to_resend</span>    → at_soficlef
+<span class="k">at_soficlef</span>  → ready (REPAR) · exchange (ÉCHANGE) · not_repaired (NO REPAR)
+               · hg (H.G) · avoir (AVOIR)   <span class="c">// NO LIVRE ⇒ يبقى + missing = true</span>
+<span class="k">ready</span>        → delivered · to_resend
+<span class="k">exchange</span>     → delivered
+<span class="k">not_repaired</span> → delivered · to_resend
+<span class="k">hg</span>           → delivered · to_resend           <span class="c">// تصليح بمقابل</span>
+<span class="k">avoir</span>        → delivered                       <span class="c">// يُرجع للزبون</span>
+<span class="k">delivered</span>    → to_resend                      <span class="c">// الزبون أعاد الجهاز</span></pre>
+</section>
+
+<!-- ================= 05 PAPERS ================= -->
+<section id="s5">
+  <div class="sh"><span class="no">05</span><h2>الوثيقتان الورقيتان، حقلًا بحقل</h2></div>
+  <p class="lead">هكذا قرأتُ الصورتين، وهذا مكان كل خانة في قاعدة البيانات. يُحتفظ أيضًا بصورة الورقة نفسها مرفقة بالسجل، كدليل عند أي خلاف.</p>
+  <div class="grid g2">
+    <div>
+      <h3 style="margin-top:8px">أ — وصل الإرسال <span class="ltr sm">Bon de réception réparation</span></h3>
+      <div class="pscroll"><div class="paper">
+        <h5>Bon de réception réparation</h5>
+        <div class="rw"><span><label>Date :</label><span class="hw">03 · 11 · 2026</span><span class="mk">1</span></span><span><label>N°</label><b style="color:#B91C1C;font-size:15px">35417</b><span class="mk">2</span></span></div>
+        <div class="rw"><span><label>Code client :</label><span class="hw">CL-4675</span><span class="mk">3</span></span><span><label>Nom client :</label><span class="hw">(le magasin)</span></span></div>
+        <table>
+          <tr><th>RÉF. <span class="mk">4</span></th><th>N° DE SÉRIE <span class="mk">5</span></th><th>QUANTITÉ <span class="mk">6</span></th></tr>
+          <tr><td class="hw">SCHN 3200-225</td><td class="hw">———</td><td class="hw">01 Pc</td></tr>
+          <tr><td class="hw">PCM9-35/3</td><td class="hw">———</td><td class="hw">01 Pc</td></tr>
+          <tr><td class="hw">WA-500</td><td class="hw">———</td><td class="hw">01 Pc</td></tr>
+          <tr><td class="hw">PA520D.18M</td><td class="hw">———</td><td class="hw">01 Pc</td></tr>
+          <tr><td class="hw">126</td><td class="hw">———</td><td class="hw">01 Pc</td></tr>
+          <tr><td class="hw">EZ-12</td><td class="hw">———</td><td class="hw">01 Pc</td></tr>
+        </table>
+        <div class="stamp"><span>Cachet client</span><span>Cachet Soficlef <span class="mk">7</span><br><span class="hw">Délégué commercial</span></span></div>
+      </div></div>
+      <ol class="map">
+        <li><span class="mk">1</span><span>تاريخ الوصل ← <code>shipments.date</code></span></li>
+        <li><span class="mk">2</span><span>رقم الوصل المطبوع ← <code>shipments.bonNumber</code>. هو مفتاح السجل، فلا يمكن إدخاله مرتين.</span></li>
+        <li><span class="mk">3</span><span>رمز المحل عند SOFICLEF ← <code>settings.soficlefClientCode</code>، يُدخل مرة واحدة.</span></li>
+        <li><span class="mk">4</span><span>المرجع ← <code>lines[].ref</code>، يُملأ تلقائيًا من الأجهزة المختارة.</span></li>
+        <li><span class="mk">5</span><span>الرقم التسلسلي: <b>فارغ في الوصل الحقيقي</b>، إذن لا يصلح لتمييز جهاز عن آخر (انظر القرار 2).</span></li>
+        <li><span class="mk">6</span><span>الكمية ← <code>lines[].qty</code>، يحسبها التطبيق: عدد الأجهزة التي لها نفس المرجع.</span></li>
+        <li><span class="mk">7</span><span>عون SOFICLEF ← <code>shipments.agent</code> (الاسم، اللقب، الهاتف)، يُختار من قائمة الأعوان السابقين.</span></li>
+      </ol>
+    </div>
+    <div>
+      <h3 style="margin-top:8px">ب — وثيقة الإرجاع <span class="sm">(تأتي مع الأجهزة العائدة)</span></h3>
+      <div class="pscroll"><div class="paper">
+        <table class="pr">
+          <tr><th>N° <span class="mk">1</span></th><th>RÉF. <span class="mk">2</span></th><th>INTERVENTION <span class="mk">3</span></th><th>QTÉ <span class="mk">4</span></th><th>DATE <span class="mk">5</span></th><th>STATUT <span class="mk">6</span></th><th><span class="mk">7</span></th></tr>
+          <tr><td>034196</td><td>158-T</td><td>MECANISME</td><td>1</td><td>29/09/2026</td><td>REPARATION</td><td class="hw">N/L</td></tr>
+          <tr><td></td><td>266-AR</td><td>SANS CLEF</td><td>2</td><td>29/09/2026</td><td>NON REPARE</td><td class="hw">N/L</td></tr>
+          <tr><td></td><td>66-N</td><td>MECANISME</td><td>1</td><td>29/09/2026</td><td>NON REPARE</td><td class="hw">(note)</td></tr>
+          <tr><td></td><td>CRE-10F</td><td>MECANISME</td><td>1</td><td>29/09/2026</td><td>REPARATION</td><td class="hw">OK</td></tr>
+          <tr><td></td><td>EZ-13</td><td>MECANISME</td><td>1</td><td>29/09/2026</td><td>REPARATION</td><td class="hw">OK</td></tr>
+          <tr><td></td><td>ME-112-SC</td><td>MECANISME</td><td>3</td><td>29/09/2026</td><td>REPARATION</td><td class="hw">OK</td></tr>
+          <tr><td></td><td>PCM9-35/3</td><td>DEBLOCAGE TURBINE</td><td>1</td><td>29/09/2026</td><td>REPARATION</td><td class="hw">OK</td></tr>
+          <tr><td></td><td>PV12</td><td>BATTERIE</td><td>1</td><td>29/09/2026</td><td>REPARATION</td><td class="hw">OK</td></tr>
+        </table>
+        <div style="margin-top:10px;font-size:11px;font-weight:700">Accusé client :</div>
+      </div></div>
+      <ol class="map">
+        <li><span class="mk">1</span><span>رقم في بداية المجموعة (<span class="ltr">034196</span>): يبدو أنه <b>رقم وصل الإرسال الأصلي</b>. إن صحّ ذلك فهو الرابط بين الإرجاع والإرسال <span class="sm">(السؤال 1)</span>.</span></li>
+        <li><span class="mk">2</span><span>المرجع ← <code>lines[].ref</code></span></li>
+        <li><span class="mk">3</span><span>نوع التدخل ← <code>intervention</code> (قائمة: ميكانيزم، بطاقة إلكترونية، بطارية…)</span></li>
+        <li><span class="mk">4</span><span>الكمية: كل وحدة تُربط بملف جهاز محدد. الكمية 3 تعني ثلاثة ملفات.</span></li>
+        <li><span class="mk">5</span><span>تاريخ التصليح ← <code>repairDate</code></span></li>
+        <li><span class="mk">6</span><span>قرار SOFICLEF ← <code>verdict</code>، إحدى ست قيم مطبوعة في الوثيقة: <span class="ltr">REPAR · NO REPAR · H.G · AVOIR · ÉCHANGE · NO LIVRE</span>. تظهر في التطبيق بنفس الكلمات حتى ينقلها العون كما يراها.</span></li>
+        <li><span class="mk">7</span><span>تأشير العون بالقلم: <span class="ltr">OK</span> = وصل، <span class="ltr">N/L</span> = لم يصل. يقابل حالة <span class="ltr">NO LIVRE</span> في التطبيق.</span></li>
+      </ol>
+      <p class="sm">الصورة الثانية مقلوبة ومقصوصة، فقد أكون أخطأت في ربط سطر بمرجعه. المهم هو الأعمدة، وهي واضحة.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 DECISIONS ================= -->
+<section id="s6">
+  <div class="sh"><span class="no">06</span><h2>قرارات التصميم</h2></div>
+  <p class="lead">ثمانية قرارات بُني عليها كل ما يلي. كل واحد منها يجيب عن مشكلة ظهرت عند تحليل الدورة والوثيقتين.</p>
+  <div class="grid g2">
+    <div class="card"><span class="n">القرار 1</span><h4>طلبية تجمع، وملف لكل جهاز</h4><p>الزبون يُحضر 5 × A و 2 × B دفعة واحدة: نموذج واحد بسطرين وكمية لكل سطر. يُنشئ التطبيق طلبية <span class="ltr">R26-0052</span> وسبعة ملفات <span class="ltr">R26-0052-1 … -7</span>. أحدها قد يعود REPAR والآخر H.G، والطلبية تعرض الكل معًا.</p></div>
+    <div class="card"><span class="n">القرار 1ب</span><h4>الزبون يُسجَّل مرة واحدة</h4><p>الاسم الكامل في خانة واحدة، الهاتف (فريد)، واتساب، والولاية (16 أو 35) مع البلدية من قائمة ثابتة. في الزيارة القادمة يُبحث عنه بالاسم أو الهاتف ويُختار بضغطة. إدخال هاتف موجود يقترح الزبون القديم بدل تكراره.</p></div>
+    <div class="card"><span class="n">القرار 2</span><h4>ملصق برقم الملف على كل جهاز</h4><p>الوصل لا يحمل أرقامًا تسلسلية، ووثيقة الإرجاع تقول «ME-112-SC × 3» فقط. الرابط الوحيد المضمون بين الجهاز الحقيقي وصاحبه هو رقم الملف المكتوب على ملصق معلّق فيه.</p></div>
+    <div class="card"><span class="n">القرار 3</span><h4>الدورات جزء من الملف</h4><p>كل ذهاب وعودة يُحفظ كدورة: رقم الوصل، تاريخ الخروج، تاريخ العودة، قرار SOFICLEF، نتيجة الفحص. إعادة الإرسال لا تمحو شيئًا، بل تضيف دورة.</p></div>
+    <div class="card"><span class="n">القرار 4</span><h4>الوصل ووثيقة الإرجاع سجلّان كاملان</h4><p>ليسا مجرد تغيير حالة. يُحفظ كل منهما برقمه وتاريخه وعونه وأسطره وصورة الورقة، ويمكن فتحه لاحقًا لمعرفة ما خرج وما عاد منه.</p></div>
+    <div class="card"><span class="n">القرار 5</span><h4>حالات الإرجاع بلغة SOFICLEF</h4><p>شاشة الإرجاع تعرض الحالات الست كما هي مطبوعة: REPAR، NO REPAR، H.G، AVOIR، ÉCHANGE، NO LIVRE. العون ينقل ما يراه دون ترجمة، والتطبيق يحوّل كل حالة إلى الخطوة التالية الصحيحة.</p></div>
+    <div class="card"><span class="n">القرار 6</span><h4>سجل واحد لا يُمحى</h4><p>كل عملية تكتب سطرًا في السجل في نفس لحظة التغيير: من، متى، ماذا. من هذا السجل نفسه يُبنى تاريخ كل جهاز وسجل النشاطات العام.</p></div>
+    <div class="card"><span class="n">القرار 7</span><h4>«الحذف» لا يمحو التاريخ</h4><p>حذف حساب عون يعني منعه من الدخول وإخفاءه من القائمة، لكن اسمه يبقى بجانب عملياته القديمة. والملفات تُلغى مع ذكر السبب ولا تُحذف.</p></div>
+    <div class="card"><span class="n">القرار 8</span><h4>مصمَّم لمن يقف خلف الطاولة</h4><p>هاتف بيد واحدة: الزر الرئيسي دائمًا في الأسفل، ثلاث خطوات لكل عملية كبيرة، ويعمل عند انقطاع الإنترنت ثم يُزامن.</p></div>
+  </div>
+</section>
+
+<!-- ================= 07 PROTOTYPE ================= -->
+<section id="s7">
+  <div class="sh"><span class="no">07</span><h2>النموذج التفاعلي وكل الشاشات</h2></div>
+  <p class="lead">الهاتف التالي يعمل فعلًا: أنشئ ملفًا، أرسل أجهزة، سجّل إرجاعًا، سلّم جهازًا، وراقب السجل يكبر. بدّل اللغة والدور، أو اضغط «اعرضها» بجانب أي شاشة.</p>
+  <div class="rules">
+    <div><b>الإبهام أولًا</b>الزر الرئيسي ثابت في أسفل الشاشة، بارتفاع 44 بكسل على الأقل.</div>
+    <div><b>مثل الورقة</b>شاشات الإرسال والإرجاع تتبع ترتيب خانات الوثيقة الورقية.</div>
+    <div><b>المراجع من اليسار لليمين</b>المرجع ورقم الملف والهاتف بخط ثابت العرض واتجاه LTR حتى في العربية.</div>
+    <div><b>أرقام 0–9</b>نفس الأرقام في اللغتين، كما هو معتاد في الجزائر.</div>
+    <div><b>لا شيء يضيع</b>كل تأكيد خطير يمر بنافذة سفلية، ولا يوجد حذف نهائي.</div>
+  </div>
+  <div class="proto">
+    <div class="stage" id="stage">
+      <div class="ctl">
+        <div class="sg"><button data-ctl="lang" data-v="ar">العربية</button><button data-ctl="lang" data-v="fr">Français</button></div>
+        <div class="sg"><button data-ctl="role" data-v="admin">مدير</button><button data-ctl="role" data-v="agent">عون تجاري</button></div>
+        <div class="sg"><button data-ctl="reset">إعادة البيانات</button></div>
+      </div>
+      <div class="ph"><div class="app" id="app"></div></div>
+      <p class="hint">بيانات تجريبية بتاريخ 20/11/2026. لا شيء يُحفظ: «إعادة البيانات» ترجع كل شيء كما كان.</p>
+    </div>
+
+    <div class="cat">
+      <h3>الدخول والرئيسية</h3>
+      <article class="scr" data-scr="login"><header><span class="no">01</span><h4>تسجيل الدخول<small>Connexion</small></h4></header>
+        <p>اسم مستخدم وكلمة سر. الحساب المعطَّل لا يدخل.</p>
+        <ul><li>اختيار اللغة متاح قبل الدخول.</li><li>لا يوجد تسجيل ذاتي: المدير وحده ينشئ الحسابات.</li><li>الجلسة تبقى مفتوحة على الهاتف.</li></ul>
+        <button data-jump="login">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="home"><header><span class="no">02</span><h4>الرئيسية<small>Accueil</small></h4></header>
+        <p>أربع عمليات اليوم في أربعة أزرار كبيرة، ثم أين توجد الأجهزة الآن.</p>
+        <ul><li>كل زر يعرض عدده: كم ينتظر الإرسال، كم عند SOFICLEF، كم جاهز.</li><li>«أين الأجهزة الآن»: عدّاد لكل حالة، والضغط عليه يفتح القائمة مفلترة.</li><li>تنبيه «يتطلب متابعة» وآخر النشاطات.</li></ul>
+        <button data-jump="home">اعرضها على الهاتف</button></article>
+
+      <h3>الاستلام من الزبون</h3>
+      <article class="scr" data-scr="new"><header><span class="no">03</span><h4>استلام أجهزة<small>Nouvelle réception</small></h4></header>
+        <p>قسمان: الزبون، ثم المنتجات (سطر لكل مرجع).</p>
+        <ul><li>بحث فوري عن الزبون بالاسم أو الهاتف، واختياره بضغطة.</li><li>زبون جديد: الاسم الكامل، الهاتف، واتساب، الولاية 16/35، البلدية.</li><li>هاتف موجود؟ تنبيه «اختره» بدل تكرار الزبون.</li><li>لكل سطر: مرجع بإكمال تلقائي، كمية بزرّي − و +، وصف العطب (اختياري)، صورة (اختيارية).</li><li>«إضافة منتج آخر» لعدد غير محدود من الأسطر.</li><li>المجموع ظاهر دائمًا: «7 أجهزة · 2 مراجع».</li></ul>
+        <button data-jump="new">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="done"><header><span class="no">04</span><h4>تم التسجيل<small>Reçu &amp; étiquettes</small></h4></header>
+        <p>رقم الطلبية بخط كبير، ورقم كل جهاز ليُكتب على ملصقه.</p>
+        <ul><li>الأرقام مجمّعة حسب المرجع: DCD-771 × 5 ← ‎-1 … ‎-5.</li><li>وصل الاستلام لكل الطلبية عبر واتساب.</li></ul>
+        <button data-jump="done">اعرضها على الهاتف</button></article>
+
+      <h3>الأجهزة</h3>
+      <article class="scr" data-scr="tickets"><header><span class="no">05</span><h4>قائمة الأجهزة<small>Appareils</small></h4></header>
+        <p>كل الملفات مع بحث فوري وفلتر بالحالة.</p>
+        <ul><li>عرضان: «حسب الجهاز» و«حسب الطلبية».</li><li>البحث برقم الملف أو الطلبية أو الاسم أو الهاتف أو المرجع.</li><li>فلتر بكل حالة من الحالات العشر.</li><li>بطاقة الطلبية: شريط تقدّم وعدد الأجهزة في كل حالة.</li></ul>
+        <button data-jump="tickets">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="ticket"><header><span class="no">06</span><h4>ملف الجهاز<small>Dossier</small></h4></header>
+        <p>أهم شاشة: كل ما يخص جهازًا واحدًا، والخطوة التالية في الأسفل.</p>
+        <ul><li>شريط ملوّن بالحالة يشرح ما يُنتظر الآن.</li><li>بطاقة الجهاز وبطاقة الزبون مع زرّي الاتصال وواتساب.</li><li>بطاقة لكل دورة: الوصل، تاريخ الخروج والعودة، قرار SOFICLEF، نتيجة الفحص.</li><li>سجل زمني: كل حدث بتاريخه واسم المستخدم.</li><li>أزرار الأسفل تتغير حسب الحالة.</li></ul>
+        <button data-jump="ticket">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="rcp"><header><span class="no">06ب</span><h4>الطلبية<small>Réception</small></h4></header>
+        <p>كل أجهزة زبون واحد في زيارة واحدة، مجمّعة حسب المرجع.</p>
+        <ul><li>عدد الأجهزة في كل حالة في الأعلى.</li><li>كل جهاز يفتح ملفه الخاص.</li><li>إبلاغ وتسليم جماعي لما عاد منها.</li></ul>
+        <button data-jump="rcp">اعرضها على الهاتف</button></article>
+
+      <h3>SOFICLEF</h3>
+      <article class="scr" data-scr="pickup"><header><span class="no">07</span><h4>إرسال إلى SOFICLEF<small>Envoi — 3 étapes</small></h4></header>
+        <p>عند مجيء العون: ثلاث خطوات تنتهي بوصل رقمي مطابق للورقي.</p>
+        <ul><li><b>1 · الأجهزة:</b> كل «المستلم» و«يُعاد إرساله» محددة مسبقًا، وتُزال العلامة عمّا لن يخرج.</li><li><b>2 · الوصل:</b> رقمه، التاريخ، عون SOFICLEF (من القائمة أو جديد)، صورة الوصل.</li><li><b>3 · المراجعة:</b> جدول مرجع × كمية للمقارنة مع الورقة.</li><li>رقم وصل مكرر يُرفض.</li></ul>
+        <button data-jump="pickup">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="ships"><header><span class="no">08</span><h4>وصولات SOFICLEF<small>Bons</small></h4></header>
+        <p>أرشيف الوصولات بدل الملف الورقي.</p>
+        <ul><li>لكل وصل: الرقم، التاريخ، العون، وشريط تقدّم «كم عاد من كم».</li><li>الوصل المكتمل يُعلَّم «مكتمل».</li></ul>
+        <button data-jump="ships">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="ship"><header><span class="no">09</span><h4>تفاصيل الوصل<small>Détail du bon</small></h4></header>
+        <p>نسخة رقمية من الورقة، مع ما عاد من كل مرجع.</p>
+        <ul><li>هاتف العون للاتصال والمطالبة.</li><li>قائمة الأجهزة التي خرجت به، وكل واحد يفتح ملفه.</li><li>زر «تسجيل الاسترجاع» لهذا الوصل مباشرة.</li></ul>
+        <button data-jump="ship">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="ret"><header><span class="no">10</span><h4>استرجاع من SOFICLEF<small>Retour — 3 étapes</small></h4></header>
+        <p>إدخال وثيقة الإرجاع دون كتابة: كل شيء بالضغط.</p>
+        <ul><li><b>1 · الوثيقة:</b> رقمها، العون، الوصولات المعنية، صورتها.</li><li><b>2 · الأجهزة:</b> مجمّعة حسب المرجع. لكل جهاز ستة أزرار بكلمات الوثيقة: REPAR، NO REPAR، H.G، AVOIR، ÉCHANGE، NO LIVRE، ونوع التدخل.</li><li>زر في رأس كل مرجع يطبّق الحالة على كل أجهزته، وزر «الكل REPAR».</li><li><b>3 · الملخص:</b> عدد الأجهزة في كل حالة، وما بقي عند SOFICLEF.</li></ul>
+        <button data-jump="ret">اعرضها على الهاتف</button></article>
+
+      <h3>التسليم للزبون</h3>
+      <article class="scr" data-scr="ready"><header><span class="no">11</span><h4>أجهزة للتسليم<small>À remettre</small></h4></header>
+        <p>الشاشة المطلوبة: كل ما عندنا من أجهزة عائدة مع بيانات أصحابها.</p>
+        <ul><li>بطاقة لكل طلبية: الزبون، بلديته، هاتفه، مدة الانتظار، وكل جهاز عائد بحالته.</li><li>فلاتر: مُصلَّحة/بديلة، غير مُصلَّحة/H.G، أفوار.</li><li>ثلاثة أزرار: اتصال، إبلاغ، «تسليم (3)».</li></ul>
+        <button data-jump="ready">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="deliver"><header><span class="no">12</span><h4>نافذتا الإبلاغ والتسليم<small>Prévenir · Remettre</small></h4></header>
+        <p>نافذتان سفليتان قصيرتان دون مغادرة القائمة.</p>
+        <ul><li>الإبلاغ: رسالة واحدة لكل الطلبية، فيها حالة كل مرجع، تُفتح في واتساب.</li><li>التسليم: كل أجهزة الطلبية محددة، وتُزال العلامة عمّا لن يُسلَّم اليوم.</li><li>الطريقة: في المحل أو بالإرسال.</li></ul>
+        <button data-jump="deliver">اعرضها على الهاتف</button></article>
+
+      <h3>المتابعة والإدارة</h3>
+      <article class="scr" data-scr="alerts"><header><span class="no">13</span><h4>يتطلب متابعة<small>À traiter</small></h4></header>
+        <p>ما قد يُنسى، مجموعًا في مكان واحد.</p>
+        <ul><li>NO LIVRE: للمطالبة بها.</li><li>H.G: في انتظار قرار الزبون.</li><li>تُعاد مع الزيارة القادمة.</li><li>عند SOFICLEF منذ أكثر من 14 يومًا.</li><li>جاهزة ولم تُستلم منذ 7 أيام.</li></ul>
+        <button data-jump="alerts">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="journal"><header><span class="no">14</span><h4>سجل النشاطات<small>Journal</small></h4></header>
+        <p>كل عملية في التطبيق: من، متى، ماذا.</p>
+        <ul><li>فلتر بالمستخدم.</li><li>الضغط على سطر يفتح الملف المعني.</li><li>للقراءة فقط: لا تعديل ولا حذف لأي أحد.</li></ul>
+        <button data-jump="journal">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="users"><header><span class="no">15</span><h4>حسابات المستخدمين<small>Comptes — admin</small></h4></header>
+        <p>للمدير فقط. جرّب التبديل إلى «عون تجاري» لترى أنها تختفي.</p>
+        <ul><li>قائمة الحسابات مع الدور والحالة.</li><li>زر الإضافة في الأعلى.</li></ul>
+        <button data-jump="users">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="uform"><header><span class="no">16</span><h4>إنشاء / تعديل حساب<small>Compte</small></h4></header>
+        <p>الاسم، اللقب، اسم المستخدم، الهاتف، الدور، كلمة سر مؤقتة.</p>
+        <ul><li>تعطيل وإعادة تفعيل.</li><li>الحذف بنافذة تأكيد تذكّر أن السجل محفوظ.</li><li>المدير لا يستطيع حذف حسابه.</li></ul>
+        <button data-jump="uform">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="more"><header><span class="no">17</span><h4>المزيد<small>Plus</small></h4></header>
+        <p>الملف الشخصي، اللغة، وباقي القوائم.</p>
+        <ul><li>تبديل العربية / الفرنسية فورًا مع قلب الاتجاه.</li><li>تسجيل الخروج.</li></ul>
+        <button data-jump="more">اعرضها على الهاتف</button></article>
+      <article class="scr" data-scr="clients"><header><span class="no">18</span><h4>الزبائن<small>Clients</small></h4></header>
+        <p>كل زبون مسجّل مرة واحدة، مع بلديته.</p>
+        <ul><li>بحث بالاسم أو الهاتف أو البلدية.</li><li>فلتر بالولاية: 16 الجزائر، 35 بومرداس.</li><li>الضغط على زبون يعرض كل طلبياته.</li></ul>
+        <button data-jump="clients">اعرضها على الهاتف</button></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 08 ROLES ================= -->
+<section id="s8">
+  <div class="sh"><span class="no">08</span><h2>الأدوار والصلاحيات</h2></div>
+  <p class="lead">كما طلبتم: المدير يملك كل ما يملكه العون التجاري، والفرق الوحيد هو إدارة الحسابات.</p>
+  <div class="tw"><table class="t">
+    <tr><th>العملية</th><th class="c">عون تجاري</th><th class="c">مدير</th></tr>
+    <tr><td>استلام جهاز وفتح ملف</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+    <tr><td>تعديل بيانات ملف (الزبون، المرجع، العطب) مع حفظ القيمة القديمة في السجل</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+    <tr><td>تسجيل وصل إرسال إلى SOFICLEF</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+    <tr><td>تسجيل وثيقة إرجاع، وتحديد ما وصل وما لم يصل</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+    <tr><td>فحص جهاز، وتحديده لإعادة الإرسال</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+    <tr><td>إبلاغ الزبون وتسليم الجهاز</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+    <tr><td>رؤية كل الأجهزة والوصولات والزبائن وسجل النشاطات</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+    <tr><td>تغيير لغته وكلمة سره</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+    <tr><td><b>إنشاء / تعديل / تعطيل / حذف حسابات الأعوان</b></td><td class="c no">—</td><td class="c yes">✓</td></tr>
+    <tr><td><b>إعادة تعيين كلمة سر عون</b></td><td class="c no">—</td><td class="c yes">✓</td></tr>
+    <tr><td>حذف ملف أو سطر من السجل نهائيًا</td><td class="c no">لا أحد</td><td class="c no">لا أحد</td></tr>
+  </table></div>
+</section>
+
+<!-- ================= 09 DATA ================= -->
+<section id="s9">
+  <div class="sh"><span class="no">09</span><h2>قاعدة البيانات — Firestore</h2></div>
+  <p class="lead">الطلبية <code>receptions</code> تجمع، والملف <code>tickets</code> هو وحدة المتابعة، والوصل <code>shipments</code> والإرجاع <code>returns</code> يشيران إلى الملفات.</p>
+<pre><span class="k">users</span>/{uid}
+  displayName, username      <span class="c">// "Yacine Meziane", "yacine"</span>
+  phone, role                <span class="c">// 'admin' | 'agent'</span>
+  active                     <span class="c">// false = لا يدخل (القواعد + الواجهة)</span>
+  deleted, lang              <span class="c">// 'ar' | 'fr'</span>
+  createdAt, createdBy
+
+<span class="k">customers</span>/{id}
+  name                       <span class="c">// الاسم الكامل في خانة واحدة: "Kamel Touati"</span>
+  phone                      <span class="c">// موحّد "0558471266" — فريد (انظر customerPhones)</span>
+  hasWhatsapp
+  wilaya                     <span class="c">// 16 | 35</span>
+  commune                    <span class="c">// "El Harrach" — من القائمة الثابتة في التطبيق</span>
+  search[]                   <span class="c">// بدايات كلمات الاسم + أجزاء الهاتف ⇒ بحث array-contains</span>
+  receptionCount, lastVisitAt
+<span class="k">customerPhones</span>/{phone}   customerId    <span class="c">// يمنع تكرار نفس الهاتف</span>
+
+<span class="k">receptions</span>/{id}             <span class="c">// الطلبية: زيارة واحدة لزبون واحد</span>
+  number                     <span class="c">// "R26-0052"، تلقائي عبر عدّاد في transaction</span>
+  customer { id, name, phone, hasWhatsapp, wilaya, commune }
+  lines[] { ref, qty, fault?, photos[] }   <span class="c">// مثال: [{DCD-771, 5}, {DCD-791, 2}]</span>
+  ticketIds[]                <span class="c">// 7 ملفات</span>
+  counts { received, at_soficlef, ready, … }  <span class="c">// للعرض السريع، تُحدَّث مع كل انتقال</span>
+  createdAt, createdBy
+
+<span class="k">tickets</span>/{id}                 <span class="c">// ملف = جهاز واحد (وحدة من سطر في الطلبية)</span>
+  number                     <span class="c">// "R26-0052-3" = رقم الطلبية + ترتيب الجهاز</span>
+  receptionId, index
+  status                     <span class="c">// received | at_soficlef | ready | exchange | not_repaired | hg | avoir | to_resend | delivered | cancelled</span>
+  missing                    <span class="c">// true = مذكور في وثيقة إرجاع ولم يصل</span>
+  customer { id, name, phone, hasWhatsapp, wilaya, commune }   <span class="c">// نسخة وقت الاستلام</span>
+  productRef, fault, accessories
+  photos[]                   <span class="c">// مسارات في Storage</span>
+  receivedAt
+  cycles[]                   <span class="c">// انظر Cycle</span>
+  cycleCount, currentBon
+  shopCheck                  <span class="c">// 'ok' | null</span>
+  notifiedAt, notifiedVia    <span class="c">// 'whatsapp' | 'phone'</span>
+  delivery { at, mode, to, note, by }      <span class="c">// mode: pickup | shipped</span>
+  outcome                    <span class="c">// الحالة لحظة التسليم: ready | exchange | not_repaired | hg | avoir</span>
+  search[]                   <span class="c">// كلمات البحث: الرقم، الهاتف، الاسم، المرجع</span>
+  createdBy, updatedAt, updatedBy, lastLogId
+
+<span class="k">Cycle</span> = { n, bonNumber, sentAt,
+          returnId, returnedAt,
+          verdict,           <span class="c">// REPAR | NO REPAR | H.G | AVOIR | ÉCHANGE | NO LIVRE — كما في الوثيقة</span>
+          intervention, repairDate,
+          shopCheck, shopCheckNote }      <span class="c">// 'ok' | 'ko' — ما وجدناه نحن</span>
+
+<span class="k">shipments</span>/{bonNumber}        <span class="c">// وصل الإرسال؛ رقم الوصل هو المعرّف ⇒ لا تكرار</span>
+  bonNumber, date
+  agent { id, firstName, lastName, phone }
+  lines[] { ref, qty, ticketIds[] }
+  ticketIds[], unitCount, returnedCount
+  status                     <span class="c">// 'open' | 'closed'</span>
+  scanPath                   <span class="c">// صورة الوصل الورقي</span>
+  createdAt, createdBy
+
+<span class="k">returns</span>/{id}                 <span class="c">// وثيقة الإرجاع</span>
+  docNumber, date, agent {…}
+  units[] { ticketId, bonNumber, ref, verdict, intervention }
+  unmatched[] { ref, qty, verdict, note }   <span class="c">// مكتوب في الورقة ولا يقابله ملف</span>
+  scanPath, createdAt, createdBy
+
+<span class="k">soficlefAgents</span>/{id}   firstName, lastName, phone, lastSeenAt
+<span class="k">productRefs</span>/{ref}     ref, count              <span class="c">// للإكمال التلقائي</span>
+<span class="k">counters</span>/tickets-2026 next
+<span class="k">settings</span>/shop         name, soficlefClientCode, lateAfterDays: 14, uncollectedAfterDays: 7
+<span class="k">logs</span>/{id}             <span class="c">// السجل — القسم التالي</span></pre>
+  <details class="dd"><summary>البلديات: ولاية 16 الجزائر (57) وولاية 35 بومرداس (32)</summary>
+    <p class="sm">قائمة ثابتة داخل التطبيق (ملف Dart)، لا تحتاج قاعدة البيانات. المصدر: ويكيبيديا (القوائم الفرنسية والعربية)، نوفمبر 2026. رموز الجزائر 1601–1657 من الصفحة الفرنسية. لم أجد رموز ONS لبومرداس في المصادر التي قرأتها، فتُحفظ البلدية باسمها.</p>
+    <h4 style="margin-top:14px">16 — الجزائر</h4><ul class="comm" data-communes="16"></ul>
+    <h4 style="margin-top:14px">35 — بومرداس</h4><ul class="comm" data-communes="35"></ul>
+  </details>
+  <div class="grid g3">
+    <div class="card"><h4>لماذا نسخة من بيانات الزبون داخل الملف؟</h4><p>لتظهر قائمة التسليم بقراءة واحدة دون جلب الزبون لكل جهاز، وليبقى الملف القديم كما كان حتى لو تغيّر رقم الزبون لاحقًا.</p></div>
+    <div class="card"><h4>لماذا الدورات مصفوفة داخل الملف؟</h4><p>عددها صغير (1 إلى 3 غالبًا) وتُقرأ دائمًا مع الملف. لا حاجة لمجموعة فرعية ولا لقراءات إضافية.</p></div>
+    <div class="card"><h4>البحث عن الزبون</h4><p>Firestore لا يبحث داخل النص. لذلك يُخزَّن مع كل زبون <code>search[]</code>: بدايات كل كلمة من الاسم (ka، kam، kame…) وأجزاء الهاتف، والبحث يكون بـ <code>array-contains</code> مع حد 10 نتائج.</p></div>
+    <div class="card"><h4>الفهارس المركّبة</h4><p><code>tickets: status + updatedAt</code>، <code>tickets: customer.phone + receivedAt</code>، <code>logs: ticketIds (array) + at</code>، <code>logs: by.uid + at</code>.</p></div>
+  </div>
+</section>
+
+<!-- ================= 10 AUDIT ================= -->
+<section id="s10">
+  <div class="sh"><span class="no">10</span><h2>سجل العمليات: من فعل ماذا ومتى</h2></div>
+  <p class="lead">طلبتم أن تُنسب كل عملية لصاحبها. الحل مجموعة واحدة <code>logs</code> تُكتب مع كل تغيير في <b>نفس الدفعة</b> (<span class="ltr">WriteBatch</span>): إما ينجح التغيير وسطر السجل معًا، أو يفشلان معًا.</p>
+<pre>{
+  <span class="k">"at"</span>: serverTimestamp,                      <span class="c">// وقت الخادم، لا وقت الهاتف</span>
+  <span class="k">"by"</span>: { "uid": "…", "name": "Yacine Meziane", "role": "agent" },
+  <span class="k">"action"</span>: <span class="s">"return.create"</span>,
+  <span class="k">"entity"</span>: { "type": "return", "id": "…", "label": "RT-1042" },
+  <span class="k">"ticketIds"</span>: ["…", "…"],                    <span class="c">// كل الملفات التي مسّتها العملية</span>
+  <span class="k">"data"</span>: { "received": 8, "missing": 3 },
+  <span class="k">"changes"</span>: { "status": ["at_soficlef", "ready"] }   <span class="c">// قبل ← بعد، عند التعديل</span>
+}</pre>
+  <div class="grid g3">
+    <div class="card"><h4>مصدر واحد، عرضان</h4><p>سجل النشاطات العام = كل الأسطر مرتبة بالتاريخ. تاريخ جهاز = الأسطر التي تحتوي رقم ملفه في <code>ticketIds</code>.</p></div>
+    <div class="card"><h4>الاسم محفوظ داخل السطر</h4><p>يُنسخ اسم المستخدم ودوره وقت العملية، فيبقى ظاهرًا حتى بعد تعطيل حسابه أو تغيير اسمه.</p></div>
+    <div class="card"><h4>لا تعديل ولا حذف</h4><p>قواعد الحماية تسمح بالإضافة فقط، وتتحقق أن <code>by.uid</code> هو صاحب الجلسة فعلًا، فلا أحد يكتب باسم غيره.</p></div>
+  </div>
+  <div class="tw"><table class="t">
+    <tr><th>العملية</th><th><span class="ltr">action</span></th><th>ما يُحفظ معها</th></tr>
+    <tr><td>استلام طلبية</td><td><code>reception.create</code></td><td>رقم الطلبية، الزبون، عدد الأجهزة، كل الملفات</td></tr>
+    <tr><td>زبون جديد</td><td><code>customer.create</code></td><td>الاسم، الهاتف، البلدية</td></tr>
+    <tr><td>تعديل ملف</td><td><code>ticket.update</code></td><td>الحقول المعدّلة: القيمة القديمة والجديدة</td></tr>
+    <tr><td>إرسال إلى SOFICLEF</td><td><code>shipment.create</code></td><td>رقم الوصل، العون، عدد الأجهزة</td></tr>
+    <tr><td>استرجاع</td><td><code>return.create</code></td><td>كم وصل، كم لم يصل، قرار كل جهاز</td></tr>
+    <tr><td>فحص</td><td><code>ticket.check</code></td><td>يشتغل / ما زال معطلًا + الملاحظة</td></tr>
+    <tr><td>إبلاغ الزبون</td><td><code>ticket.notify</code></td><td>الوسيلة: واتساب أو هاتف</td></tr>
+    <tr><td>تسليم (جهاز أو عدة أجهزة)</td><td><code>ticket.deliver</code></td><td>الملفات المسلَّمة، الطريقة، اسم المستلم</td></tr>
+    <tr><td>إعادة فتح</td><td><code>ticket.reopen</code></td><td>سبب إعادة الزبون للجهاز</td></tr>
+    <tr><td>حسابات</td><td><code>user.create / update / disable / delete</code></td><td>الحساب المعني وما تغيّر فيه</td></tr>
+    <tr><td>دخول</td><td><code>auth.login</code></td><td>الجهاز وإصدار التطبيق</td></tr>
+  </table></div>
+</section>
+
+<!-- ================= 11 RULES ================= -->
+<section id="s11">
+  <div class="sh"><span class="no">11</span><h2>قواعد الحماية</h2></div>
+  <p class="lead">الصلاحيات تُفرض في Firestore نفسها وليس في الواجهة فقط. هذا مخطط أولي يجب اختباره على <span class="ltr">Emulator</span> قبل النشر.</p>
+<pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function me()       { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function signedIn() { return request.auth != null &amp;&amp; me().active == true; }
+    function isAdmin()  { return signedIn() &amp;&amp; me().role == 'admin'; }
+
+    <span class="c">// التغيير يجب أن يأتي ومعه سطر السجل، في نفس الدفعة، وباسم صاحب الجلسة</span>
+    function logged() {
+      let log = /databases/$(db)/documents/logs/$(request.resource.data.lastLogId);
+      return existsAfter(log) &amp;&amp; getAfter(log).data.by.uid == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read:   if signedIn() || request.auth.uid == uid;
+      allow create: if isAdmin();
+      allow update: if isAdmin()
+                    || (request.auth.uid == uid &amp;&amp; request.resource.data.diff(resource.data)
+                                                     .affectedKeys().hasOnly(['lang']));
+      allow delete: if false;                 <span class="c">// تعطيل فقط</span>
+    }
+
+    match /tickets/{id} {
+      allow read:           if signedIn();
+      allow create, update: if signedIn() &amp;&amp; logged()
+                               &amp;&amp; request.resource.data.updatedBy == request.auth.uid;
+      allow delete:         if false;
+    }
+
+    match /shipments/{bon} { allow read: if signedIn();
+                             allow create, update: if signedIn() &amp;&amp; logged();
+                             allow delete: if false; }
+    match /returns/{id}    { allow read: if signedIn();
+                             allow create, update: if signedIn() &amp;&amp; logged();
+                             allow delete: if false; }
+
+    match /logs/{id} {
+      allow read:   if signedIn();
+      allow create: if signedIn()
+                    &amp;&amp; request.resource.data.by.uid == request.auth.uid
+                    &amp;&amp; request.resource.data.at == request.time;
+      allow update, delete: if false;         <span class="c">// إضافة فقط</span>
+    }
+
+    match /{col}/{id} {                       <span class="c">// customers, soficlefAgents, productRefs, counters</span>
+      allow read, write: if signedIn() &amp;&amp; col in ['customers','soficlefAgents','productRefs','counters'];
+    }
+    match /settings/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+  }
+}</pre>
+</section>
+
+<!-- ================= 12 FLUTTER ================= -->
+<section id="s12">
+  <div class="sh"><span class="no">12</span><h2>بنية التطبيق — Flutter</h2></div>
+  <div class="arch">
+    <div class="bx"><b>تطبيق Flutter</b><small>Android أولًا. نفس الكود يصلح لـ iOS ولنسخة ويب للمدير.</small><small style="margin-top:8px">واجهة ← Controllers ‏(Riverpod) ← Repositories ← Firebase</small></div>
+    <div class="ar2">⇄</div>
+    <div class="stack">
+      <div class="bx"><b>Firebase Auth</b><small>دخول باسم مستخدم وكلمة سر. الدور والحالة في <code>users/{uid}</code>.</small></div>
+      <div class="bx"><b>Cloud Firestore</b><small>كل البيانات والسجل. يعمل دون اتصال ثم يُزامن.</small></div>
+      <div class="bx"><b>Cloud Storage</b><small>صور الأجهزة وصور الوصولات، مضغوطة (نحو 1280 بكسل).</small></div>
+      <div class="bx"><b>Cloud Functions <span class="sm">(اختياري)</span></b><small>إنشاء حسابات الأعوان وإعادة تعيين كلمات السر من طرف المدير.</small></div>
+    </div>
+  </div>
+<pre>lib/
+  main.dart
+  app/            router.dart (go_router) · theme.dart · app.dart
+  l10n/           app_ar.arb · app_fr.arb
+  core/
+    models/       ticket · cycle · shipment · return_doc · app_user · log_entry   <span class="c">// freezed</span>
+    workflow/     ticket_workflow.dart     <span class="c">// الانتقالات المسموحة + الكتابة مع السجل في دفعة واحدة</span>
+    widgets/      status_pill · ref_text · phone_actions · wizard_scaffold · bon_card
+  data/           tickets_repo · shipments_repo · returns_repo · users_repo · log_writer
+  features/
+    auth/         login_page · session_controller
+    home/         home_page
+    tickets/      tickets_page · ticket_page · new_reception_page · receipt_page
+    soficlef/     pickup_wizard · shipments_page · shipment_page · return_wizard
+    handover/     ready_page · deliver_sheet · notify_sheet
+    alerts/ · journal/ · customers/ · settings/
+    users/        users_page · user_form_page                    <span class="c">// للمدير فقط</span>
+functions/        createAgent · setAgentActive · resetAgentPassword   <span class="c">// اختياري</span></pre>
+  <div class="grid g2">
+    <div class="card"><h4>الحزم المقترحة</h4><p><code>firebase_core</code> <code>firebase_auth</code> <code>cloud_firestore</code> <code>firebase_storage</code> <code>flutter_riverpod</code> <code>go_router</code> <code>flutter_localizations</code> <code>intl</code> <code>freezed</code> <code>image_picker</code> <code>flutter_image_compress</code> <code>cached_network_image</code> <code>url_launcher</code></p><p>لاحقًا عند الحاجة: <code>cloud_functions</code>، <code>mobile_scanner</code> (ملصق QR)، <code>pdf</code> و <code>printing</code> (وصل مطبوع).</p></div>
+    <div class="card"><h4>لغتان واتجاهان</h4><p>ملفا ARB للعربية والفرنسية، مع صيغ الجمع عبر ICU (يوم / يومان / أيام). استعمال <code>EdgeInsetsDirectional</code> و <code>AlignmentDirectional</code> في كل مكان بدل left/right. الأيقونات الاتجاهية تُقلب. المراجع والأرقام داخل <code>Directionality(ltr)</code>. اللغة تُحفظ في حساب المستخدم.</p></div>
+    <div class="card"><h4>إنشاء حسابات الأعوان</h4><p>مكتبة Firebase في الهاتف تُدخل المستخدم الجديد مكان المدير عند الإنشاء. الحل الأنظف: دالة <code>createAgent</code> في Cloud Functions. والبديل دون Functions: نسخة ثانية من <code>FirebaseApp</code> داخل التطبيق تُنشئ الحساب دون المساس بجلسة المدير، لكن إعادة تعيين كلمة السر تبقى محتاجة إلى Functions.</p></div>
+    <div class="card"><h4>بدون إنترنت</h4><p>Firestore يحفظ العمليات محليًا ويرسلها عند عودة الاتصال، فالاستلام والتسليم يعملان دائمًا. الاستثناء: رقم الملف التلقائي يحتاج اتصالًا لأنه عدّاد مشترك، فيُعطى رقم مؤقت يُستبدل عند المزامنة.</p></div>
+  </div>
+  <p class="sm">تنبيه حول التكلفة: حسب معلوماتي، Cloud Storage و Cloud Functions يتطلبان خطة Blaze (الدفع حسب الاستعمال مع حصة مجانية) في المشاريع الجديدة. تحقّقوا من صفحة أسعار Firebase قبل البدء.</p>
+</section>
+
+<!-- ================= 13 EDGE CASES ================= -->
+<section id="s13">
+  <div class="sh"><span class="no">13</span><h2>الحالات الخاصة</h2></div>
+  <div class="tw"><table class="t">
+    <tr><th>الوضعية</th><th>ما يفعله التطبيق</th></tr>
+    <tr><td>وثيقة الإرجاع تقول «مُصلَّح» والجهاز ما زال معطلًا</td><td>زر «ما زال معطلًا» مع ملاحظة ← حالة «يُعاد إرساله» ← يظهر محددًا في الإرسال القادم بشارة «إعادة إرسال · الدورة 2».</td></tr>
+    <tr><td>مذكور في الوثيقة ولم يصل (<span class="ltr">N/L</span>)</td><td>يبقى عند SOFICLEF بحالة «لم يصل»، يظهر في «يتطلب متابعة» مع هاتف العون، ويُعرض من جديد عند الإرجاع القادم.</td></tr>
+    <tr><td>وصل جهاز غير مذكور في الوثيقة</td><td>يُسجَّل كغيره: يُختار قراره ويُحدَّد «وصل». التطبيق لا يشترط تطابق الورقة.</td></tr>
+    <tr><td>في الوثيقة مرجع لا يقابله أي ملف</td><td>يُحفظ السطر في <code>unmatched</code> مع ملاحظة، ويظهر تحذير في تفاصيل الإرجاع.</td></tr>
+    <tr><td>عدة أجهزة بنفس المرجع في نفس الوصل</td><td>تُجمع تحت المرجع في شاشة الإرجاع. حالة واحدة للمجموعة، أو لكل جهاز وحده. الملصق يحسم أيّها أيّ.</td></tr>
+    <tr><td>طلبية عاد نصفها فقط</td><td>كل ملف يتقدم وحده. الطلبية تعرض «3 جاهز · 4 عند SOFICLEF»، والتسليم الجماعي يأخذ العائد فقط.</td></tr>
+    <tr><td>الزبون يأخذ جزءًا من أجهزته اليوم</td><td>في نافذة التسليم تُزال العلامة عمّا سيبقى. الباقي يبقى في قائمة التسليم.</td></tr>
+    <tr><td>H.G: خارج الضمان</td><td>يظهر في «يتطلب متابعة». بعد الاتصال: «إرجاع للزبون» أو «تصليح بمقابل» (إعادة إرسال، دورة جديدة).</td></tr>
+    <tr><td>AVOIR</td><td>الجهاز يعود من SOFICLEF ويُرجع للزبون كما هو، مثل NO REPAR، برسالة واتساب خاصة.</td></tr>
+    <tr><td>ÉCHANGE</td><td>جهاز جديد بدل القديم. يُسلَّم كالجاهز، ويبقى في السجل أنه بديل.</td></tr>
+    <tr><td>زبون بنفس الاسم</td><td>البحث يعرض الهاتف والبلدية تحت كل اسم للتمييز. الهاتف هو المعرّف الفريد.</td></tr>
+    <tr><td>الزبون يعيد الجهاز بعد التسليم</td><td>«الزبون أعاده» يعيد فتح نفس الملف في حالة «يُعاد إرساله» مع حفظ كل ما سبق.</td></tr>
+    <tr><td>جهاز عاد <span class="ltr">NON REPARE</span></td><td>يظهر في تبويب «غير مُصلَّحة» برسالة واتساب مختلفة. يُرجع للزبون أو يُعاد إرساله.</td></tr>
+    <tr><td>الزبون يسترجع جهازه قبل إرساله</td><td>إلغاء الملف مع ذكر السبب. يبقى في الأرشيف ولا يُحذف.</td></tr>
+    <tr><td>رقم وصل أُدخل من قبل</td><td>يُرفض فورًا لأن رقم الوصل هو معرّف السجل.</td></tr>
+    <tr><td>عونان يعدّلان نفس الجهاز في نفس اللحظة</td><td>تغيير الحالة يتم داخل transaction تتحقق من الحالة الحالية، والثاني يرى رسالة «تغيّرت الحالة، حدِّث الصفحة».</td></tr>
+    <tr><td>خطأ في الإدخال</td><td>التعديل مسموح، والقيمة القديمة تُحفظ في السجل مع اسم من عدّل.</td></tr>
+    <tr><td>حذف حساب عون له عمليات</td><td>يُمنع من الدخول ويُخفى من القائمة، واسمه يبقى في السجل.</td></tr>
+    <tr><td>زبون دون واتساب</td><td>زر واتساب يختفي من بطاقته ويبقى الاتصال، ويُسجَّل «أُبلغ هاتفيًا».</td></tr>
+  </table></div>
+</section>
+
+<!-- ================= 14 PLAN ================= -->
+<section id="s14">
+  <div class="sh"><span class="no">14</span><h2>خطة الإنجاز</h2></div>
+  <p class="lead">ست مراحل، كل واحدة تُنتج شيئًا يمكن استعماله في المحل قبل الانتقال للتي بعدها.</p>
+  <div class="phase"><b class="k">0</b><div><h4>التأسيس</h4><p>مشروع Firebase، الدخول، مجموعة <code>users</code>، قواعد الحماية الأولى، هيكل اللغتين والاتجاهين، الثيم. <b>تنتهي عندما</b> يدخل المدير والعون ويرى كل منهما ما يخصه.</p></div></div>
+  <div class="phase"><b class="k">1</b><div><h4>الاستلام والملفات</h4><p>نموذج الاستلام مع الصورة، الترقيم التلقائي، قائمة الأجهزة والبحث، ملف الجهاز، كاتب السجل. <b>تنتهي عندما</b> يمكن الاستغناء عن دفتر الاستلام.</p></div></div>
+  <div class="phase"><b class="k">2</b><div><h4>الإرسال إلى SOFICLEF</h4><p>معالج الإرسال بخطواته الثلاث، أرشيف الوصولات، قائمة أعوان SOFICLEF. <b>تنتهي عندما</b> يطابق الوصل الرقمي الوصل الورقي.</p></div></div>
+  <div class="phase"><b class="k">3</b><div><h4>الاسترجاع والدورات</h4><p>معالج الإرجاع، حالتا «لم يصل» و«لم يُصلَّح»، الفحص وإعادة الإرسال، بطاقات الدورات. <b>تنتهي عندما</b> يمر جهاز بدورتين كاملتين دون ورق.</p></div></div>
+  <div class="phase"><b class="k">4</b><div><h4>التسليم للزبون</h4><p>قائمة التسليم، رسائل واتساب، نافذة التسليم، إعادة الفتح. <b>تنتهي عندما</b> يُغلق أول ملف من البداية إلى النهاية.</p></div></div>
+  <div class="phase"><b class="k">5</b><div><h4>الإدارة واللمسات الأخيرة</h4><p>إدارة الحسابات، سجل النشاطات مع الفلاتر، «يتطلب متابعة»، العمل دون اتصال، اختبار القواعد، تجربة أسبوع في المحل.</p></div></div>
+</section>
+
+<!-- ================= 15 QUESTIONS ================= -->
+<section id="s15">
+  <div class="sh"><span class="no">15</span><h2>أسئلة للتأكيد قبل البدء</h2></div>
+  <p class="lead">افترضتُ جوابًا لكل سؤال حتى لا يتوقف التصميم. صحّحوا ما لا يطابق الواقع.</p>
+  <ol class="q">
+    <li>هل الرقم في بداية وثيقة الإرجاع (<span class="ltr">034196</span>) هو رقم وصل الإرسال الأصلي؟<span>افترضت: نعم. إن لم يكن، يبقى اختيار الوصولات المعنية يدويًا كما في النموذج.</span></li>
+    <li class="ok">✔ <span class="ltr">AVOIR</span>: الجهاز يُرجع للزبون.<span>مؤكَّد. يُعامل في التطبيق كالجهاز غير المُصلَّح عند التسليم.</span></li>
+    <li class="ok">✔ <span class="ltr">H.G</span> = Hors garantie (خارج الضمان).<span>مؤكَّد. الزبون يقرر: يسترجعه على حاله أو يُعاد إرساله لتصليح بمقابل.</span></li>
+    <li class="ok">✔ الولايتان 16 و 35 فقط في الوقت الحالي.<span>مؤكَّد. القائمة الثابتة تكفي، ويمكن إضافة ولايات لاحقًا دون تغيير قاعدة البيانات.</span></li>
+    <li>كيف تُعلَّم الأجهزة اليوم لمعرفة صاحب كل واحد عند عودتها؟<span>افترضت: ملصق مكتوب عليه رقم الملف. يمكن لاحقًا طباعة ملصق QR.</span></li>
+    <li>هل يدفع الزبون مقابل التصليح، أم كله ضمان؟<span>افترضت: خارج النسخة الأولى. يمكن إضافة حقلي «ضمان» و«المبلغ» بسهولة.</span></li>
+    <li>هل يرسل المحل أحيانًا أجهزة من مخزونه هو، دون زبون؟<span>افترضت: لا. إن نعم، يُضاف زبون خاص اسمه «المحل».</span></li>
+    <li>هل يرى العون التجاري كل شيء، بما فيه سجل النشاطات وعمليات زملائه؟<span>افترضت: نعم، التزامًا بقولكم إن الفرق الوحيد هو إدارة الحسابات.</span></li>
+    <li>بماذا يدخل المستخدم: اسم مستخدم، رقم هاتف، أم بريد إلكتروني؟<span>افترضت: اسم مستخدم وكلمة سر يحددهما المدير.</span></li>
+    <li>«الإرسال للزبون»: عبر شركة توصيل؟ وهل يُحفظ رقم التتبع؟<span>افترضت: خياران فقط (في المحل / إرسال) مع ملاحظة حرة.</span></li>
+    <li>ما المنصات المطلوبة؟<span>افترضت: Android أولًا، ونسخة ويب للمدير لاحقًا إن لزم.</span></li>
+    <li>هل تريدون وصلًا مطبوعًا للزبون عند الاستلام؟<span>افترضت: رسالة واتساب تكفي في البداية.</span></li>
+  </ol>
+</section>
+
+</main>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const NOW0='2026-11-20T09:12';
+let LANG='ar';
+
+/* ------------------------------------------------------------------ communes (wilaya 16 & 35) */
+const COMMUNES={
+16:[['Alger-Centre','الجزائر الوسطى'],["Sidi M'Hamed",'سيدي امحمد'],['El Madania','المدنية'],['Belouizdad','بلوزداد'],['Bab El Oued','باب الواد'],['Bologhine','بولوغين'],['Casbah','القصبة'],['Oued Koriche','وادي قريش'],['Bir Mourad Raïs','بئر مراد رايس'],['El Biar','الأبيار'],['Bouzareah','بوزريعة'],['Birkhadem','بئر خادم'],['El Harrach','الحراش'],['Baraki','براقي'],['Oued Smar','وادي السمار'],['Bachdjerrah','باش جراح'],['Hussein Dey','حسين داي'],['Kouba','القبة'],['Bourouba','بوروبة'],['Dar El Beïda','الدار البيضاء'],['Bab Ezzouar','باب الزوار'],['Ben Aknoun','بن عكنون'],['Dely Ibrahim','دالي إبراهيم'],['Hammamet','الحمامات'],['Raïs Hamidou','رايس حميدو'],['Djasr Kasentina','جسر قسنطينة'],['El Mouradia','المرادية'],['Hydra','حيدرة'],['Mohammadia','المحمدية'],['Bordj El Kiffan','برج الكيفان'],['El Magharia','المقارية'],['Beni Messous','بني مسوس'],['Les Eucalyptus','الكاليتوس'],['Birtouta','بئر توتة'],['Tessala El Merdja','تسالة المرجة'],['Ouled Chebel','أولاد شبل'],['Sidi Moussa','سيدي موسى'],['Aïn Taya','عين طاية'],['Bordj El Bahri','برج البحري'],['El Marsa','المرسى'],["H'raoua",'هراوة'],['Rouïba','الرويبة'],['Reghaïa','الرغاية'],['Aïn Benian','عين البنيان'],['Staoueli','سطاوالي'],['Zeralda','زرالدة'],['Mahelma','المحالمة'],['Rahmania','الرحمانية'],['Souidania','السويدانية'],['Cheraga','الشراقة'],['Ouled Fayet','أولاد فايت'],['El Achour','العاشور'],['Draria','درارية'],['Douera','الدويرة'],['Baba Hassen','بابا حسن'],['Khraicia','خرايسية'],['Saoula','سحاولة']],
+35:[['Afir','اعفير'],['Ammal','عمال'],['Baghlia','بغلية'],['Ben Choud','بن شود'],['Beni Amrane','بني عمران'],['Bordj Menaïel','برج منايل'],['Boudouaou','بودواو'],['Boudouaou El Bahri','بودواو البحري'],['Boumerdès','بومرداس'],['Bouzegza Keddara','قدارة'],['Chabet el Ameur','شعبة العامر'],['Corso','قورصو'],['Dellys','دلس'],['Djinet','جنات'],['El Kharrouba','الخروبة'],['Hammedi','حمادي'],['Isser','يسر'],['Khemis El Khechna','خميس الخشنة'],['Larbatache','الأربعطاش'],['Leghata','لقاطة'],['Naciria','الناصرية'],['Ouled Aïssa','أولاد عيسى'],['Ouled Hedadj','أولاد هداج'],['Ouled Moussa','أولاد موسى'],['Si Mustapha','سي مصطفى'],['Sidi Daoud','سيدي داود'],['Souk El Had','سوق الحد'],['Taourga','تاورقة'],['Thénia','الثنية'],['Tidjelabine','تجلابين'],['Timezrit','تيمزريت'],['Zemmouri','زموري']]};
+const comName=(w,fr)=>{const c=(COMMUNES[w]||[]).find(x=>x[0]===fr);return c?(LANG==='ar'?c[1]:c[0]):fr};
+const wilName=w=>LANG==='ar'?(w==16?'الجزائر':'بومرداس'):(w==16?'Alger':'Boumerdès');
+const place=c=>c.com?`${comName(c.w,c.com)} · ${wilName(c.w)} (${c.w})`:'';
+
+/* ------------------------------------------------------------------ i18n */
+const STR={
+st_received:['مستلم','Reçu'],st_at_soficlef:['عند SOFICLEF','Chez SOFICLEF'],st_missing:['لم يصل','Non livré'],st_ready:['جاهز','Prêt'],st_exchange:['جهاز بديل','Échangé'],st_not_repaired:['لم يُصلَّح','Non réparé'],st_hg:['خارج الضمان','Hors garantie'],st_avoir:['أفوار','Avoir'],st_to_resend:['يُعاد إرساله','À renvoyer'],st_delivered:['سُلِّم','Remis'],
+f_all:['الكل','Tous'],nav_home:['الرئيسية','Accueil'],nav_tickets:['الأجهزة','Appareils'],nav_ready:['للتسليم','À remettre'],nav_more:['المزيد','Plus'],
+hello:['مرحبًا،','Bonjour,'],qa_new:['استلام أجهزة','Nouvelle réception'],qa_new_s:['من زبون','d’un client'],qa_pick:['إرسال إلى SOFICLEF','Envoi SOFICLEF'],qa_pick_s:['{0} جاهز للإرسال','{0} à envoyer'],qa_ret:['استرجاع من SOFICLEF','Retour SOFICLEF'],qa_ret_s:['{0} عند SOFICLEF','{0} chez SOFICLEF'],qa_ready:['تسليم للزبون','Remise au client'],qa_ready_s:['{0} في الانتظار','{0} en attente'],
+where:['أين الأجهزة الآن','Où sont les appareils'],pp_received:['ينتظر الإرسال','À envoyer'],pp_at:['عند SOFICLEF','Chez SOFICLEF'],pp_hand:['للتسليم','À remettre'],pp_deliv:['سُلِّم','Remis'],
+attn:['يتطلب متابعة','À traiter'],attn_s:['لم تصل · خارج الضمان · إعادة إرسال · تأخر','Non livrés · H.G · renvois · retards'],recent:['آخر النشاطات','Activité récente'],see_all:['عرض الكل','Tout voir'],
+search:['ابحث: رقم، اسم، هاتف، مرجع','N°, nom, tél., référence'],none:['لا توجد نتائج','Aucun résultat'],cycle_n:['الدورة {0}','Cycle {0}'],
+v_units:['حسب الجهاز','Par appareil'],v_rcps:['حسب الطلبية','Par réception'],n_units:['{0} أجهزة','{0} appareil(s)'],
+b_received:['في المحل، استُلم {0}. سيخرج مع زيارة عون SOFICLEF القادمة.','En magasin, reçu {0}. Partira à la prochaine visite SOFICLEF.'],
+b_at:['خرج بالوصل {0} يوم {1} مع {2}.','Parti avec le bon {0} le {1}, remis à {2}.'],
+b_missing:['مذكور في وثيقة الإرجاع {0} بـ NO LIVRE: لم يصل. طالب به عون SOFICLEF.','Marqué NO LIVRE dans le retour {0}. À réclamer à SOFICLEF.'],
+b_ready:['عاد مُصلَّحًا (REPAR) يوم {0}. جرّبه قبل إبلاغ الزبون.','Revenu réparé (REPAR) le {0}. À tester avant de prévenir le client.'],
+b_ready_ok:['جُرِّب ويشتغل. أبلغ الزبون ثم سلّمه.','Testé, fonctionne. Prévenir puis remettre.'],
+b_exchange:['استبدلته SOFICLEF بجهاز جديد (ÉCHANGE) يوم {0}. أبلغ الزبون وسلّمه الجهاز البديل.','Échangé par SOFICLEF (ÉCHANGE) le {0}. Prévenir et remettre l’appareil neuf.'],
+b_not_repaired:['عاد دون تصليح (NO REPAR) يوم {0}. يُرجع للزبون على حاله، أو يُعاد إرساله.','Revenu non réparé (NO REPAR) le {0}. À rendre en l’état ou à renvoyer.'],
+b_hg:['رفضت SOFICLEF تصليحه في الضمان (H.G) يوم {0}. اتصل بالزبون: يسترجعه على حاله أو يوافق على تصليح بمقابل.','Refusé hors garantie (H.G) le {0}. Appeler le client : le reprendre ou accepter une réparation payante.'],
+b_avoir:['عاد بحالة AVOIR يوم {0}. يُرجع الجهاز للزبون.','Revenu en AVOIR le {0}. À rendre au client.'],
+b_to_resend:['سيكون محددًا تلقائيًا في الإرسال القادم (الدورة {0}).','Présélectionné au prochain envoi (cycle {0}).'],
+b_delivered:['سُلِّم يوم {0} لـ {1}. الملف مغلق.','Remis le {0} à {1}. Dossier clos.'],
+sec_client:['الزبون','Client'],sec_cycles:['الدورات عند SOFICLEF','Cycles chez SOFICLEF'],sec_hist:['سجل الجهاز','Historique'],sec_products:['المنتجات','Produits'],
+recv_by:['استُلم {0} · {1}','Reçu le {0} · {1}'],recv_on:['استُلم {0}','Reçu le {0}'],sent:['خرج','Envoyé'],came:['عاد','Revenu'],
+rcp_of:['الطلبية {0}','Réception {0}'],unit_of:['الجهاز {0} من {1} في هذه الطلبية','Appareil {0} sur {1} de cette réception'],
+chk_ok:['جُرِّب: يشتغل','Testé : OK'],chk_ko:['ما زال معطلًا','Toujours en panne'],shop_ok:['الفحص: يشتغل','Test : OK'],shop_ko:['الفحص: معطل','Test : en panne'],no_cycles:['لم يُرسل بعد','Pas encore envoyé'],untested:['لم يُجرَّب','Non testé'],
+a_pickup:['إرسال الآن','Envoyer maintenant'],a_ret:['تسجيل الاسترجاع','Saisir le retour'],a_notify:['إبلاغ','Prévenir'],a_deliver:['تسليم','Remettre'],a_deliver_n:['تسليم ({0})','Remettre ({0})'],a_resend:['إعادة إرسال','Renvoyer'],a_resend_paid:['تصليح بمقابل','Réparation payante'],a_giveback:['إرجاع للزبون','Rendre au client'],a_reopen:['الزبون أعاده','Rapporté par le client'],a_call:['اتصال','Appeler'],
+notified:['أُبلغ','Prévenu'],
+e_recv:['استُلم من الزبون · الطلبية {0}','Reçu du client · réception {0}'],e_sent:['خرج إلى SOFICLEF · وصل {0} · الدورة {1}','Envoyé à SOFICLEF · bon {0} · cycle {1}'],e_ret:['عاد من SOFICLEF: {0} · {1}','Retour SOFICLEF : {0} · {1}'],e_missing:['NO LIVRE في الإرجاع {0}: لم يصل','NO LIVRE dans le retour {0}'],e_check_ok:['جُرِّب في المحل: يشتغل','Testé en magasin : fonctionne'],e_check_ko:['جُرِّب في المحل: ما زال معطلًا','Testé : toujours en panne'],e_notify:['أُبلغ الزبون عبر {0}','Client prévenu par {0}'],e_deliver:['سُلِّم لـ {0} · {1}','Remis à {0} · {1}'],e_reopen:['أعاده الزبون: أُعيد فتح الملف','Rapporté : dossier rouvert'],e_resend:['تقرر إعادة إرساله','Mis en renvoi'],
+via_wa:['واتساب','WhatsApp'],via_phone:['الهاتف','téléphone'],mode_pickup:['في المحل','Au magasin'],mode_shipped:['بالإرسال','Expédié'],
+l_create:['استلم {0} أجهزة من {1} · {2}','a reçu {0} app. de {1} · {2}'],l_ship:['سلّم الوصل {0} ({1} أجهزة) لـ {2}','a remis le bon {0} ({1} app.) à {2}'],l_ret:['سجّل الإرجاع {0}: {1} وصل، {2} لم يصل','a saisi le retour {0} : {1} reçus, {2} non livrés'],l_ok:['جرّب {0}: يشتغل','a testé {0} : OK'],l_ko:['جرّب {0}: ما زال معطلًا','a testé {0} : en panne'],l_notify:['أبلغ زبون {0} عبر {1}','a prévenu le client de {0} ({1})'],l_deliver:['سلّم {0} لـ {1}','a remis {0} à {1}'],l_reopen:['أعاد فتح {0}','a rouvert {0}'],l_resend:['حدّد {0} لإعادة الإرسال','a mis {0} en renvoi'],l_ucreate:['أنشأ حساب {0}','a créé le compte {0}'],l_uupdate:['عدّل حساب {0}','a modifié le compte {0}'],l_udisable:['عطّل حساب {0}','a désactivé {0}'],l_uenable:['أعاد تفعيل {0}','a réactivé {0}'],l_udelete:['حذف حساب {0}','a supprimé {0}'],l_login:['سجّل الدخول','s’est connecté'],l_ccreate:['أضاف الزبون {0}','a ajouté le client {0}'],
+t_new:['استلام أجهزة','Nouvelle réception'],c_search:['ابحث عن الزبون بالاسم أو رقم الهاتف','Chercher le client : nom ou téléphone'],new_client:['زبون جديد','Nouveau client'],change:['تغيير','Changer'],back_search:['بحث عن زبون موجود','Chercher un client existant'],
+prev_dev:['{0} أجهزة سابقة','{0} appareil(s) déjà'],f_name:['الاسم الكامل','Nom complet'],f_phone:['رقم الهاتف','Téléphone'],f_wa:['هذا الرقم لديه واتساب','Ce numéro a WhatsApp'],f_wil:['الولاية','Wilaya'],f_com:['البلدية','Commune'],pick_com:['— اختر البلدية —','— Choisir la commune —'],
+dup_ph:['هذا الرقم لزبون موجود: {0}','Numéro déjà connu : {0}'],use_it:['اختره','Le choisir'],
+line_n:['منتج {0}','Produit {0}'],remove:['حذف','Retirer'],f_ref:['مرجع المنتج','Référence produit'],f_qty:['الكمية','Qté'],f_photo:['صورة','Photo'],f_fault:['وصف العطب','Description de la panne'],optional:['اختياري','facultatif'],add_line:['إضافة منتج آخر','Ajouter un autre produit'],
+sum_lines:['{0} أجهزة · {1} مراجع','{0} appareil(s) · {1} réf.'],auto:['التاريخ {0} · رقم الطلبية تلقائي','Date {0} · N° automatique'],recv_by2:['يستلمها: {0}','Reçu par : {0}'],save_recv:['حفظ الاستلام','Enregistrer'],err_req:['أكمل الحقول المطلوبة','Complétez les champs requis'],err_client:['اختر الزبون أو أضف زبونًا جديدًا','Choisissez ou ajoutez un client'],
+t_done:['تم التسجيل','Enregistré'],done_h:['تم تسجيل الطلبية','Réception enregistrée'],done_tag:['ملصق لكل جهاز بالرقم الخاص به:','Une étiquette par appareil :'],wa_receipt:['إرسال الوصل عبر واتساب','Envoyer le reçu par WhatsApp'],new_rcp:['طلبية جديدة','Nouvelle réception'],open_rcp:['فتح الطلبية','Ouvrir la réception'],
+receipt_msg:['السلام عليكم {0}، استلمنا أجهزتكم للتصليح يوم {1}. رقم الطلبية: {2}\n{3}\nسنتصل بكم عند جاهزيتها.','Bonjour {0}, nous avons reçu vos appareils le {1}. Réception n° {2}\n{3}\nNous vous contacterons dès qu’ils seront prêts.'],
+sent_ok:['أُرسلت الرسالة','Message envoyé'],
+t_pick:['إرسال إلى SOFICLEF','Envoi à SOFICLEF'],st1:['الأجهزة','Appareils'],st2:['الوصل','Bon'],st3:['المراجعة','Vérification'],
+pk_help:['حدِّد الأجهزة التي سيأخذها عون SOFICLEF الآن. الضغط على الطلبية يحدد كل أجهزتها.','Cochez ce que l’agent emporte. Cocher une réception coche tous ses appareils.'],sel_all:['تحديد الكل','Tout cocher'],sel_none:['إلغاء الكل','Tout décocher'],n_sel:['{0} محدد','{0} sélectionné(s)'],next:['التالي','Suivant'],prev:['رجوع','Retour'],
+f_bon:['رقم الوصل (N°)','N° du bon'],f_date:['التاريخ','Date'],f_agent:['عون SOFICLEF','Agent SOFICLEF'],new_agent:['+ عون جديد','+ Nouvel agent'],f_fn:['الاسم','Prénom'],f_ln:['اللقب','Nom'],f_aphone:['هاتف العون','Tél. de l’agent'],scan:['صوّر الوثيقة الورقية','Photographier le document'],scan_ok:['أُرفقت صورة الوثيقة','Photo du document jointe'],
+err_bon:['أدخل رقم الوصل','Saisissez le n° du bon'],err_dup:['هذا الوصل مسجّل من قبل','Ce bon existe déjà'],err_agent:['أكمل بيانات العون','Complétez l’agent'],err_sel:['حدِّد جهازًا واحدًا على الأقل','Cochez au moins un appareil'],
+pk_cmp:['قارن مع الوصل الورقي قبل التأكيد.','Comparez avec le bon papier avant de confirmer.'],c_ref:['المرجع','Réf.'],c_qty:['الكمية','Qté'],total:['المجموع','Total'],confirm_ship:['تأكيد الإرسال','Confirmer l’envoi'],ship_ok:['سُجِّل الوصل {0}','Bon {0} enregistré'],
+t_ships:['وصولات SOFICLEF','Bons SOFICLEF'],ret_of:['عاد {0} من {1}','{0}/{1} revenus'],closed:['مكتمل','Soldé'],t_ship:['الوصل {0}','Bon {0}'],sec_units:['الأجهزة في هذا الوصل','Appareils de ce bon'],
+t_ret:['استرجاع من SOFICLEF','Retour SOFICLEF'],rs1:['الوثيقة','Document'],rs2:['الأجهزة','Appareils'],rs3:['الملخص','Résumé'],f_doc:['رقم الوثيقة (إن وُجد)','N° du document (si présent)'],f_bons:['الوصولات المعنية','Bons concernés'],
+rt_help:['اختر لكل جهاز الحالة المكتوبة في وثيقة SOFICLEF. الحالة في رأس المجموعة تُطبَّق على كل أجهزة نفس المرجع.','Choisissez pour chaque appareil le statut du document. Le statut du groupe s’applique à toute la référence.'],
+vleg:['REPAR مُصلَّح · NO REPAR غير مُصلَّح · H.G خارج الضمان · AVOIR يُرجع للزبون · ÉCHANGE جهاز بديل · NO LIVRE لم يصل','REPAR réparé · NO REPAR non réparé · H.G hors garantie · AVOIR rendu au client · ÉCHANGE échange · NO LIVRE non livré'],
+all_ok:['الكل REPAR','Tout REPAR'],iv:['التدخل','Intervention'],err_bons:['اختر وصلًا واحدًا على الأقل','Choisissez au moins un bon'],err_units:['حدِّد حالة جهاز واحد على الأقل','Renseignez au moins un appareil'],
+sum_rest:['يبقى عند SOFICLEF (غير مذكور)','Restent chez SOFICLEF (non listés)'],confirm_ret:['تأكيد الاسترجاع','Confirmer le retour'],ret_ok:['سُجِّل الإرجاع {0}','Retour {0} enregistré'],
+t_ready:['أجهزة للتسليم','À remettre'],f_rep:['مُصلَّحة/بديلة','Réparés/échangés'],f_nrep:['غير مُصلَّحة/H.G','Non réparés/H.G'],f_avoir:['أفوار','Avoirs'],waiting:['ينتظر منذ {0}','attend depuis {0}'],
+t_notify:['إبلاغ الزبون','Prévenir le client'],
+msg_head:['السلام عليكم {0}، بخصوص الطلبية {1}:','Bonjour {0}, concernant la réception {1} :'],msg_tail:['يمكنكم المرور إلى المحل. شكرًا.','Vous pouvez passer au magasin. Merci.'],
+mw_ready:['تم تصليحه','réparé'],mw_exchange:['استُبدل بجهاز جديد','échangé contre un neuf'],mw_not_repaired:['لم يمكن إصلاحه','non réparable'],mw_hg:['خارج الضمان، نحتاج موافقتكم','hors garantie, votre accord est nécessaire'],mw_avoir:['عاد من مركز التصليح (AVOIR)، يمكنكم استرجاعه','revenu du centre (AVOIR), à récupérer'],
+open_wa:['فتح واتساب وإرسال','Ouvrir WhatsApp et envoyer'],by_phone:['أُبلغ هاتفيًا','Prévenu par téléphone'],cancel:['إلغاء','Annuler'],
+t_deliver:['تسليم للزبون','Remise au client'],f_mode:['طريقة التسليم','Mode de remise'],f_to:['اسم المستلم','Nom du destinataire'],f_note:['ملاحظة (اختياري)','Note (facultatif)'],confirm_del:['تأكيد تسليم {0} أجهزة','Confirmer la remise de {0}'],del_ok:['سُلِّم {0} أجهزة','{0} appareil(s) remis'],
+t_ko:['ما زال معطلًا','Toujours en panne'],ko_s:['سيُحدَّد الجهاز لإعادة الإرسال مع الزيارة القادمة، وتُحفظ الملاحظة في دورته.','L’appareil sera renvoyé à la prochaine visite. La note est gardée dans son cycle.'],f_what:['ما المشكلة؟','Quel problème ?'],confirm:['تأكيد','Confirmer'],
+t_reopen:['الزبون أعاد الجهاز','Appareil rapporté'],reopen_s:['يُعاد فتح نفس الملف ويُحدَّد لإعادة الإرسال. يبقى كل ما سبق محفوظًا.','Le même dossier est rouvert et mis en renvoi. L’historique est conservé.'],f_reason:['السبب','Motif'],ok_saved:['تم الحفظ','Enregistré'],
+t_alerts:['يتطلب متابعة','À traiter'],al_missing:['NO LIVRE — طالب بها','NO LIVRE — à réclamer'],al_resend:['تُعاد مع الزيارة القادمة','À renvoyer à la prochaine visite'],al_hg:['خارج الضمان — في انتظار قرار الزبون','Hors garantie — décision du client'],al_late:['عند SOFICLEF منذ أكثر من 14 يومًا','Chez SOFICLEF depuis +14 jours'],al_unc:['للتسليم منذ أكثر من 7 أيام','À remettre depuis +7 jours'],al_none:['لا شيء يتطلب المتابعة','Rien à traiter'],
+t_journal:['سجل النشاطات','Journal'],all_users:['الجميع','Tous'],
+t_users:['حسابات المستخدمين','Comptes'],r_admin:['مدير','Admin'],r_agent:['عون تجاري','Agent commercial'],active:['نشط','Actif'],disabled:['معطّل','Désactivé'],you:['أنت','Vous'],admin_only:['هذه الشاشة للمدير فقط','Écran réservé à l’admin'],
+t_unew:['حساب جديد','Nouveau compte'],t_uedit:['تعديل الحساب','Modifier le compte'],f_user:['اسم المستخدم','Identifiant'],f_role:['الدور','Rôle'],f_pw:['كلمة سر مؤقتة','Mot de passe provisoire'],save:['حفظ','Enregistrer'],u_disable:['تعطيل الحساب','Désactiver'],u_enable:['إعادة التفعيل','Réactiver'],u_delete:['حذف الحساب','Supprimer le compte'],
+del_s:['لن يستطيع {0} الدخول، وسيختفي من القائمة. عملياته السابقة تبقى في السجل باسمه.','{0} ne pourra plus se connecter et disparaîtra de la liste. Ses opérations restent dans le journal.'],err_un:['اسم المستخدم مستعمل','Identifiant déjà utilisé'],
+m_ships:['وصولات SOFICLEF','Bons SOFICLEF'],m_clients:['الزبائن','Clients'],m_lang:['اللغة · Langue','Langue · اللغة'],m_logout:['تسجيل الخروج','Déconnexion'],c_search2:['ابحث بالاسم أو الهاتف أو البلدية','Nom, téléphone ou commune'],
+login_s:['متابعة تصليح الأجهزة','Suivi des réparations'],f_pass:['كلمة السر','Mot de passe'],login:['دخول','Se connecter'],quick:['دخول تجريبي سريع','Connexion démo rapide'],
+toast_call:['سيفتح تطبيق الهاتف: {0}','Ouverture du téléphone : {0}'],app:['إصلاح','Islah']
+};
+const FAULTS={ar:['لا يشتغل','البطارية','الميكانيزم','بطاقة إلكترونية','الشاحن'],fr:['Ne démarre pas','Batterie','Mécanisme','Carte électronique','Chargeur']};
+const IVS=['MECANISME','CARTE ELECTRONIQUE','BATTERIE','DEBLOCAGE TURBINE','SANS CLEF','AUTRE'];
+/* SOFICLEF return statuses, exactly as printed on their document */
+const VD=[['repar','REPAR','ready','s-ready'],['norepar','NO REPAR','not_repaired','s-unrep'],['hg','H.G','hg','s-hg'],['avoir','AVOIR','avoir','s-avoir'],['echange','ÉCHANGE','exchange','s-exchange'],['nolivre','NO LIVRE','missing','s-missing']];
+const VDM=Object.fromEntries(VD.map(v=>[v[0],{code:v[1],st:v[2],cls:v[3]}]));
+const tr=(k,...a)=>{let s=(STR[k]||[k,k])[LANG==='ar'?0:1];a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s};
+
+/* ------------------------------------------------------------------ helpers */
+const SCLS={received:'s-received',at_soficlef:'s-soficlef',missing:'s-missing',ready:'s-ready',exchange:'s-exchange',not_repaired:'s-unrep',hg:'s-hg',avoir:'s-avoir',to_resend:'s-resend',delivered:'s-delivered'};
+const HAND=['ready','exchange','not_repaired','hg','avoir'];
+const ds=t=>t.status==='at_soficlef'&&t.missing?'missing':t.status;
+const pill=(st,x='')=>`<span class="pill ${SCLS[st]}">${tr('st_'+st)}${x}</span>`;
+const vpill=v=>`<span class="pill ${VDM[v].cls}">${VDM[v].code}</span>`;
+const d2=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+const dt=s=>s.slice(8,10)+'/'+s.slice(5,7)+(s.length>10?' '+s.slice(11,16):'');
+const days=(S,s)=>Math.max(0,Math.round((Date.parse(S.now.slice(0,10))-Date.parse(s.slice(0,10)))/864e5));
+const ago=n=>LANG==='ar'?(n===0?'اليوم':n===1?'منذ يوم':n===2?'منذ يومين':n<=10?`منذ ${n} أيام`:`منذ ${n} يومًا`):(n===0?'aujourd’hui':`il y a ${n} j`);
+const dur=n=>LANG==='ar'?(n<=1?'يوم':n===2?'يومين':n<=10?`${n} أيام`:`${n} يومًا`):`${n} j`;
+const fph=p=>String(p).replace(/^(\d{4})(\d{2})(\d{2})(\d{2})$/,'$1 $2 $3 $4');
+const L=s=>`<bdi dir="ltr">${esc(s)}</bdi>`;
+const full=c=>c.name||((c.fn||'')+' '+(c.ln||'')).trim();
+const first=c=>full(c).split(' ')[0];
+const ini=c=>full(c).split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const photoUri=s=>{const h=hue(s);return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="hsl(${h},30%,84%)"/><rect x="14" y="26" width="40" height="18" rx="5" fill="hsl(${h},45%,32%)"/><rect x="54" y="31" width="14" height="8" rx="2" fill="#9AA3AE"/><path d="M26 44h14l-3 22H29z" fill="hsl(${h},45%,24%)"/><rect x="25" y="62" width="16" height="6" rx="2" fill="#2B2F36"/></svg>`)};
+const thumb=t=>t.photo?`<img alt="" src="${photoUri(t.ref)}">`:I('tool');
+const ivSel=(f,v)=>`<select data-f="${f}" aria-label="${tr('iv')}">${IVS.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select>`;
+const errLine=k=>`<div class="known" style="color:#B42318">${I('alert')}${tr(k)}</div>`;
+const groupBy=(arr,f)=>arr.reduce((m,x)=>{const k=f(x);(m[k]=m[k]||[]).push(x);return m},{});
+
+/* ------------------------------------------------------------------ model & actions */
+function base(){
+ const C=[['Amine Boudiaf','0661234578',1,16,'Bab Ezzouar'],['Lyes Kaci','0770551092',1,16,'Kouba'],['Fatima Zerrouki','0550826413',0,35,'Boumerdès'],['Riad Benali','0699310725',1,35,'Bordj Menaïel'],['Nadia Hamidi','0662704839',1,16,'Rouïba'],['Sofiane Mebarki','0771269304',0,35,'Thénia'],['Kamel Touati','0558471266',1,16,'El Harrach'],['Samir Djebbar','0696035871',1,35,'Boudouaou'],['Yasmine Ait Ali','0665842017',1,16,'Dar El Beïda'],['Hichem Larbi','0559612780',1,35,'Si Mustapha']];
+ return {now:NOW0,uid:'u1',screen:'home',params:{},stack:[],ui:{},sheet:null,toast:'',
+  D:{rcounter:40,tickets:[],rcps:[],shipments:[],returns:[],logs:[],
+   users:[{id:'u1',fn:'Karim',ln:'Haddad',un:'karim',ph:'0550213340',role:'admin',active:true},
+          {id:'u2',fn:'Yacine',ln:'Meziane',un:'yacine',ph:'0661401277',role:'agent',active:true},
+          {id:'u3',fn:'Sara',ln:'Belkacem',un:'sara',ph:'0770185206',role:'agent',active:true},
+          {id:'u4',fn:'Nabil',ln:'Ouali',un:'nabil',ph:'0555901463',role:'agent',active:false}],
+   agents:[{id:'a1',fn:'Mourad',ln:'Saadi',ph:'0560441892'},{id:'a2',fn:'Rafik',ln:'Hamdi',ph:'0698124055'}],
+   customers:C.map((c,i)=>({id:'c'+(i+1),name:c[0],ph:c[1],wa:!!c[2],w:c[3],com:c[4]}))}};
+}
+const U=(S,id)=>S.D.users.find(u=>u.id===id)||{fn:'?',ln:'',id};
+const me=S=>U(S,S.uid);
+const T=(S,id)=>S.D.tickets.find(t=>t.id===id);
+const RC=(S,id)=>S.D.rcps.find(r=>r.id===id);
+const CU=(S,id)=>S.D.customers.find(c=>c.id===id);
+const AG=(S,id)=>S.D.agents.find(a=>a.id===id)||{fn:'?',ln:'',ph:''};
+const SH=(S,b)=>S.D.shipments.find(s=>s.bon===b);
+const cyc=t=>t.cycles[t.cycles.length-1];
+const units=(S,r)=>r.ids.map(id=>T(S,id));
+function tick(S){const d=new Date(Date.parse(S.now+':00Z')+3*6e4);S.now=d.toISOString().slice(0,16)}
+function log(S,by,at,action,ids,args){S.D.logs.unshift({by,at,action,ids,args})}
+function ev(t,by,at,k,args=[],note){t.events.push({by,at,k,args,note})}
+const idsLabel=(S,ids)=>{if(ids.length<=2)return ids.map(id=>T(S,id).num).join(', ');const r=RC(S,T(S,ids[0]).rid);return `${r.num} (×${ids.length})`};
+
+function addCustomer(S,o,by,at){const c={id:'c'+(S.D.customers.length+1),name:o.name,ph:o.ph,wa:o.wa,w:+o.w,com:o.com};S.D.customers.push(c);log(S,by,at,'ccreate',[],[c.name]);return c}
+/* one reception = one client + N lines (ref × qty); every unit becomes its own ticket */
+function receive(S,cid,lines,by,at){
+ const D=S.D,c=CU(S,cid),n=D.rcounter++;const num='R26-'+String(n).padStart(4,'0');
+ const r={id:'r'+n,num,cid,cust:{...c},at,by,lines:lines.map(l=>({ref:l.ref,qty:l.qty,fault:l.fault})),ids:[]};
+ let k=0;lines.forEach(l=>{for(let q=0;q<l.qty;q++){k++;const t={id:'t'+n+'_'+k,num:num+'-'+k,rid:r.id,idx:k,cid,cust:{...c},ref:l.ref,fault:l.fault,photo:!!l.photo,receivedAt:at,by,status:'received',missing:false,cycles:[],events:[],shopCheck:null,notifiedAt:null,notifiedVia:null,delivery:null};D.tickets.push(t);r.ids.push(t.id);ev(t,by,at,'recv',[num])}});
+ D.rcps.push(r);log(S,by,at,'create',[...r.ids],[r.ids.length,c.name,num]);return r;
+}
+function ship(S,o,by,at){
+ const sh={bon:o.bon,date:o.date,agentId:o.agentId,ids:[...o.ids],at,by,scan:!!o.scan};S.D.shipments.unshift(sh);
+ o.ids.forEach(id=>{const t=T(S,id);t.status='at_soficlef';t.missing=false;t.shopCheck=null;t.notifiedAt=null;t.cycles.push({n:t.cycles.length+1,bon:o.bon,sentAt:o.date});ev(t,by,at,'sent',[o.bon,t.cycles.length])});
+ log(S,by,at,'ship',[...o.ids],[o.bon,o.ids.length,full(AG(S,o.agentId))]);return sh;
+}
+function ret(S,o,by,at){
+ const doc=o.doc||('RT-'+(1041+S.D.returns.length));let rec=0,miss=0;
+ S.D.returns.unshift({doc,date:o.date,agentId:o.agentId,bons:o.bons,units:o.units,at,by});
+ o.units.forEach(u=>{const t=T(S,u.id),c=cyc(t);c.verdict=u.v;c.iv=u.iv;c.doc=doc;
+  if(u.v!=='nolivre'){t.status=VDM[u.v].st;t.missing=false;c.returnedAt=o.date;rec++;ev(t,by,at,'ret',[VDM[u.v].code,doc])}
+  else{t.missing=true;miss++;ev(t,by,at,'missing',[doc])}});
+ log(S,by,at,'ret',o.units.map(u=>u.id),[doc,rec,miss]);return doc;
+}
+function check(S,id,ok,note,by,at){const t=T(S,id),c=cyc(t);c.shop=ok?'ok':'ko';
+ if(ok){t.shopCheck='ok';ev(t,by,at,'check_ok')}else{c.shopNote=note;t.status='to_resend';ev(t,by,at,'check_ko',[],note)}
+ log(S,by,at,ok?'ok':'ko',[id],[t.num])}
+function notify(S,ids,via,by,at){ids.forEach(id=>{const t=T(S,id);t.notifiedAt=at;t.notifiedVia=via;ev(t,by,at,'notify',[via])});log(S,by,at,'notify',[...ids],[idsLabel(S,ids),via])}
+function deliver(S,ids,o,by,at){ids.forEach(id=>{const t=T(S,id);t.outcome=t.status;t.delivery={...o,at,by};t.status='delivered';ev(t,by,at,'deliver',[o.to,o.mode])});log(S,by,at,'deliver',[...ids],[idsLabel(S,ids),o.to])}
+function reopen(S,id,note,by,at){const t=T(S,id);t.status='to_resend';t.shopCheck=null;ev(t,by,at,'reopen',[],note);log(S,by,at,'reopen',[id],[t.num])}
+function resend(S,id,by,at){const t=T(S,id);t.status='to_resend';ev(t,by,at,'resend');log(S,by,at,'resend',[id],[t.num])}
+
+function seed(){
+ const S=base();
+ const R=(cid,lines,by,at)=>receive(S,cid,lines.map(l=>({ref:l[0],qty:l[1],fault:l[2],photo:l[3]!==0})),by,at).ids;
+ // batch 1 → bon 34196
+ const r1=R('c2',[['CRE-10F',1,'Le moteur ne tourne plus']],'u3','2026-09-08T10:05');
+ const r2=R('c3',[['66-N',1,'Mécanisme bloqué',0]],'u3','2026-09-08T15:40');
+ const r3=R('c4',[['158-T',1,'Ne s’allume pas']],'u2','2026-09-09T09:20');
+ const r4=R('c6',[['ME-112-SC',3,'Mécanisme'],['EZ-13',1,'Ne démarre pas']],'u3','2026-09-10T16:30');
+ const r5=R('c9',[['PV12',1,'La batterie ne charge pas']],'u3','2026-09-12T09:48');
+ const r6=R('c1',[['PCM9-35/3',1,'Turbine bloquée']],'u2','2026-09-12T17:10');
+ const b1=[...r1,...r2,...r3,...r4,...r5,...r6];
+ ship(S,{bon:'34196',date:'2026-09-15',agentId:'a1',ids:b1,scan:1},'u2','2026-09-15T10:30');
+ const V1={[r2[0]]:'norepar',[r3[0]]:'nolivre',[r4[2]]:'echange'};const IV1={[r5[0]]:'BATTERIE',[r6[0]]:'DEBLOCAGE TURBINE'};
+ ret(S,{doc:'RT-1041',date:'2026-10-01',agentId:'a1',bons:['34196'],units:b1.map(id=>({id,v:V1[id]||'repar',iv:IV1[id]||'MECANISME'}))},'u3','2026-10-01T11:15');
+ check(S,r6[0],false,'La turbine se bloque encore après 2 minutes','u2','2026-10-02T09:30');
+ check(S,r1[0],true,'','u3','2026-10-02T09:40');notify(S,r1,'wa','u3','2026-10-02T09:42');deliver(S,r1,{mode:'pickup',to:'Lyes Kaci',note:''},'u3','2026-10-03T16:20');
+ notify(S,r2,'phone','u3','2026-10-02T10:20');deliver(S,r2,{mode:'pickup',to:'Fatima Zerrouki',note:''},'u3','2026-10-07T15:00');
+ [r4[0],r4[1],r4[3]].forEach((id,i)=>check(S,id,true,'','u2','2026-10-02T10:3'+i));notify(S,r4,'phone','u2','2026-10-02T10:40');deliver(S,r4,{mode:'pickup',to:'Sofiane Mebarki',note:''},'u2','2026-10-06T10:10');
+ check(S,r5[0],true,'','u3','2026-10-02T10:50');notify(S,r5,'wa','u3','2026-10-02T10:51');deliver(S,r5,{mode:'shipped',to:'Yasmine Ait Ali',note:'Yalidine'},'u1','2026-10-05T14:00');
+ // batch 2 → bon 34880
+ const r7=R('c8',[['GSR-120',2,'Perte de puissance'],['TD-18V',1,'Ne démarre pas',0]],'u3','2026-10-14T10:00');
+ const r8=R('c10',[['MX-350',1,'Carte électronique']],'u2','2026-10-18T09:05');
+ ship(S,{bon:'34880',date:'2026-10-20',agentId:'a2',ids:[...r7,...r8],scan:1},'u3','2026-10-20T10:40');
+ ret(S,{doc:'RT-1042',date:'2026-11-15',agentId:'a2',bons:['34880'],units:[{id:r7[0],v:'repar',iv:'MECANISME'},{id:r7[1],v:'repar',iv:'MECANISME'},{id:r7[2],v:'hg',iv:'CARTE ELECTRONIQUE'},{id:r8[0],v:'avoir',iv:'CARTE ELECTRONIQUE'}]},'u2','2026-11-15T10:20');
+ check(S,r7[0],true,'','u3','2026-11-15T11:00');notify(S,r7,'wa','u3','2026-11-16T09:30');
+ // batch 3 → bon 35417 (the first paper)
+ const r9=R('c2',[['SCHN 3200-225',1,'Ne coupe plus']],'u2','2026-10-25T10:30');
+ const r10=R('c5',[['WA-500',2,'Batterie',0],['PA520D.18M',1,'Mécanisme']],'u3','2026-10-27T16:00');
+ const r11=R('c9',[['126',1,'Gâchette cassée'],['EZ-12',1,'Ne charge pas']],'u3','2026-10-30T09:30');
+ ship(S,{bon:'35417',date:'2026-11-03',agentId:'a1',ids:[r6[0],...r9,...r10,...r11],scan:1},'u1','2026-11-03T11:00');
+ // waiting in the shop — the "5 × A + 2 × B" case
+ R('c4',[['GBH 2-26',1,'Ne frappe plus']],'u3','2026-11-12T10:15');
+ R('c7',[['DCD-771',5,'Ne charge plus'],['DCD-791',2,'Mandrin bloqué']],'u2','2026-11-19T17:05');
+ log(S,'u1','2026-11-20T08:58','login',[],[]);
+ return S;
+}
+
+/* ------------------------------------------------------------------ derived */
+const isHand=t=>HAND.includes(t.status);
+const FIL={all:()=>1,received:t=>t.status==='received',to_resend:t=>t.status==='to_resend',at_soficlef:t=>t.status==='at_soficlef'&&!t.missing,missing:t=>ds(t)==='missing',ready:t=>t.status==='ready',exchange:t=>t.status==='exchange',not_repaired:t=>t.status==='not_repaired',hg:t=>t.status==='hg',avoir:t=>t.status==='avoir',delivered:t=>t.status==='delivered',hand:isHand};
+const lastAt=t=>t.events[t.events.length-1].at;
+function counts(S){const ts=S.D.tickets;const n=f=>ts.filter(f).length;
+ return {toSend:n(t=>t.status==='received'||t.status==='to_resend'),rec:n(FIL.received),atS:n(t=>t.status==='at_soficlef'),toHand:n(isHand),deliv:n(FIL.delivered)}}
+function alerts(S){const ts=S.D.tickets;return {
+ missing:ts.filter(FIL.missing),resend:ts.filter(FIL.to_resend),hg:ts.filter(FIL.hg),
+ late:ts.filter(t=>t.status==='at_soficlef'&&!t.missing&&days(S,cyc(t).sentAt)>14),
+ unc:ts.filter(t=>isHand(t)&&t.status!=='hg'&&days(S,cyc(t).returnedAt)>7)}}
+const alertN=S=>{const a=alerts(S);return a.missing.length+a.resend.length+a.hg.length+a.late.length+a.unc.length};
+const shipBack=(S,sh)=>sh.ids.filter(id=>{const c=T(S,id).cycles.find(c=>c.bon===sh.bon);return c&&c.returnedAt}).length;
+const miniPills=ts=>{const m={};ts.forEach(t=>{const s=ds(t);m[s]=(m[s]||0)+1});return `<span class="mini">${Object.entries(m).map(([s,n])=>pill(s,' '+n)).join('')}</span>`};
+
+/* ------------------------------------------------------------------ fragments */
+function tkRow(S,t,x=''){
+ const n=t.cycles.length;
+ return `<button class="tk" data-a="open" data-x="${t.id}"><span class="th">${thumb(t)}</span><span class="tk-m"><span class="tk-r"><span class="ref">${L(t.ref)}</span>${pill(ds(t))}</span><span class="tk-s">${esc(full(t.cust))} · <span class="mono">${L(t.num)}</span></span><span class="dim">${x||ago(days(S,lastAt(t)))}${n>1?` · <span class="cyb">${tr('cycle_n',n)}</span>`:''}</span></span>${I('chev','flip')}</button>`}
+function rcRow(S,r){const ts=units(S,r),done=ts.filter(t=>t.status==='delivered').length;
+ return `<button class="tk" data-a="rcp" data-x="${r.id}"><span class="th">${I('hand')}</span><span class="tk-m"><span class="tk-r"><span class="ref">${L(r.num)}</span><span class="cnt2">${ts.length}</span></span><span class="tk-s">${esc(full(r.cust))} · ${d2(r.at)}</span><span class="bar"><i style="width:${Math.round(done/ts.length*100)}%"></i></span>${miniPills(ts)}</span>${I('chev','flip')}</button>`}
+const LOGI={create:'plus',ship:'out',ret:'in',ok:'check',ko:'alert',notify:'chat',deliver:'hand',reopen:'redo',resend:'redo',login:'lock',ccreate:'user',ucreate:'users',uupdate:'users',udisable:'users',uenable:'users',udelete:'users'};
+function lgRow(S,l){
+ const u=U(S,l.by);const args=l.args.map(String);if(l.action==='notify')args[1]=tr('via_'+args[1]);
+ const t0=l.ids.length&&T(S,l.ids[0]);const r=l.ids.length>1&&t0&&l.ids.every(id=>T(S,id).rid===t0.rid)?t0.rid:null;
+ const tgt=l.ids.length===1?`data-a="open" data-x="${l.ids[0]}"`:l.action==='ship'?`data-a="ship" data-x="${l.args[0]}"`:r?`data-a="rcp" data-x="${r}"`:'';
+ const tag=tgt?'button':'div';
+ return `<${tag} class="lg" ${tgt}><span class="lg-i">${I(LOGI[l.action]||'log')}</span><div><span class="lg-h"><b>${esc(full(u))}</b><time>${dt(l.at)}</time></span><p>${esc(tr('l_'+l.action,...args))}</p></div></${tag}>`}
+function steps(cur,keys){return `<ol class="steps">${keys.map((k,i)=>`<li class="${i+1<cur?'done':i+1===cur?'on':''}"><i>${i+1<cur?I('check'):i+1}</i>${tr(k)}</li>`).join('')}</ol>`}
+function agentOpts(S,f,v){return `<select data-f="${f}">${S.D.agents.map(a=>`<option value="${a.id}"${a.id===v?' selected':''}>${esc(full(a))} · ${fph(a.ph)}</option>`).join('')}<option value="new"${v==='new'?' selected':''}>${tr('new_agent')}</option></select>`}
+function bonCard(S,bon,date,agent,ids,withBack){
+ const g=groupBy(ids.map(id=>T(S,id)),t=>t.ref);const sh=SH(S,bon);
+ return `<div class="bon"><div class="bon-h"><b>${tr('t_ship',L(bon||'—'))}</b><span>${d2(date)}</span></div>
+ <div class="bon-a">${I('user')}<span>${esc(full(agent))}</span>${agent.ph?`<span class="mono">${L(fph(agent.ph))}</span>`:''}</div>
+ <table><tr><th>${tr('c_ref')}</th><th>${tr('c_qty')}</th>${withBack?`<th>${tr('came')}</th>`:''}</tr>
+ ${Object.entries(g).map(([r,ts])=>`<tr><td class="ref">${L(r)}</td><td>${String(ts.length).padStart(2,'0')}</td>${withBack?`<td>${ts.filter(t=>{const c=t.cycles.find(c=>c.bon===bon);return c&&c.returnedAt}).length}</td>`:''}</tr>`).join('')}
+ <tr class="tot"><td>${tr('total')}</td><td>${String(ids.length).padStart(2,'0')}</td>${withBack?`<td>${sh?shipBack(S,sh):0}</td>`:''}</tr></table></div>`}
+const custCard=(c,extra='')=>`<div class="cardx cl"><div><b>${esc(full(c))}</b><small class="mono">${L(fph(c.ph))}</small><small>${place(c)}</small></div><div class="cl-b">${extra}<button class="ib" data-a="call" data-x="${c.ph}" aria-label="${tr('a_call')}">${I('phone')}</button></div></div>`;
+
+/* ------------------------------------------------------------------ screens */
+const V={};
+V.login=S=>{const ui=S.ui.lg||(S.ui.lg={un:'karim',pw:'••••••••'});return {nobar:1,body:`<div class="login">
+ <div class="chips wrap" style="justify-content:center;margin-bottom:14px"><button class="chip ${LANG==='ar'?'on':''}" data-a="lang" data-x="ar">العربية</button><button class="chip ${LANG==='fr'?'on':''}" data-a="lang" data-x="fr">Français</button></div>
+ <div class="logo">${I('tool')}</div><h1>${tr('app')}</h1><p>${tr('login_s')}</p>
+ <div class="form"><div class="fld"><label>${tr('f_user')}</label><input data-f="lg.un" dir="ltr" value="${esc(ui.un)}" autocomplete="off"></div><div class="fld"><label>${tr('f_pass')}</label><input data-f="lg.pw" type="password" value="${esc(ui.pw)}"></div><button class="btn pri full" data-a="login" data-x="">${tr('login')}</button></div>
+ <small>${tr('quick')}</small>
+ ${['u1','u2'].map(id=>{const u=U(S,id);return `<button class="tk" data-a="login" data-x="${id}"><span class="av sm">${ini(u)}</span><span class="tk-m"><b>${esc(full(u))}</b><span class="dim">${tr('r_'+u.role)}</span></span>${I('chev','flip')}</button>`}).join('')}</div>`}};
+
+V.home=S=>{const c=counts(S),u=me(S),an=alertN(S);
+ return {nav:1,hero:`<div class="ph-hero"><div><small>${tr('hello')}</small><h1>${esc(u.fn)}</h1></div><div class="av">${ini(u)}</div></div>`,
+ body:`<div class="qa">
+ <button class="qa-b pri" data-a="go" data-x="new">${I('plus')}<b>${tr('qa_new')}</b><small>${tr('qa_new_s')}</small></button>
+ <button class="qa-b" data-a="go" data-x="pickup">${I('out')}<b>${tr('qa_pick')}</b><small>${tr('qa_pick_s',c.toSend)}</small></button>
+ <button class="qa-b" data-a="go" data-x="ret">${I('in')}<b>${tr('qa_ret')}</b><small>${tr('qa_ret_s',c.atS)}</small></button>
+ <button class="qa-b" data-a="tab" data-x="ready">${I('hand')}<b>${tr('qa_ready')}</b><small>${tr('qa_ready_s',c.toHand)}</small></button></div>
+ <div class="sec">${tr('where')}</div>
+ <div class="pipe">${[['received',c.rec,'pp_received','s-received'],['at_soficlef',c.atS,'pp_at','s-soficlef'],['hand',c.toHand,'pp_hand','s-ready'],['delivered',c.deliv,'pp_deliv','s-delivered']].map(([f,n,k,cl])=>`<button class="pp ${cl}" data-a="filter" data-x="${f}"><b>${n}</b><span>${tr(k)}</span></button>`).join('')}</div>
+ ${an?`<button class="alert" data-a="go" data-x="alerts">${I('alert')}<span><b>${tr('attn')}</b><small>${tr('attn_s')}</small></span><em>${an}</em></button>`:''}
+ <div class="sec">${tr('recent')}<button class="lnk" data-a="go" data-x="journal">${tr('see_all')}</button></div>
+ ${S.D.logs.slice(0,4).map(l=>lgRow(S,l)).join('')}`}};
+
+const CHIPS=['all','received','to_resend','at_soficlef','missing','ready','exchange','not_repaired','hg','avoir','delivered'];
+V.tickets=S=>{const ui=S.ui.tl||(S.ui.tl={q:'',f:'all',view:'units'});ui.view=ui.view||'units';const q=ui.q.trim().toLowerCase().replace(/\s/g,'');
+ const hit=(...xs)=>!q||xs.join('|').toLowerCase().replace(/\s/g,'').includes(q);
+ let list='';
+ if(ui.view==='units'){const ts=S.D.tickets.filter(FIL[ui.f]||FIL.all).filter(t=>hit(t.num,t.ref,full(t.cust),t.cust.ph)).sort((a,b)=>lastAt(b)<lastAt(a)?-1:1);
+  list=`<div class="chips">${(ui.f==='hand'?['hand',...CHIPS]:CHIPS).map(k=>`<button class="chip ${ui.f===k?'on':''}" data-a="setf" data-x="${k}">${k==='all'?tr('f_all'):k==='hand'?tr('pp_hand'):tr('st_'+k)} <i>${S.D.tickets.filter(FIL[k]).length}</i></button>`).join('')}</div>${ts.map(t=>tkRow(S,t)).join('')}`;
+  if(!ts.length)list+=`<div class="empty">${I('search')}<br>${tr('none')}</div>`}
+ else{const rs=[...S.D.rcps].reverse().filter(r=>hit(r.num,full(r.cust),r.cust.ph,...r.lines.map(l=>l.ref)));list=`<div style="height:10px"></div>${rs.map(r=>rcRow(S,r)).join('')||`<div class="empty">${tr('none')}</div>`}`}
+ return {nav:1,title:tr('nav_tickets'),body:`<div class="tabs">${['units','rcps'].map(v=>`<button class="${ui.view===v?'on':''}" data-a="tlView" data-x="${v}">${tr('v_'+v)}</button>`).join('')}</div><label class="srch">${I('search')}<input data-f="tl.q" value="${esc(ui.q)}" placeholder="${tr('search')}"></label>${list}`}};
+
+V.ticket=S=>{const t=T(S,S.params.id);if(!t)return V.home(S);const st=ds(t),c=cyc(t),id=t.id,r=RC(S,t.rid);
+ const rd=c&&c.returnedAt?d2(c.returnedAt):'';
+ const B={received:()=>tr('b_received',ago(days(S,t.receivedAt))),at_soficlef:()=>tr('b_at',L(c.bon),d2(c.sentAt),esc(full(AG(S,SH(S,c.bon).agentId)))),missing:()=>tr('b_missing',L(c.doc)),
+  ready:()=>t.shopCheck?tr('b_ready_ok'):tr('b_ready',rd),exchange:()=>tr('b_exchange',rd),not_repaired:()=>tr('b_not_repaired',rd),hg:()=>tr('b_hg',rd),avoir:()=>tr('b_avoir',rd),
+  to_resend:()=>tr('b_to_resend',t.cycles.length+1),delivered:()=>tr('b_delivered',d2(t.delivery.at),esc(t.delivery.to))};
+ const dl=`<button class="btn pri" data-a="sheet" data-x="deliver" data-y="${id}">${I('hand')}`;
+ const nt=`<button class="btn" data-a="sheet" data-x="notify" data-y="${id}">${I('chat')}${tr('a_notify')}</button>`;
+ const F={received:`<button class="btn pri full" data-a="go" data-x="pickup">${I('out')}${tr('a_pickup')}</button>`,
+  ready:t.shopCheck?`${nt}${dl}${tr('a_deliver')}</button>`:`<button class="btn danger" data-a="sheet" data-x="ko" data-y="${id}">${I('alert')}${tr('chk_ko')}</button><button class="btn ok" data-a="checkok" data-x="${id}">${I('check')}${tr('chk_ok')}</button>`,
+  exchange:`${nt}${dl}${tr('a_deliver')}</button>`,
+  not_repaired:`<button class="btn" data-a="resend" data-x="${id}">${I('redo')}${tr('a_resend')}</button>${dl}${tr('a_giveback')}</button>`,
+  hg:`<button class="btn" data-a="resend" data-x="${id}">${I('redo')}${tr('a_resend_paid')}</button>${dl}${tr('a_giveback')}</button>`,
+  avoir:`${nt}${dl}${tr('a_giveback')}</button>`,
+  delivered:`<button class="btn danger full" data-a="sheet" data-x="reopen" data-y="${id}">${I('redo')}${tr('a_reopen')}</button>`};
+ F.to_resend=F.received;F.at_soficlef=F.missing=`<button class="btn pri full" data-a="goret" data-x="${c&&c.bon}">${I('in')}${tr('a_ret')}</button>`;
+ const evArgs=e=>e.k==='deliver'?[esc(e.args[0]),tr('mode_'+e.args[1])]:e.k==='notify'?[tr('via_'+e.args[0])]:e.args.map(a=>L(a));
+ return {title:`<span class="mono">${L(t.num)}</span>`,foot:F[st],body:`
+ <div class="ban ${SCLS[st]}">${pill(st)}<p>${B[st]()}</p><div class="meta"><span>${tr('recv_on',d2(t.receivedAt))}</span>${t.cycles.length?`<span>${tr('cycle_n',t.cycles.length)}</span>`:''}${t.notifiedAt&&t.status!=='delivered'?`<span>${tr('notified')} · ${dt(t.notifiedAt)}</span>`:''}</div></div>
+ ${r.ids.length>1?`<button class="rlink" data-a="rcp" data-x="${r.id}">${I('hand')}<span><b>${tr('rcp_of',L(r.num))}</b><small>${tr('unit_of',t.idx,r.ids.length)}</small>${miniPills(units(S,r))}</span>${I('chev','flip')}</button>`:''}
+ <div class="cardx dv"><span class="th lg2">${thumb(t)}</span><div><span class="ref">${L(t.ref)}</span><p>${esc(t.fault)}</p><small>${tr('recv_by',dt(t.receivedAt),esc(full(U(S,t.by))))}</small></div></div>
+ ${custCard(t.cust,t.cust.wa?`<button class="ib wa" data-a="sheet" data-x="notify" data-y="${id}" aria-label="WhatsApp">${I('chat')}</button>`:'')}
+ <div class="sec">${tr('sec_cycles')}</div>
+ ${t.cycles.length?[...t.cycles].reverse().map(c=>`<div class="cy"><div class="cy-h"><b>${tr('cycle_n',c.n)}</b><button data-a="ship" data-x="${c.bon}">${tr('t_ship',L(c.bon))}</button></div>
+  <div class="cy-g"><span>${tr('sent')}<b>${d2(c.sentAt)}</b></span><span>${LANG==='ar'?'←':'→'}</span><span>${tr('came')}<b>${c.returnedAt?d2(c.returnedAt):'—'}</b></span></div>
+  <div class="cy-v">${c.verdict?vpill(c.verdict):''}${c.iv&&c.verdict&&c.verdict!=='nolivre'?`<span class="dim">${esc(c.iv)}</span>`:''}${c.shop?`<span class="pill ${c.shop==='ok'?'s-delivered':'s-resend'}">${tr('shop_'+c.shop)}</span>`:''}</div>
+  ${c.shopNote?`<q>${esc(c.shopNote)}</q>`:''}</div>`).join(''):`<div class="help">${tr('no_cycles')}</div>`}
+ <div class="sec">${tr('sec_hist')}</div>
+ <div class="cardx"><ol class="tl">${[...t.events].reverse().map(e=>`<li><b>${tr('e_'+e.k,...evArgs(e))}</b>${e.note?`<q>${esc(e.note)}</q>`:''}<small>${dt(e.at)} · ${esc(full(U(S,e.by)))}</small></li>`).join('')}</ol></div>`}};
+
+/* reception = group of units */
+V.rcp=S=>{const r=RC(S,S.params.id);if(!r)return V.home(S);const ts=units(S,r),hand=ts.filter(isHand);const g=groupBy(ts,t=>t.ref);
+ return {title:`<span class="mono">${L(r.num)}</span>`,foot:hand.length?`<button class="btn" data-a="sheet" data-x="notify" data-r="${r.id}">${I('chat')}${tr('a_notify')}</button><button class="btn pri" data-a="sheet" data-x="deliver" data-r="${r.id}">${I('hand')}${tr('a_deliver_n',hand.length)}</button>`:'',
+ body:`<div class="ban" style="--sb:#E9EDF3;--sc:#12263F"><p><b>${tr('n_units',ts.length)}</b> · ${tr('recv_by',dt(r.at),esc(full(U(S,r.by))))}</p>${miniPills(ts)}</div>
+ ${custCard(r.cust,r.cust.wa&&hand.length?`<button class="ib wa" data-a="sheet" data-x="notify" data-r="${r.id}" aria-label="WhatsApp">${I('chat')}</button>`:'')}
+ <div class="sec">${tr('sec_products')}</div>
+ ${Object.entries(g).map(([ref,us])=>`<div class="grp"><span class="ref">${L(ref)}</span><span class="cnt2">×${us.length}</span><span class="sp"></span>${miniPills(us)}</div>${us.map(t=>tkRow(S,t)).join('')}`).join('')}`}};
+
+V.new=S=>{const ui=S.ui.nw;const e=ui.err||{};
+ let cs='';
+ if(ui.cid){const c=CU(S,ui.cid);cs=`<div class="cardx cl" style="border:1.5px solid #86EFAC"><span class="av sm">${ini(c)}</span><div style="flex:1;display:flex;flex-direction:column;min-width:0"><b>${esc(full(c))}</b><small class="mono">${L(fph(c.ph))}</small><small>${place(c)} · ${tr('prev_dev',S.D.tickets.filter(t=>t.cid===c.id).length)}</small></div><button class="lnk" data-a="nwClear">${tr('change')}</button></div>`}
+ else if(ui.newc){const ph=ui.ph.replace(/\D/g,''),dup=ph.length===10&&S.D.customers.find(c=>c.ph===ph);
+  cs=`<div class="form"><div class="fld ${e.name?'bad':''}"><label>${tr('f_name')} *</label><input data-f="nw.name" value="${esc(ui.name)}" placeholder="Kamel Touati"></div>
+  <div class="fld ${e.ph?'bad':''}"><label>${tr('f_phone')} *</label><input data-f="nw.ph" dir="ltr" inputmode="tel" placeholder="05 / 06 / 07 …" value="${esc(ui.ph)}"></div>
+  ${dup?`<div class="warn">${I('alert')}<span>${tr('dup_ph',esc(full(dup)))}</span><button data-a="nwPick" data-x="${dup.id}">${tr('use_it')}</button></div>`:''}
+  <label class="sw"><input type="checkbox" data-f="nw.wa" ${ui.wa?'checked':''}><span></span>${tr('f_wa')}</label>
+  <div class="fld"><label>${tr('f_wil')} *</label><div class="seg" style="margin:0">${[16,35].map(w=>`<button class="${+ui.w===w?'on':''}" data-a="nwW" data-x="${w}">${w} · ${wilName(w)}</button>`).join('')}</div></div>
+  <div class="fld ${e.com?'bad':''}"><label>${tr('f_com')} *</label><select data-f="nw.com"><option value="">${tr('pick_com')}</option>${COMMUNES[ui.w].map(c=>`<option value="${esc(c[0])}"${c[0]===ui.com?' selected':''}>${esc(LANG==='ar'?c[1]+' — '+c[0]:c[0]+' — '+c[1])}</option>`).join('')}</select></div>
+  <button class="lnk" data-a="nwSearch" style="margin-bottom:10px">${tr('back_search')}</button></div>`}
+ else{const q=ui.q.trim().toLowerCase().replace(/\s/g,'');const res=q.length<2?[]:S.D.customers.filter(c=>(c.name+'|'+c.ph).toLowerCase().replace(/\s/g,'').includes(q)).slice(0,5);
+  cs=`<label class="srch" style="${e.client?'border-color:#DC2626;background:#FEF2F2':''}">${I('search')}<input data-f="nw.q" value="${esc(ui.q)}" placeholder="${tr('c_search')}"></label>
+  <div style="margin-top:8px">${res.map(c=>`<button class="tk" data-a="nwPick" data-x="${c.id}"><span class="av sm">${ini(c)}</span><span class="tk-m"><b>${esc(full(c))}</b><span class="tk-s mono">${L(fph(c.ph))}</span><span class="dim">${place(c)}</span></span><span class="cnt2">${S.D.tickets.filter(t=>t.cid===c.id).length}</span></button>`).join('')}${q.length>=2&&!res.length?`<div class="help">${tr('none')}</div>`:''}</div>
+  <button class="newc" data-a="nwNew">${I('plus')}${tr('new_client')}</button>`}
+ const refs=[...new Set(S.D.tickets.map(t=>t.ref))];const total=ui.lines.reduce((s,l)=>s+(+l.qty||0),0);
+ const lines=ui.lines.map((l,i)=>{const le=(e.lines||[])[i]||{};return `<div class="line"><div class="line-h"><span class="cnt2">${i+1}</span><span>${tr('line_n',i+1)}</span><span class="sp"></span>${ui.lines.length>1?`<button class="x" data-a="lnDel" data-x="${i}">${tr('remove')}</button>`:''}</div>
+  <div class="row-q"><div class="fld ${le.ref?'bad':''}"><label>${tr('f_ref')} *</label><input data-f="nw.lines.${i}.ref" dir="ltr" list="refs" class="ref" value="${esc(l.ref)}" placeholder="DCD-771"></div>
+  <div class="fld"><label>${tr('f_qty')}</label><div class="stp"><button data-a="qty" data-x="${i}" data-y="-1" aria-label="-">−</button><b>${l.qty}</b><button data-a="qty" data-x="${i}" data-y="1" aria-label="+">+</button></div></div></div>
+  <div class="row-q"><div class="fld ${le.fault?'bad':''}"><label>${tr('f_fault')} <span class="dim">(${tr('optional')})</span></label><textarea data-f="nw.lines.${i}.fault" rows="2">${esc(l.fault)}</textarea></div><div class="fld" style="width:86px"><label>${tr('f_photo')}</label><button class="photo sm" data-a="lnPhoto" data-x="${i}" style="width:100%">${l.photo?`<img alt="" src="${photoUri(l.ref||'x')}">`:I('cam')}</button></div></div>
+  <div class="chips wrap" style="margin:-4px 0 10px">${FAULTS[LANG].map(f=>`<button class="chip" data-a="fault" data-x="${i}" data-y="${esc(f)}">${esc(f)}</button>`).join('')}</div></div>`}).join('');
+ return {title:tr('t_new'),foot:`<span class="cnt">${tr('sum_lines',total,ui.lines.length)}</span><button class="btn pri" data-a="saveNew">${I('check')}${tr('save_recv')}</button>`,body:`
+ <div class="sec" style="margin-top:2px">${tr('sec_client')}</div>${cs}
+ <div class="sec">${tr('sec_products')}</div>${lines}<datalist id="refs">${refs.map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
+ <button class="addl" data-a="lnAdd">${I('plus')}${tr('add_line')}</button>
+ <div class="ro ag">${I('clock')}${tr('auto',d2(S.now))}</div><div class="ro ag">${I('user')}${tr('recv_by2',esc(full(me(S))))}</div>`}};
+
+V.done=S=>{const r=RC(S,S.params.id);if(!r)return V.home(S);const g=groupBy(units(S,r),t=>t.ref);
+ return {title:tr('t_done'),foot:`${r.cust.wa?`<button class="btn wa full" data-a="sheet" data-x="receipt" data-y="${r.id}">${I('chat')}${tr('wa_receipt')}</button>`:''}<button class="btn" data-a="rcp" data-x="${r.id}">${I('doc')}${tr('open_rcp')}</button><button class="btn" data-a="newAgain">${I('plus')}${tr('new_rcp')}</button>`,body:`<div class="done">
+ <div class="okc">${I('check')}</div><h2>${tr('done_h')}</h2><div class="tagx"><b>${r.num}</b><small>${esc(full(r.cust))} · ${r.ids.length}</small></div>
+ <p>${I('tag')}${tr('done_tag')}</p>
+ ${Object.entries(g).map(([ref,us])=>`<div class="grp" style="justify-content:center"><span class="ref">${L(ref)}</span><span class="cnt2">×${us.length}</span></div><div class="tags">${us.map(t=>`<span class="tg">${t.num}</span>`).join('')}</div>`).join('')}</div>`}};
+
+V.pickup=S=>{const ui=S.ui.pk;const el=S.D.tickets.filter(t=>t.status==='received'||t.status==='to_resend');let body='',foot='';
+ if(ui.step===1){const g=groupBy(el,t=>t.rid);
+  body=`<div class="help">${tr('pk_help')}</div><div class="sec" style="margin-top:0"><span>${tr('n_sel',ui.sel.length)}</span><button class="lnk" data-a="pkAll">${ui.sel.length===el.length?tr('sel_none'):tr('sel_all')}</button></div>
+  ${Object.entries(g).map(([rid,us])=>{const r=RC(S,rid),n=us.filter(t=>ui.sel.includes(t.id)).length,all=n===us.length;
+   const hd=`<button class="ck hd ${n?'on':''}" data-a="pkGrp" data-x="${rid}"><span class="box ${n&&!all?'part':''}">${n?I('check'):''}</span><span class="tk-m"><span class="tk-r"><b>${esc(full(r.cust))}</b><span class="mono dim">${L(r.num)}</span></span><span class="tk-s">${Object.entries(groupBy(us,t=>t.ref)).map(([ref,x])=>`${L(ref)} ×${x.length}`).join(' · ')}</span></span><span class="cnt2">${n}/${us.length}</span></button>`;
+   return hd+(us.length>1||us[0].status==='to_resend'?us.map(t=>{const on=ui.sel.includes(t.id);return `<button class="ck sub ${on?'on':''}" data-a="pkTog" data-x="${t.id}"><span class="box">${on?I('check'):''}</span><span class="tk-m"><span class="tk-r"><span class="ref">${L(t.ref)}</span><span class="mono dim">${L(t.num)}</span>${t.status==='to_resend'?pill('to_resend',' · '+tr('cycle_n',t.cycles.length+1)):''}</span></span></button>`}).join(''):'')}).join('')||`<div class="empty">${tr('none')}</div>`}`;
+  foot=`<span class="cnt">${tr('n_sel',ui.sel.length)}</span><button class="btn pri" data-a="pkNext" ${ui.sel.length?'':'disabled'}>${tr('next')}</button>`}
+ else if(ui.step===2){const bad=ui.err==='bon'||ui.err==='dup',ab=ui.err==='agent';body=`<div class="form">
+  <div class="fld ${bad?'bad':''}"><label>${tr('f_bon')} *</label><input data-f="pk.bon" dir="ltr" inputmode="numeric" class="ref" value="${esc(ui.bon)}" placeholder="35417"></div>
+  <div class="fld"><label>${tr('f_date')}</label><input data-f="pk.date" type="date" value="${ui.date}" dir="ltr"></div>
+  <div class="fld"><label>${tr('f_agent')} *</label>${agentOpts(S,'pk.ag',ui.ag)}</div>
+  ${ui.ag==='new'?`<div class="row2"><div class="fld ${ab?'bad':''}"><label>${tr('f_fn')}</label><input data-f="pk.nf" value="${esc(ui.nf)}"></div><div class="fld ${ab?'bad':''}"><label>${tr('f_ln')}</label><input data-f="pk.nl" value="${esc(ui.nl)}"></div></div><div class="fld ${ab?'bad':''}"><label>${tr('f_aphone')}</label><input data-f="pk.np" dir="ltr" inputmode="tel" value="${esc(ui.np)}"></div>`:''}
+  <button class="scan ${ui.scan?'on':''}" data-a="pkScan">${I(ui.scan?'check':'cam')}${ui.scan?tr('scan_ok'):tr('scan')}</button>
+  ${ui.err?errLine('err_'+ui.err):''}</div>`;
+  foot=`<button class="btn" data-a="pkPrev">${tr('prev')}</button><button class="btn pri" data-a="pkNext">${tr('next')}</button>`}
+ else{const ag=ui.ag==='new'?{fn:ui.nf,ln:ui.nl,ph:ui.np.replace(/\D/g,'')}:AG(S,ui.ag);
+  body=`<div class="help">${tr('pk_cmp')}</div>${bonCard(S,ui.bon,ui.date,ag,ui.sel)}`;
+  foot=`<button class="btn" data-a="pkPrev">${tr('prev')}</button><button class="btn pri" data-a="pkDo">${I('check')}${tr('confirm_ship')}</button>`}
+ return {title:tr('t_pick'),foot,body:steps(ui.step,['st1','st2','st3'])+body}};
+
+V.ships=S=>({title:tr('t_ships'),body:S.D.shipments.map(sh=>{const b=shipBack(S,sh),n=sh.ids.length;return `<button class="tk" data-a="ship" data-x="${sh.bon}"><span class="th">${I('doc')}</span><span class="tk-m"><span class="tk-r"><span class="ref">N° ${L(sh.bon)}</span>${b===n?`<span class="okb">${tr('closed')}</span>`:''}</span><span class="tk-s">${d2(sh.date)} · ${esc(full(AG(S,sh.agentId)))}</span><span class="bar"><i style="width:${Math.round(b/n*100)}%"></i></span><span class="dim">${tr('ret_of',b,n)}</span></span>${I('chev','flip')}</button>`}).join('')});
+
+V.ship=S=>{const sh=SH(S,S.params.bon);if(!sh)return V.ships(S);const ag=AG(S,sh.agentId),open=sh.ids.some(id=>T(S,id).status==='at_soficlef');
+ return {title:tr('t_ship',L(sh.bon)),bar:`<button class="ib" data-a="call" data-x="${ag.ph}" aria-label="${tr('a_call')}">${I('phone')}</button>`,foot:open?`<button class="btn pri full" data-a="goret" data-x="${sh.bon}">${I('in')}${tr('a_ret')}</button>`:'',
+ body:`${bonCard(S,sh.bon,sh.date,ag,sh.ids,1)}${sh.scan?`<div class="known">${I('check')}${tr('scan_ok')}</div>`:''}<div class="sec">${tr('sec_units')}</div>${sh.ids.map(id=>tkRow(S,T(S,id))).join('')}`}};
+
+const vChips=(act,x,cur)=>`<div class="vch">${VD.map(v=>`<button class="${v[3]} ${cur===v[0]?'on':''}" data-a="${act}" data-x="${esc(x)}" data-y="${v[0]}">${v[1]}</button>`).join('')}</div>`;
+V.ret=S=>{const ui=S.ui.rt;const openB=S.D.shipments.filter(sh=>sh.ids.some(id=>T(S,id).status==='at_soficlef'));let body='',foot='';
+ const us=S.D.tickets.filter(t=>t.status==='at_soficlef'&&ui.bons.includes(cyc(t).bon));
+ if(ui.step===1){body=`<div class="form">
+  <div class="fld"><label>${tr('f_doc')}</label><input data-f="rt.doc" dir="ltr" class="ref" value="${esc(ui.doc)}" placeholder="034196"></div>
+  <div class="row2"><div class="fld"><label>${tr('f_date')}</label><input data-f="rt.date" type="date" dir="ltr" value="${ui.date}"></div><div class="fld"><label>${tr('f_agent')}</label><select data-f="rt.ag">${S.D.agents.map(a=>`<option value="${a.id}"${a.id===ui.ag?' selected':''}>${esc(full(a))}</option>`).join('')}</select></div></div>
+  <div class="fld"><label>${tr('f_bons')} *</label><div class="chips wrap">${openB.map(sh=>`<button class="chip ${ui.bons.includes(sh.bon)?'on':''}" data-a="rtBon" data-x="${sh.bon}">N° ${sh.bon} <i>${sh.ids.filter(id=>T(S,id).status==='at_soficlef').length}</i></button>`).join('')||tr('none')}</div></div>
+  <button class="scan ${ui.scan?'on':''}" data-a="rtScan">${I(ui.scan?'check':'cam')}${ui.scan?tr('scan_ok'):tr('scan')}</button>
+  ${ui.err?errLine('err_'+ui.err):''}</div>`;
+  foot=`<button class="btn pri full" data-a="rtNext">${tr('next')}</button>`}
+ else if(ui.step===2){const g=groupBy(us,t=>t.ref);
+  body=`<div class="help">${tr('rt_help')}</div><div class="vleg">${tr('vleg')}</div><div class="sec" style="margin-top:0"><span class="cnt2">${us.length}</span><button class="all" data-a="rtAll">${tr('all_ok')}</button></div>
+  ${Object.entries(g).map(([ref,list])=>{const vs=[...new Set(list.map(t=>(ui.u[t.id]||{}).v||''))];const gv=vs.length===1?vs[0]:'';
+   return `<div class="rgrp"><div class="grp"><span class="ref">${L(ref)}</span><span class="cnt2">×${list.length}</span></div>${list.length>1?vChips('rtGV',ref,gv):''}
+   ${list.map(t=>{const u=ui.u[t.id]||{};return `<div class="un ${u.v?'set':''}" style="margin-top:7px"><div class="tk-r"><span class="mono">${L(t.num)}</span>${t.missing?pill('missing'):''}<span class="sp"></span><span class="dim">N° ${L(cyc(t).bon)}</span></div><div class="tk-s">${esc(full(t.cust))}</div>
+    ${vChips('rtV',t.id,u.v)}${u.v&&u.v!=='nolivre'?`<div style="margin-top:7px">${ivSel('rt.u.'+t.id+'.iv',u.iv)}</div>`:''}</div>`}).join('')}</div>`}).join('')}
+  ${ui.err?errLine('err_'+ui.err):''}`;
+  foot=`<button class="btn" data-a="rtPrev">${tr('prev')}</button><button class="btn pri" data-a="rtNext">${tr('next')}</button>`}
+ else{const set=us.filter(t=>ui.u[t.id]&&ui.u[t.id].v),rest=us.filter(t=>!set.includes(t));
+  const list=arr=>arr.length?`<div>${arr.map(t=>`<span class="mono">${L(t.ref)}</span> <span class="dim">${L(t.num)}</span>`).join(' · ')}</div>`:'';
+  body=VD.map(v=>{const arr=set.filter(t=>ui.u[t.id].v===v[0]);return arr.length?`<div class="sum ${v[3]}"><h3><span>${v[1]} · ${tr('st_'+v[2])}</span><b>${arr.length}</b></h3>${list(arr)}</div>`:''}).join('')+`<div class="sum s-soficlef"><h3>${tr('sum_rest')}<b>${rest.length}</b></h3>${list(rest)}</div>`;
+  foot=`<button class="btn" data-a="rtPrev">${tr('prev')}</button><button class="btn pri" data-a="rtDo">${I('check')}${tr('confirm_ret')}</button>`}
+ return {title:tr('t_ret'),foot,body:steps(ui.step,['rs1','rs2','rs3'])+body}};
+
+/* handover list, grouped by reception */
+const RF={all:isHand,rep:t=>t.status==='ready'||t.status==='exchange',nrep:t=>t.status==='not_repaired'||t.status==='hg',avoir:t=>t.status==='avoir'};
+V.ready=S=>{const ui=S.ui.rd||(S.ui.rd={f:'all'});const all=S.D.tickets.filter(isHand);const list=all.filter(RF[ui.f]);
+ const g=Object.entries(groupBy(list,t=>t.rid)).sort((a,b)=>cyc(a[1][0]).returnedAt<cyc(b[1][0]).returnedAt?-1:1);
+ return {nav:1,title:tr('t_ready'),body:`<div class="chips" style="padding-top:0">${[['all','f_all'],['rep','f_rep'],['nrep','f_nrep'],['avoir','f_avoir']].map(([k,l])=>`<button class="chip ${ui.f===k?'on':''}" data-a="rdF" data-x="${k}">${tr(l)} <i>${all.filter(RF[k]).length}</i></button>`).join('')}</div>
+ ${g.map(([rid,us])=>{const r=RC(S,rid),w=Math.max(...us.map(t=>days(S,cyc(t).returnedAt))),c=r.cust;
+  return `<div class="rc"><button class="rc-h" data-a="rcp" data-x="${rid}"><span class="av sm">${ini(c)}</span><span class="tk-m"><span class="tk-r"><b>${esc(full(c))}</b>${us.every(t=>t.notifiedAt)?`<span class="okb">${tr('notified')}</span>`:''}</span><span class="tk-s"><span class="mono">${L(r.num)}</span> · ${comName(c.w,c.com)}</span></span><span class="cnt2">${us.length}</span></button>
+  ${us.map(t=>`<button class="ul" data-a="open" data-x="${t.id}"><span class="ref">${L(t.ref)}</span><span class="mono dim">-${t.idx}</span>${t.status==='ready'&&!t.shopCheck?`<span class="you">${tr('untested')}</span>`:''}<span class="sp"></span>${pill(t.status)}</button>`).join('')}
+  <div class="rc-m ${w>7?'late':''}" style="padding-top:8px">${I('phone')}<span class="mono">${L(fph(c.ph))}</span><span>·</span>${I('clock')}<span>${tr('waiting',dur(w))}</span></div>
+  <div class="rc-a"><button class="btn sm" data-a="call" data-x="${c.ph}">${I('phone')}${tr('a_call')}</button><button class="btn sm ${c.wa?'ok':''}" data-a="sheet" data-x="notify" data-y="${us.map(t=>t.id).join(',')}">${I('chat')}${tr('a_notify')}</button><button class="btn sm pri" data-a="sheet" data-x="deliver" data-y="${us.map(t=>t.id).join(',')}">${I('hand')}${tr('a_deliver_n',us.length)}</button></div></div>`}).join('')||`<div class="empty">${I('hand')}<br>${tr('none')}</div>`}`}};
+
+V.alerts=S=>{const a=alerts(S);const g=(k,arr,x)=>arr.length?`<div class="sec">${tr(k)} <span class="cnt2">${arr.length}</span></div>${arr.map(t=>tkRow(S,t,x&&x(t))).join('')}`:'';
+ const body=g('al_missing',a.missing,t=>{const ag=AG(S,SH(S,cyc(t).bon).agentId);return `${esc(full(ag))} · ${L(fph(ag.ph))}`})+g('al_hg',a.hg,t=>L(fph(t.cust.ph)))+g('al_resend',a.resend)+g('al_late',a.late,t=>`N° ${L(cyc(t).bon)} · ${ago(days(S,cyc(t).sentAt))}`)+g('al_unc',a.unc,t=>`${L(fph(t.cust.ph))} · ${ago(days(S,cyc(t).returnedAt))}`);
+ return {title:tr('t_alerts'),body:body||`<div class="empty">${I('check')}<br>${tr('al_none')}</div>`}};
+
+V.journal=S=>{const ui=S.ui.jr||(S.ui.jr={u:'all'});const ls=S.D.logs.filter(l=>ui.u==='all'||l.by===ui.u);
+ return {title:tr('t_journal'),body:`<div class="chips" style="padding-top:0">${[['all',tr('all_users')],...S.D.users.map(u=>[u.id,u.fn])].map(([id,l])=>`<button class="chip ${ui.u===id?'on':''}" data-a="jrU" data-x="${id}">${esc(l)} <i>${S.D.logs.filter(x=>id==='all'||x.by===id).length}</i></button>`).join('')}</div>${ls.map(l=>lgRow(S,l)).join('')}`}};
+
+V.users=S=>{if(me(S).role!=='admin')return {title:tr('t_users'),body:`<div class="empty">${I('lock')}<br>${tr('admin_only')}</div>`};
+ return {title:tr('t_users'),bar:`<button class="ib" data-a="uedit" data-x="" aria-label="${tr('t_unew')}">${I('plus')}</button>`,body:`<div class="menu">${S.D.users.filter(u=>!u.deleted).map(u=>`<button class="mi" data-a="uedit" data-x="${u.id}"><span class="av sm" style="${u.active?'':'opacity:.45'}">${ini(u)}</span><span><b>${esc(full(u))}</b>${u.id===S.uid?` <span class="you">${tr('you')}</span>`:''}<br><small class="dim">${L('@'+u.un)} · ${tr('r_'+u.role)}</small></span>${u.active?`<span class="okb">${tr('active')}</span>`:`<span class="you">${tr('disabled')}</span>`}${I('chev','flip')}</button>`).join('')}</div>`}};
+
+V.uform=S=>{if(me(S).role!=='admin'||!S.ui.uf)return V.users(S);const ui=S.ui.uf;const u=ui.id&&U(S,ui.id);
+ return {title:ui.id?tr('t_uedit'):tr('t_unew'),foot:`<button class="btn pri full" data-a="usave">${I('check')}${tr('save')}</button>`,body:`<div class="form">
+ <div class="row2"><div class="fld ${ui.err&&!ui.fn?'bad':''}"><label>${tr('f_fn')} *</label><input data-f="uf.fn" value="${esc(ui.fn)}"></div><div class="fld ${ui.err&&!ui.ln?'bad':''}"><label>${tr('f_ln')} *</label><input data-f="uf.ln" value="${esc(ui.ln)}"></div></div>
+ <div class="fld ${ui.err==='un'||(ui.err&&!ui.un)?'bad':''}"><label>${tr('f_user')} *</label><input data-f="uf.un" dir="ltr" value="${esc(ui.un)}"></div>
+ <div class="fld"><label>${tr('f_phone')}</label><input data-f="uf.ph" dir="ltr" inputmode="tel" value="${esc(ui.ph)}"></div>
+ <div class="fld"><label>${tr('f_role')}</label><div class="seg" style="margin:0">${['agent','admin'].map(r=>`<button class="${ui.role===r?'on':''}" data-a="urole" data-x="${r}" ${u&&u.id===S.uid?'disabled':''}>${tr('r_'+r)}</button>`).join('')}</div></div>
+ ${ui.id?'':`<div class="fld"><label>${tr('f_pw')}</label><input data-f="uf.pw" dir="ltr" value="${esc(ui.pw)}"></div>`}
+ ${ui.err==='un'?errLine('err_un'):ui.err?errLine('err_req'):''}</div>
+ ${u&&u.id!==S.uid?`<div class="menu" style="margin-top:12px"><button class="mi" data-a="utoggle">${I(u.active?'lock':'check')}<span>${u.active?tr('u_disable'):tr('u_enable')}</span></button><button class="mi red" data-a="sheet" data-x="udel" data-y="${u.id}">${I('exit')}<span>${tr('u_delete')}</span></button></div>`:''}`}};
+
+V.more=S=>{const u=me(S),an=alertN(S);const mi=(a,x,ic,l,em='')=>`<button class="mi" data-a="${a}" data-x="${x}">${I(ic)}<span>${l}</span>${em!==''?`<em>${em}</em>`:''}${I('chev','flip')}</button>`;
+ return {nav:1,title:tr('nav_more'),body:`<div class="cardx prof"><span class="av">${ini(u)}</span><div><b>${esc(full(u))}</b><small>${L('@'+u.un)} · ${tr('r_'+u.role)}</small></div></div>
+ <div class="menu">${mi('go','clients','users',tr('m_clients'),S.D.customers.length)}${mi('go','ships','doc',tr('m_ships'),S.D.shipments.length)}${mi('go','alerts','alert',tr('t_alerts'),an||'')}${mi('go','journal','log',tr('t_journal'),S.D.logs.length)}${u.role==='admin'?mi('go','users','lock',tr('t_users'),S.D.users.filter(x=>!x.deleted).length):''}</div>
+ <div class="menu">${mi('lang',LANG==='ar'?'fr':'ar','globe',tr('m_lang'),LANG==='ar'?'AR':'FR')}<button class="mi red" data-a="logout">${I('exit')}<span>${tr('m_logout')}</span></button></div>`}};
+
+V.clients=S=>{const ui=S.ui.cl||(S.ui.cl={q:'',w:'all'});const q=ui.q.trim().toLowerCase().replace(/\s/g,'');
+ const cs=S.D.customers.filter(c=>(ui.w==='all'||c.w==ui.w)&&(!q||(c.name+'|'+c.ph+'|'+c.com+'|'+comName(c.w,c.com)).toLowerCase().replace(/\s/g,'').includes(q)));
+ return {title:tr('m_clients'),body:`<label class="srch">${I('search')}<input data-f="cl.q" value="${esc(ui.q)}" placeholder="${tr('c_search2')}"></label>
+ <div class="chips">${[['all',tr('f_all')],['16','16 · '+wilName(16)],['35','35 · '+wilName(35)]].map(([k,l])=>`<button class="chip ${ui.w===k?'on':''}" data-a="clW" data-x="${k}">${l} <i>${S.D.customers.filter(c=>k==='all'||c.w==k).length}</i></button>`).join('')}</div>
+ <div class="menu">${cs.map(c=>`<button class="mi" data-a="client" data-x="${c.ph}"><span class="av sm">${ini(c)}</span><span><b>${esc(full(c))}</b>${c.wa?` <small class="okb">WA</small>`:''}<br><small class="dim"><span class="mono">${L(fph(c.ph))}</span> · ${comName(c.w,c.com)} (${c.w})</small></span><em>${S.D.tickets.filter(t=>t.cid===c.id).length}</em>${I('chev','flip')}</button>`).join('')||`<div class="empty">${tr('none')}</div>`}</div>`}};
+
+/* ------------------------------------------------------------------ sheets */
+const SHEETS={
+ notify:S=>{const ts=S.sheet.ids.map(id=>T(S,id)),c=ts[0].cust,r=RC(S,ts[0].rid);
+  const lines=Object.values(groupBy(ts,t=>t.ref+'|'+t.status)).map(x=>`• ${x[0].ref}${x.length>1?' ×'+x.length:''} : ${tr('mw_'+x[0].status)}`).join('\n');
+  const msg=tr('msg_head',first(c),r.num)+'\n'+lines+'\n'+tr('msg_tail');
+  return `<h3>${tr('t_notify')}</h3><div class="sh-s">${esc(full(c))} · ${L(fph(c.ph))}</div><div class="bubble" style="white-space:pre-line">${esc(msg)}</div>${c.wa?`<button class="btn wa" data-a="notify" data-x="wa">${I('chat')}${tr('open_wa')}</button>`:''}<button class="btn" data-a="notify" data-x="phone">${I('phone')}${tr('by_phone')}</button><button class="btn ghost" data-a="closeSheet">${tr('cancel')}</button>`},
+ deliver:S=>{const ui=S.ui.dl,ts=S.sheet.ids.map(id=>T(S,id));const sel=ts.filter(t=>ui.sel.includes(t.id));const modes=['pickup','shipped'];if(!modes.includes(ui.mode))ui.mode=modes[0];
+  return `<h3>${tr('t_deliver')}</h3><div class="sh-s">${esc(full(ts[0].cust))} · <span class="mono">${L(RC(S,ts[0].rid).num)}</span></div>
+  ${ts.map(t=>{const on=ui.sel.includes(t.id);return `<button class="ck ${on?'on':''}" style="margin-bottom:0;background:var(--pb)" data-a="dlTog" data-x="${t.id}"><span class="box">${on?I('check'):''}</span><span class="tk-m"><span class="tk-r"><span class="ref">${L(t.ref)}</span><span class="mono dim">-${t.idx}</span></span></span>${pill(t.status)}</button>`}).join('')}
+  <div class="fld" style="margin-top:6px"><label>${tr('f_mode')}</label><div class="seg" style="margin:0">${modes.map(m=>`<button class="${ui.mode===m?'on':''}" data-a="dlMode" data-x="${m}">${tr('mode_'+m)}</button>`).join('')}</div></div>
+  <div class="fld"><label>${tr('f_to')}</label><input data-f="dl.to" value="${esc(ui.to)}"></div><div class="fld"><label>${tr('f_note')}</label><input data-f="dl.note" value="${esc(ui.note)}"></div>
+  <button class="btn pri" data-a="dlDo" ${sel.length?'':'disabled'}>${I('check')}${tr('confirm_del',sel.length)}</button><button class="btn ghost" data-a="closeSheet">${tr('cancel')}</button>`},
+ ko:S=>`<h3>${tr('t_ko')}</h3><div class="sh-s">${tr('ko_s')}</div><div class="fld ${S.ui.ko.err?'bad':''}"><label>${tr('f_what')} *</label><textarea data-f="ko.note" rows="3">${esc(S.ui.ko.note)}</textarea></div><button class="btn danger" data-a="koDo">${I('redo')}${tr('confirm')}</button><button class="btn ghost" data-a="closeSheet">${tr('cancel')}</button>`,
+ reopen:S=>`<h3>${tr('t_reopen')}</h3><div class="sh-s">${tr('reopen_s')}</div><div class="fld ${S.ui.ko.err?'bad':''}"><label>${tr('f_reason')} *</label><textarea data-f="ko.note" rows="3">${esc(S.ui.ko.note)}</textarea></div><button class="btn danger" data-a="reDo">${I('redo')}${tr('confirm')}</button><button class="btn ghost" data-a="closeSheet">${tr('cancel')}</button>`,
+ receipt:S=>{const r=RC(S,S.sheet.rid);const lines=r.lines.map(l=>`• ${l.ref} ×${l.qty}`).join('\n');return `<h3>${tr('wa_receipt')}</h3><div class="sh-s">${esc(full(r.cust))} · ${L(fph(r.cust.ph))}</div><div class="bubble" style="white-space:pre-line">${esc(tr('receipt_msg',first(r.cust),d2(r.at),r.num,lines))}</div><button class="btn wa" data-a="sendReceipt">${I('chat')}${tr('open_wa')}</button><button class="btn ghost" data-a="closeSheet">${tr('cancel')}</button>`},
+ udel:S=>{const u=U(S,S.sheet.id);return `<h3>${tr('u_delete')}</h3><div class="sh-s">${esc(tr('del_s',full(u)))}</div><button class="btn danger" data-a="udelDo">${I('exit')}${tr('u_delete')}</button><button class="btn ghost" data-a="closeSheet">${tr('cancel')}</button>`}
+};
+
+/* ------------------------------------------------------------------ render */
+function render(S){
+ const v=(V[S.screen]||V.home)(S);let h=`<div class="ph-status"><span>09:41</span><span>5G <i></i></span></div>`;
+ if(!v.hero&&!v.nobar)h+=`<div class="ph-bar">${S.stack.length?`<button class="ib" data-a="back" aria-label="back">${I('back','flip')}</button>`:''}<h1>${v.title}</h1>${v.bar||''}</div>`;
+ h+=`<div class="ph-body">${v.hero||""}${v.body}</div>`;
+ if(v.foot)h+=`<div class="ph-foot">${v.foot}</div>`;
+ if(v.nav){const c=counts(S);const nb=(k,ic,l,b='')=>`<button class="${S.screen===k?'on':''}" data-a="tab" data-x="${k}">${I(ic)}${tr(l)}${b?`<em>${b}</em>`:''}</button>`;
+  h+=`<nav class="ph-nav">${nb('home','home','nav_home')}${nb('tickets','list','nav_tickets')}<button class="fab" data-a="go" data-x="new" aria-label="${tr('t_new')}">${I('plus')}</button>${nb('ready','hand','nav_ready',c.toHand)}${nb('more','more','nav_more')}</nav>`}
+ if(S.sheet)h+=`<div class="ph-bg" data-a="closeSheet"></div><div class="ph-sheet" role="dialog"><span class="grip"></span>${SHEETS[S.sheet.type](S)}</div>`;
+ return h+`<div class="ph-toast"></div>`;
+}
+
+/* ------------------------------------------------------------------ main app controller */
+const app=$('#app');let S=seed(),lastKey='',toastT;
+const key=s=>s.screen+'|'+JSON.stringify(s.params)+'|'+(s.screen==='pickup'?s.ui.pk.step:s.screen==='ret'?s.ui.rt.step:'');
+function paint(){
+ const a=document.activeElement,f=a&&app.contains(a)&&a.dataset.f;let pos=null;try{pos=f?a.selectionStart:null}catch(e){}
+ const body=$('.ph-body',app),sc=body?body.scrollTop:0,k=key(S);
+ app.dir=LANG==='ar'?'rtl':'ltr';app.lang=LANG;app.innerHTML=render(S);
+ const nb=$('.ph-body',app);if(nb&&k===lastKey)nb.scrollTop=sc;lastKey=k;
+ if(f){const e=app.querySelector(`[data-f="${f}"]`);if(e){e.focus({preventScroll:true});try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(_){}}}
+ if(S.toast){const t=$('.ph-toast',app);t.textContent=S.toast;requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);S.toast=''}
+ const ck=S.sheet&&(S.sheet.type==='deliver'||S.sheet.type==='notify')?'deliver':S.screen;
+ $$('.scr').forEach(e=>e.classList.toggle('on',e.dataset.scr===ck));
+}
+const emptyNew=()=>({q:'',cid:null,newc:false,name:'',ph:'',wa:true,w:16,com:'',lines:[{ref:'',qty:1,fault:'',photo:false}],err:{}});
+function initScreen(s,p){
+ if(s==='pickup'){const el=S.D.tickets.filter(t=>t.status==='received'||t.status==='to_resend').map(t=>t.id);S.ui.pk={step:1,sel:el,bon:'',date:S.now.slice(0,10),ag:'a1',nf:'',nl:'',np:'',scan:false,err:''}}
+ if(s==='ret'){const ob=S.D.shipments.filter(sh=>sh.ids.some(id=>T(S,id).status==='at_soficlef')).map(s=>s.bon);S.ui.rt={step:1,doc:'',date:S.now.slice(0,10),ag:'a1',bons:p&&p.bon?[p.bon]:ob.slice(0,1),scan:false,u:{},err:''}}
+ if(s==='new')S.ui.nw=emptyNew();
+}
+function go(s,p={}){S.stack.push({screen:S.screen,params:S.params});initScreen(s,p);S.screen=s;S.params=p;S.sheet=null}
+function tab(s){S.stack=[];S.screen=s;S.params={};S.sheet=null}
+const homeStack=()=>{S.stack=[{screen:'home',params:{}}]};
+function openSheet(type,ids){S.sheet={type,ids};if(type==='deliver'){const t=T(S,ids[0]);S.ui.dl={sel:[...ids],mode:'pickup',to:full(t.cust),note:''}}if(type==='ko'||type==='reopen')S.ui.ko={note:'',err:false}}
+
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||!app.contains(b)||b.disabled)return;
+ const a=b.dataset.a,x=b.dataset.x,y=b.dataset.y,by=S.uid;
+ const now=()=>{tick(S);return S.now};
+ switch(a){
+ case 'back':{const p=S.stack.pop();if(p){S.screen=p.screen;S.params=p.params}else tab('home');S.sheet=null;break}
+ case 'go':go(x);break;
+ case 'tab':tab(x);break;
+ case 'open':go('ticket',{id:x});break;
+ case 'rcp':go('rcp',{id:x});break;
+ case 'ship':go('ship',{bon:x});break;
+ case 'goret':go('ret',{bon:x});break;
+ case 'filter':S.ui.tl={q:'',f:x,view:'units'};tab('tickets');break;
+ case 'setf':S.ui.tl.f=x;break;
+ case 'tlView':S.ui.tl.view=x;break;
+ case 'client':S.ui.tl={q:x,f:'all',view:'rcps'};go('tickets');break;
+ case 'clW':S.ui.cl.w=x;break;
+ case 'lang':setLang(x);return;
+ case 'call':S.toast=tr('toast_call',fph(x));break;
+ case 'login':{const lg=S.ui.lg||{};S.uid=x||(S.D.users.find(u=>u.un===lg.un&&u.active)||{id:'u1'}).id;log(S,S.uid,now(),'login',[],[]);tab('home');syncRole();break}
+ case 'logout':S.ui.lg={un:me(S).un,pw:'••••••••'};tab('login');break;
+ /* new reception */
+ case 'nwPick':Object.assign(S.ui.nw,{cid:x,newc:false,q:''});S.ui.nw.err.client=false;break;
+ case 'nwClear':Object.assign(S.ui.nw,{cid:null,newc:false});break;
+ case 'nwNew':{const n=S.ui.nw,q=n.q.trim();Object.assign(n,{newc:true,name:/\d/.test(q)?'':q,ph:/^[\d\s]+$/.test(q)?q:''});n.err.client=false;break}
+ case 'nwSearch':S.ui.nw.newc=false;break;
+ case 'nwW':S.ui.nw.w=+x;S.ui.nw.com='';break;
+ case 'lnAdd':S.ui.nw.lines.push({ref:'',qty:1,fault:'',photo:false});break;
+ case 'lnDel':S.ui.nw.lines.splice(+x,1);if(S.ui.nw.err.lines)S.ui.nw.err.lines.splice(+x,1);break;
+ case 'qty':{const l=S.ui.nw.lines[+x];l.qty=Math.max(1,Math.min(99,l.qty+(+y)));break}
+ case 'lnPhoto':{const l=S.ui.nw.lines[+x];l.photo=!l.photo;break}
+ case 'fault':{const l=S.ui.nw.lines[+x];l.fault=(l.fault?l.fault+' · ':'')+y;const le=(S.ui.nw.err.lines||[])[+x];if(le)le.fault=false;break}
+ case 'saveNew':{const n=S.ui.nw,ph=n.ph.replace(/\D/g,'');const err={lines:n.lines.map(l=>({ref:!l.ref.trim(),fault:false}))};
+  if(!n.cid&&!n.newc)err.client=true;
+  if(n.newc){err.name=!n.name.trim();err.ph=ph.length!==10;err.com=!n.com}
+  n.err=err;const bad=err.client||err.name||err.ph||err.com||err.lines.some(l=>l.ref||l.fault);
+  if(bad){S.toast=tr(err.client?'err_client':'err_req');break}
+  const at=now();let cid=n.cid;if(!cid){const dup=S.D.customers.find(c=>c.ph===ph);cid=dup?dup.id:addCustomer(S,{name:n.name.trim(),ph,wa:n.wa,w:n.w,com:n.com},by,at).id}
+  const r=receive(S,cid,n.lines.map(l=>({ref:l.ref.trim().toUpperCase(),qty:l.qty,fault:l.fault.trim(),photo:l.photo})),by,at);
+  homeStack();S.screen='done';S.params={id:r.id};break}
+ case 'newAgain':homeStack();initScreen('new');S.screen='new';S.params={};break;
+ case 'sendReceipt':S.sheet=null;S.toast=tr('sent_ok');break;
+ /* pickup */
+ case 'pkTog':{const s=S.ui.pk.sel,i=s.indexOf(x);i<0?s.push(x):s.splice(i,1);break}
+ case 'pkGrp':{const p=S.ui.pk;const ids=S.D.tickets.filter(t=>t.rid===x&&(t.status==='received'||t.status==='to_resend')).map(t=>t.id);const all=ids.every(id=>p.sel.includes(id));p.sel=all?p.sel.filter(id=>!ids.includes(id)):[...new Set([...p.sel,...ids])];break}
+ case 'pkAll':{const el=S.D.tickets.filter(t=>t.status==='received'||t.status==='to_resend').map(t=>t.id);S.ui.pk.sel=S.ui.pk.sel.length===el.length?[]:el;break}
+ case 'pkScan':S.ui.pk.scan=!S.ui.pk.scan;break;
+ case 'pkPrev':S.ui.pk.step--;S.ui.pk.err='';break;
+ case 'pkNext':{const p=S.ui.pk;p.err='';
+  if(p.step===1){if(!p.sel.length){p.err='sel';break}p.step=2;break}
+  if(!p.bon.trim())p.err='bon';else if(SH(S,p.bon.trim()))p.err='dup';else if(p.ag==='new'&&(!p.nf.trim()||!p.nl.trim()||p.np.replace(/\D/g,'').length<9))p.err='agent';
+  if(!p.err)p.step=3;break}
+ case 'pkDo':{const p=S.ui.pk;let ag=p.ag;if(ag==='new'){ag='a'+(S.D.agents.length+1);S.D.agents.push({id:ag,fn:p.nf.trim(),ln:p.nl.trim(),ph:p.np.replace(/\D/g,'')})}
+  const bon=p.bon.trim();ship(S,{bon,date:p.date,agentId:ag,ids:p.sel,scan:p.scan},by,now());S.toast=tr('ship_ok',bon);homeStack();S.screen='ship';S.params={bon};break}
+ /* return */
+ case 'rtBon':{const s=S.ui.rt.bons,i=s.indexOf(x);i<0?s.push(x):s.splice(i,1);S.ui.rt.err='';break}
+ case 'rtScan':S.ui.rt.scan=!S.ui.rt.scan;break;
+ case 'rtPrev':S.ui.rt.step--;S.ui.rt.err='';break;
+ case 'rtNext':{const r=S.ui.rt;r.err='';if(r.step===1){if(!r.bons.length){r.err='bons';break}r.step=2;break}
+  if(!Object.values(r.u).some(u=>u.v)){r.err='units';break}r.step=3;break}
+ case 'rtV':{const r=S.ui.rt,t=T(S,x);const u=r.u[x]||(r.u[x]={v:null,iv:cyc(t).iv||'MECANISME'});u.v=u.v===y?null:y;r.err='';break}
+ case 'rtGV':{const r=S.ui.rt;S.D.tickets.filter(t=>t.status==='at_soficlef'&&r.bons.includes(cyc(t).bon)&&t.ref===x).forEach(t=>{const u=r.u[t.id]||(r.u[t.id]={v:null,iv:cyc(t).iv||'MECANISME'});u.v=y});r.err='';break}
+ case 'rtAll':{const r=S.ui.rt;S.D.tickets.filter(t=>t.status==='at_soficlef'&&r.bons.includes(cyc(t).bon)).forEach(t=>{r.u[t.id]={v:'repar',iv:(r.u[t.id]&&r.u[t.id].iv)||cyc(t).iv||'MECANISME'}});r.err='';break}
+ case 'rtDo':{const r=S.ui.rt;const us=Object.entries(r.u).filter(([id,u])=>u.v&&T(S,id).status==='at_soficlef'&&r.bons.includes(cyc(T(S,id)).bon)).map(([id,u])=>({id,...u}));
+  const doc=ret(S,{doc:r.doc.trim(),date:r.date,agentId:r.ag,bons:r.bons,units:us},by,now());S.toast=tr('ret_ok',doc);tab('ready');S.ui.rd={f:'all'};break}
+ /* ticket & handover */
+ case 'checkok':check(S,x,true,'',by,now());S.toast=tr('ok_saved');break;
+ case 'resend':resend(S,x,by,now());S.toast=tr('ok_saved');break;
+ case 'sheet':{if(x==='receipt'){S.sheet={type:'receipt',rid:y,ids:[]};break}if(x==='udel'){S.sheet={type:'udel',id:y,ids:[]};break}
+  const ids=b.dataset.r?RC(S,b.dataset.r).ids.filter(id=>isHand(T(S,id))):(y?y.split(','):[]);if(ids.length)openSheet(x,ids);break}
+ case 'closeSheet':S.sheet=null;break;
+ case 'notify':notify(S,S.sheet.ids,x,by,now());S.sheet=null;S.toast=tr('ok_saved');break;
+ case 'dlTog':{const s=S.ui.dl.sel,i=s.indexOf(x);i<0?s.push(x):s.splice(i,1);break}
+ case 'dlMode':S.ui.dl.mode=x;break;
+ case 'dlDo':{const d=S.ui.dl;if(!d.sel.length)break;const t=T(S,d.sel[0]);const n=d.sel.length;deliver(S,[...d.sel],{mode:d.mode,to:d.to.trim()||full(t.cust),note:d.note},by,now());S.toast=tr('del_ok',n);S.sheet=null;break}
+ case 'koDo':case 'reDo':{const k=S.ui.ko;if(!k.note.trim()){k.err=true;break}const id=S.sheet.ids[0];if(a==='koDo')check(S,id,false,k.note.trim(),by,now());else reopen(S,id,k.note.trim(),by,now());S.sheet=null;S.toast=tr('ok_saved');break}
+ case 'rdF':S.ui.rd.f=x;break;
+ case 'jrU':S.ui.jr.u=x;break;
+ /* users */
+ case 'uedit':{const u=x&&U(S,x);S.ui.uf=u?{id:u.id,fn:u.fn,ln:u.ln,un:u.un,ph:u.ph,role:u.role,pw:'',err:''}:{id:null,fn:'',ln:'',un:'',ph:'',role:'agent',pw:'Islah-'+Math.floor(1000+Math.random()*9000),err:''};go('uform');break}
+ case 'urole':S.ui.uf.role=x;break;
+ case 'usave':{const f=S.ui.uf;f.err='';if(!f.fn.trim()||!f.ln.trim()||!f.un.trim()){f.err='req';break}
+  if(S.D.users.some(u=>u.un===f.un.trim()&&u.id!==f.id&&!u.deleted)){f.err='un';break}
+  let u;if(f.id){u=U(S,f.id);Object.assign(u,{fn:f.fn.trim(),ln:f.ln.trim(),un:f.un.trim(),ph:f.ph.replace(/\D/g,''),role:f.role});log(S,by,now(),'uupdate',[],[full(u)])}
+  else{u={id:'u'+(S.D.users.length+1),fn:f.fn.trim(),ln:f.ln.trim(),un:f.un.trim(),ph:f.ph.replace(/\D/g,''),role:f.role,active:true};S.D.users.push(u);log(S,by,now(),'ucreate',[],[full(u)])}
+  S.toast=tr('ok_saved');S.stack.pop();S.screen='users';S.params={};break}
+ case 'utoggle':{const u=U(S,S.ui.uf.id);u.active=!u.active;log(S,by,now(),u.active?'uenable':'udisable',[],[full(u)]);S.toast=tr('ok_saved');break}
+ case 'udelDo':{const u=U(S,S.sheet.id);u.deleted=true;u.active=false;log(S,by,now(),'udelete',[],[full(u)]);S.sheet=null;S.stack.pop();S.screen='users';S.params={};S.toast=tr('ok_saved');break}
+ }
+ paint();
+});
+function onField(e){
+ const el=e.target,f=el.dataset&&el.dataset.f;if(!f||!app.contains(el))return;
+ const parts=f.split('.');const val=el.type==='checkbox'?el.checked:el.value;
+ let o=S.ui;for(let i=0;i<parts.length-1;i++)o=o&&o[parts[i]];
+ if(!o)return;o[parts[parts.length-1]]=val;
+ const g=parts[0],k=parts[1];
+ if(g==='nw'&&S.ui.nw.err){const er=S.ui.nw.err;if(k==='lines'){const le=er.lines&&er.lines[+parts[2]];if(le&&le[parts[3]]){le[parts[3]]=false;paint();return}}else if(er[k]){er[k]=false;paint();return}}
+ if(e.type==='change'||g==='tl'||g==='cl'||(g==='nw'&&(k==='q'||k==='ph'))||(g==='pk'&&k==='ag'))paint();
+}
+app.addEventListener('input',onField);app.addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.type==='checkbox'||e.target.type==='date')onField(e)});
+
+/* ------------------------------------------------------------------ storyboard shots */
+function shot(name){
+ const keep=S;S=seed();homeStack();
+ const tk=ref=>S.D.tickets.find(t=>t.ref===ref);
+ const rOf=ref=>RC(S,tk(ref).rid);
+ switch(name){
+ case 'new':S.screen='new';S.ui.nw=Object.assign(emptyNew(),{cid:'c1',lines:[{ref:'PA520D.18M',qty:5,fault:LANG==='ar'?'الميكانيزم عالق':'Mécanisme bloqué',photo:true},{ref:'WA-500',qty:2,fault:LANG==='ar'?'البطارية':'Batterie',photo:false}]});break;
+ case 'done':S.screen='done';S.params={id:rOf('DCD-771').id};break;
+ case 'pickup':initScreen('pickup');S.screen='pickup';Object.assign(S.ui.pk,{step:3,bon:'35902',ag:'a1'});break;
+ case 'ret':initScreen('ret',{bon:'35417'});S.screen='ret';S.ui.rt.step=2;{const r=S.ui.rt;const vv=['repar','repar','echange','norepar','hg','nolivre','repar'];S.D.tickets.filter(t=>t.status==='at_soficlef'&&cyc(t).bon==='35417').forEach((t,i)=>{r.u[t.id]={v:vv[i%vv.length],iv:'MECANISME'}})}break;
+ case 'tk_ready':S.screen='ticket';S.params={id:S.D.tickets.find(t=>t.ref==='GSR-120'&&!t.shopCheck).id};break;
+ case 'tk_cycle':S.screen='ticket';S.params={id:tk('PCM9-35/3').id};break;
+ case 'ready':S.stack=[];S.screen='ready';break;
+ case 'deliver':{S.stack=[];S.screen='ready';const r=rOf('GSR-120');openSheet('deliver',r.ids.filter(id=>isHand(T(S,id))));break}
+ case 'tk_done':S.screen='ticket';S.params={id:S.D.tickets.find(t=>t.outcome==='exchange').id};break;
+ }
+ const out=S;S=keep;return out;
+}
+function paintShots(){$$('[data-shot]').forEach(el=>{const st=shot(el.dataset.shot);el.dir=LANG==='ar'?'rtl':'ltr';el.lang=LANG;el.innerHTML=render(st)})}
+
+/* ------------------------------------------------------------------ jumps & controls */
+function jump(name){
+ S.sheet=null;
+ const tk=ref=>S.D.tickets.find(t=>t.ref===ref);
+ switch(name){
+ case 'login':S.stack=[];S.screen='login';S.ui.lg={un:me(S).un,pw:'••••••••'};break;
+ case 'home':case 'tickets':case 'ready':case 'more':tab(name);break;
+ case 'new':homeStack();initScreen('new');S.screen='new';break;
+ case 'done':homeStack();S.screen='done';S.params={id:S.D.rcps[S.D.rcps.length-1].id};break;
+ case 'rcp':{homeStack();const rs=[...S.D.rcps].reverse();const r=rs.find(r=>r.ids.length>2&&units(S,r).some(isHand))||rs.find(r=>r.ids.length>1)||rs[0];S.screen='rcp';S.params={id:r.id};break}
+ case 'ticket':{homeStack();const t=tk('PCM9-35/3')||S.D.tickets.find(t=>t.cycles.length>1)||S.D.tickets[0];S.screen='ticket';S.params={id:t.id};break}
+ case 'tk_ready':{homeStack();const t=S.D.tickets.find(t=>t.status==='ready'&&!t.shopCheck)||S.D.tickets.find(isHand);if(t){S.screen='ticket';S.params={id:t.id}}else tab('ready');break}
+ case 'tk_done':{homeStack();const t=S.D.tickets.find(t=>t.outcome==='exchange')||S.D.tickets.find(FIL.delivered);S.screen='ticket';S.params={id:t.id};break}
+ case 'pickup':homeStack();initScreen('pickup');S.screen='pickup';break;
+ case 'pickup3':{homeStack();initScreen('pickup');S.screen='pickup';const p=S.ui.pk;if(p.sel.length){let n=35902;while(SH(S,String(n)))n++;Object.assign(p,{step:3,bon:String(n),ag:'a1'})}break}
+ case 'ships':homeStack();S.screen='ships';S.params={};break;
+ case 'ship':homeStack();S.screen='ship';S.params={bon:S.D.shipments[0].bon};break;
+ case 'ret':homeStack();initScreen('ret');S.screen='ret';break;
+ case 'ret2':homeStack();initScreen('ret');S.screen='ret';if(S.ui.rt.bons.length)S.ui.rt.step=2;break;
+ case 'deliver':{tab('ready');S.ui.rd={f:'all'};const h=S.D.tickets.filter(isHand);if(h.length){const rid=h[0].rid;openSheet('deliver',h.filter(t=>t.rid===rid).map(t=>t.id))}break}
+ case 'alerts':case 'journal':case 'clients':homeStack();S.screen=name;S.params={};break;
+ case 'users':S.uid='u1';syncRole();S.stack=[{screen:'more',params:{}}];S.screen='users';S.params={};break;
+ case 'uform':{S.uid='u1';syncRole();S.stack=[{screen:'more',params:{}},{screen:'users',params:{}}];const u=U(S,'u2');S.ui.uf={id:u.id,fn:u.fn,ln:u.ln,un:u.un,ph:u.ph,role:u.role,pw:'',err:''};S.screen='uform';S.params={};break}
+ }
+ lastKey='';paint();
+}
+function syncRole(){const r=me(S).role;$$('[data-ctl=role]').forEach(b=>b.classList.toggle('on',b.dataset.v===r))}
+function setLang(l){LANG=l;$$('[data-ctl=lang]').forEach(b=>b.classList.toggle('on',b.dataset.v===l));paint();paintShots()}
+document.addEventListener('click',e=>{
+ const j=e.target.closest('[data-jump]');
+ if(j){jump(j.dataset.jump);const st=$('#stage'),r=st.getBoundingClientRect();if(j.closest('.story')||r.top<-200||r.bottom>innerHeight+200)st.scrollIntoView({behavior:'smooth',block:'start'});return}
+ const c=e.target.closest('[data-ctl]');if(!c)return;
+ const k=c.dataset.ctl,v=c.dataset.v;
+ if(k==='lang')setLang(v);
+ else if(k==='role'){S.uid=v==='admin'?'u1':'u2';tick(S);log(S,S.uid,S.now,'login',[],[]);if((S.screen==='users'||S.screen==='uform')&&v!=='admin'){tab('home');S.toast=tr('admin_only')}syncRole();paint()}
+ else if(k==='reset'){S=seed();lastKey='';syncRole();paint()}
+ else if(k==='theme'){const root=document.documentElement;const cur=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');root.dataset.theme=cur==='dark'?'light':'dark'}
+});
+
+/* ------------------------------------------------------------------ communes appendix + TOC */
+$$('[data-communes]').forEach(el=>{const w=el.dataset.communes;el.innerHTML=COMMUNES[w].map((c,i)=>`<li>${esc(c[1])}<small>${esc(c[0])}${w==16?' · '+(1601+i):''}</small></li>`).join('')});
+const links=$$('#toc a');
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))})},{rootMargin:'-30% 0px -65% 0px'});$$('main section').forEach(s=>io.observe(s))}
+
+syncRole();setLang('ar');
+window.__islah={get S(){return S},jump,setLang};
+})();
+</script>
+</body>
+</html>
