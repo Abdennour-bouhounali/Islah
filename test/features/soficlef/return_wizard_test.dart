@@ -763,6 +763,20 @@ void main() {
     expect(h.state(null).bons, {'B1'});
   });
 
+  testWidgets('confirming the leave once closes the wizard (step 2)', (tester) async {
+    final h = await _pump(tester, fromBonPage: true, bonNumber: 'B1');
+    await h.pickAgent();
+    await h.tap('next');
+    await h.tap('v-t1-repar');
+    expect(h.state('B1').step, 2);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await h.tap('leave-confirm');
+    expect(find.byKey(const Key('leave-confirm')), findsNothing);
+    expect(find.byType(ReturnWizard), findsNothing);
+    expect(find.text('BON-PAGE-B1'), findsOneWidget);
+  });
+
   testWidgets('Arabic is RTL, verdict codes are unchanged and LTR', (
     tester,
   ) async {

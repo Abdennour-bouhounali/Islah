@@ -132,7 +132,9 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
     );
     if (leave == true && mounted) {
       setState(() => _leaving = true);
-      Navigator.of(context).maybePop();
+      // pop(), not maybePop(): PopScope still has the old canPop (false) until
+      // the next frame, so maybePop() would ask for confirmation a second time.
+      Navigator.of(context).pop();
     }
   }
 
