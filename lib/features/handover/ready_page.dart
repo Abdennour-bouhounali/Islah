@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:printing/printing.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
@@ -16,6 +17,7 @@ import '../../core/widgets/status_pill.dart';
 import '../../l10n/app_localizations.dart';
 import '../tickets/widgets/retry_view.dart';
 import 'handover_actions.dart';
+import 'ready_pdf.dart';
 import '../../core/widgets/search_field.dart';
 
 /// Filters of the handover list (`RF` in the prototype).
@@ -38,6 +40,9 @@ typedef ReadyGroup = ({String receptionId, List<Ticket> tickets, DateTime since}
 
 /// When the device came back to the shop (falls back to its last change).
 DateTime _backAt(Ticket t) => t.lastCycle?.returnedAt ?? t.updatedAt ?? t.receivedAt;
+
+/// Identifies a commune across wilayas: `16|Bab Ezzouar`.
+String communeKey(CustomerSnap c) => '${c.wilaya}|${c.commune}';
 
 /// Groups [tickets] by order, the order waiting the longest first. `since` is
 /// the oldest return date of the group.
@@ -70,9 +75,64 @@ class _ReadyPageState extends ConsumerState<ReadyPage> {
   ReadyFilter _filter = ReadyFilter.all;
   String _q = '';
 
+  /// Selected communes ([communeKey]); empty = every commune.
+  Set<String> _communes = {};
+  bool _printing = false;
+
   /// Name, phone, order or device number, reference.
   bool _matches(Ticket t) =>
       matchesQuery(_q, [t.customer.name, t.customer.phone, t.receptionNumber, t.number, t.productRef]);
+
+  bool _inCommunes(Ticket t) => _communes.isEmpty || _communes.contains(communeKey(t.customer));
+
+  /// The orders shown on screen (and printed).
+  List<ReadyGroup> _visible(List<Ticket> tickets) =>
+      groupReady(tickets.where((t) => _filter.matches(t) && _matches(t) && _inCommunes(t)).toList());
+
+  String _communeLabel(String key, String lang) {
+    final i = key.indexOf('|');
+    return communeName(int.tryParse(key.substring(0, i)) ?? 16, key.substring(i + 1), lang);
+  }
+
+  List<String> _selectedNames(String lang) => [for (final k in _communes) _communeLabel(k, lang)]..sort();
+
+  Future<void> _pickCommunes(List<Ticket> all) async {
+    // Communes of the devices matching the status filter and the search,
+    // plus the ones already selected so they can be unticked.
+    final counts = <String, int>{for (final k in _communes) k: 0};
+    for (final t in all.where((t) => _filter.matches(t) && _matches(t))) {
+      final k = communeKey(t.customer);
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
+    final picked = await showModalBottomSheet<Set<String>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _CommuneSheet(counts: counts, selected: _communes, labelOf: _communeLabel),
+    );
+    if (picked != null && mounted) setState(() => _communes = picked);
+  }
+
+  Future<void> _print(List<ReadyGroup> groups) async {
+    final l = AppLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final messenger = ScaffoldMessenger.of(context);
+    final now = ref.read(clockProvider)();
+    final names = _selectedNames(lang);
+    setState(() => _printing = true);
+    try {
+      final assets = await loadReadyPdfAssets();
+      await Printing.layoutPdf(
+        name: 'islah-${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}',
+        onLayout: (_) => buildReadyPdf(groups: groups, l: l, lang: lang, now: now, communes: names, assets: assets),
+      );
+    } catch (e, st) {
+      debugPrint('$e\n$st');
+      messenger.showSnackBar(SnackBar(content: Text(l.errGeneric)));
+    } finally {
+      if (mounted) setState(() => _printing = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +143,8 @@ class _ReadyPageState extends ConsumerState<ReadyPage> {
         (ref.watch(alertThresholdsProvider).value ?? defaultAlertThresholds).uncollectedAfterDays;
     final now = ref.watch(clockProvider)();
     final all = async.value ?? const <Ticket>[];
+    final lang = Localizations.localeOf(context).languageCode;
+    final visible = _visible(all);
     String label(ReadyFilter f) => switch (f) {
           ReadyFilter.all => l.fAll,
           ReadyFilter.rep => l.fRep,
@@ -100,11 +162,60 @@ class _ReadyPageState extends ConsumerState<ReadyPage> {
             key: const Key('ready-chips'),
             items: [
               for (final f in ReadyFilter.values)
-                (value: f, label: label(f), count: async.hasValue ? all.where(f.matches).length : null),
+                (value: f, label: label(f), count: async.hasValue ? all.where((t) => f.matches(t) && _inCommunes(t)).length : null),
             ],
             selected: _filter,
             onSelected: (f) => setState(() => _filter = f),
             keyOf: (f) => f.name,
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      key: const Key('ready-communes'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _communes.isEmpty ? c.ink : c.primary,
+                        backgroundColor: c.surface,
+                        side: BorderSide(color: _communes.isEmpty ? c.line : c.primary),
+                        alignment: AlignmentDirectional.centerStart,
+                      ),
+                      onPressed: async.hasValue ? () => _pickCommunes(all) : null,
+                      icon: const Icon(Icons.location_on_outlined, size: 18),
+                      label: Text(
+                        switch (_communes.length) {
+                          0 => l.comAll,
+                          1 => _selectedNames(lang).first,
+                          final n => l.comsN('$n'),
+                        },
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    key: const Key('ready-print'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: c.primary,
+                      backgroundColor: c.surface,
+                      side: BorderSide(color: c.line),
+                    ),
+                    onPressed: _printing || visible.isEmpty ? null : () => _print(visible),
+                    icon: _printing
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.print_outlined, size: 18),
+                    label: Text(l.printList),
+                  ),
+                ),
+              ],
+            ),
           ),
           Expanded(
             child: async.when(
@@ -113,8 +224,8 @@ class _ReadyPageState extends ConsumerState<ReadyPage> {
                 debugPrint('$e\n$st');
                 return RetryView(onRetry: () => ref.invalidate(activeTicketsProvider));
               },
-              data: (tickets) {
-                final groups = groupReady(tickets.where((t) => _filter.matches(t) && _matches(t)).toList());
+              data: (_) {
+                final groups = visible;
                 if (groups.isEmpty) {
                   return Center(
                     key: const Key('ready-empty'),
@@ -415,6 +526,115 @@ class _SmallBtn extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [Icon(icon, size: 16), const SizedBox(width: 4), Text(label)],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Multi-select of the communes that have devices waiting, grouped by wilaya.
+/// Pops the new selection, or nothing when dismissed.
+class _CommuneSheet extends StatefulWidget {
+  const _CommuneSheet({required this.counts, required this.selected, required this.labelOf});
+
+  /// Devices per [communeKey].
+  final Map<String, int> counts;
+  final Set<String> selected;
+  final String Function(String key, String lang) labelOf;
+
+  @override
+  State<_CommuneSheet> createState() => _CommuneSheetState();
+}
+
+class _CommuneSheetState extends State<_CommuneSheet> {
+  late final Set<String> _sel = {...widget.selected};
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = context.colors;
+    final lang = Localizations.localeOf(context).languageCode;
+    int wilayaOf(String k) => int.tryParse(k.substring(0, k.indexOf('|'))) ?? 16;
+    final keys = widget.counts.keys.toList()
+      ..sort((a, b) {
+        final w = wilayaOf(a).compareTo(wilayaOf(b));
+        return w != 0 ? w : widget.labelOf(a, lang).compareTo(widget.labelOf(b, lang));
+      });
+    final wilayas = <int>{for (final k in keys) wilayaOf(k)}.toList();
+    String wilayaName(int w) => switch (w) {
+      35 => l.wilaya35,
+      _ => l.wilaya16,
+    };
+
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 8, 4),
+              child: Row(
+                children: [
+                  Expanded(child: Text(l.fCom, style: Theme.of(context).textTheme.titleMedium)),
+                  TextButton(
+                    key: const Key('communes-clear'),
+                    onPressed: _sel.isEmpty ? null : () => setState(_sel.clear),
+                    child: Text(l.comClear),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: keys.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        l.none,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: c.muted),
+                      ),
+                    )
+                  : ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final w in wilayas) ...[
+                          Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 20, 2),
+                            child: Text(
+                              wilayaName(w),
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.muted),
+                            ),
+                          ),
+                          for (final k in keys.where((k) => wilayaOf(k) == w))
+                            CheckboxListTile(
+                              key: Key('commune-$k'),
+                              value: _sel.contains(k),
+                              onChanged: (v) => setState(() => v == true ? _sel.add(k) : _sel.remove(k)),
+                              controlAffinity: ListTileControlAffinity.leading,
+                              title: Text(widget.labelOf(k, lang)),
+                              secondary: Text(
+                                '${widget.counts[k]}',
+                                style: TextStyle(fontWeight: FontWeight.w700, color: c.primary),
+                              ),
+                            ),
+                        ],
+                      ],
+                    ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 16),
+              child: SizedBox(
+                height: 48,
+                child: FilledButton(
+                  key: const Key('communes-apply'),
+                  onPressed: () => Navigator.of(context).pop(_sel),
+                  child: Text(_sel.isEmpty ? l.comAll : '${l.comApply} (${_sel.length})'),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

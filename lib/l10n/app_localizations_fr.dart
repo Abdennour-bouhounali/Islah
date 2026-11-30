@@ -1480,4 +1480,41 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noPhotos => 'Aucune photo';
+
+  @override
+  String get comAll => 'Toutes les communes';
+
+  @override
+  String comsN(String p0) {
+    return '$p0 communes';
+  }
+
+  @override
+  String get comApply => 'Appliquer';
+
+  @override
+  String get comClear => 'Effacer';
+
+  @override
+  String get printList => 'Imprimer (PDF)';
+
+  @override
+  String get pdfReadyTitle => 'Liste des appareils à remettre';
+
+  @override
+  String get pdfOrder => 'Réception';
+
+  @override
+  String get pdfStatus => 'Statut';
+
+  @override
+  String get pdfWait => 'Attente';
+
+  @override
+  String pdfTotal(String p0, String p1) {
+    return 'Appareils : $p0 · Clients : $p1';
+  }
+
+  @override
+  String get pdfPrinted => 'Imprimé le';
 }

@@ -4,19 +4,8 @@ import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../models/ticket_status.dart';
 
-/// A status, always shown as colour and word together (`.pill` in the prototype).
-class StatusPill extends StatelessWidget {
-  const StatusPill(this.status, {super.key, this.suffix});
-
-  final DisplayStatus status;
-
-  /// Text added after the label, e.g. a count.
-  final String? suffix;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final label = switch (status) {
+/// The word for [status] (`ST` in the prototype).
+String statusLabel(AppLocalizations l, DisplayStatus status) => switch (status) {
       DisplayStatus.received => l.stReceived,
       DisplayStatus.atSoficlef => l.stAtSoficlef,
       DisplayStatus.missing => l.stMissing,
@@ -29,6 +18,19 @@ class StatusPill extends StatelessWidget {
       DisplayStatus.delivered => l.stDelivered,
       DisplayStatus.cancelled => l.stCancelled,
     };
+
+/// A status, always shown as colour and word together (`.pill` in the prototype).
+class StatusPill extends StatelessWidget {
+  const StatusPill(this.status, {super.key, this.suffix});
+
+  final DisplayStatus status;
+
+  /// Text added after the label, e.g. a count.
+  final String? suffix;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = statusLabel(AppLocalizations.of(context), status);
     return _Pill(
       text: '$label${suffix ?? ''}',
       color: context.colors.status(status),

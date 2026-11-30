@@ -1079,5 +1079,33 @@
   "searchJournal": "ابحث: اسم، رقم، زبون",
   "openFile": "فتح الملف كاملًا",
   "seeDetails": "عرض التفاصيل",
-  "noPhotos": "لا توجد صور"
+  "noPhotos": "لا توجد صور",
+  "comAll": "كل البلديات",
+  "comsN": "{p0} بلديات",
+  "@comsN": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "comApply": "تطبيق",
+  "comClear": "مسح",
+  "printList": "طباعة PDF",
+  "pdfReadyTitle": "قائمة الأجهزة للتسليم",
+  "pdfOrder": "الطلبية",
+  "pdfStatus": "الحالة",
+  "pdfWait": "الانتظار",
+  "pdfTotal": "الأجهزة: {p0} · الزبائن: {p1}",
+  "@pdfTotal": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfPrinted": "طُبعت في"
 }

@@ -1522,4 +1522,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noPhotos => 'لا توجد صور';
+
+  @override
+  String get comAll => 'كل البلديات';
+
+  @override
+  String comsN(String p0) {
+    return '$p0 بلديات';
+  }
+
+  @override
+  String get comApply => 'تطبيق';
+
+  @override
+  String get comClear => 'مسح';
+
+  @override
+  String get printList => 'طباعة PDF';
+
+  @override
+  String get pdfReadyTitle => 'قائمة الأجهزة للتسليم';
+
+  @override
+  String get pdfOrder => 'الطلبية';
+
+  @override
+  String get pdfStatus => 'الحالة';
+
+  @override
+  String get pdfWait => 'الانتظار';
+
+  @override
+  String pdfTotal(String p0, String p1) {
+    return 'الأجهزة: $p0 · الزبائن: $p1';
+  }
+
+  @override
+  String get pdfPrinted => 'طُبعت في';
 }

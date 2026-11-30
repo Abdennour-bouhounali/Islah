@@ -2365,6 +2365,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد صور'**
   String get noPhotos;
+
+  /// No description provided for @comAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل البلديات'**
+  String get comAll;
+
+  /// No description provided for @comsN.
+  ///
+  /// In ar, this message translates to:
+  /// **'{p0} بلديات'**
+  String comsN(String p0);
+
+  /// No description provided for @comApply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق'**
+  String get comApply;
+
+  /// No description provided for @comClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get comClear;
+
+  /// No description provided for @printList.
+  ///
+  /// In ar, this message translates to:
+  /// **'طباعة PDF'**
+  String get printList;
+
+  /// No description provided for @pdfReadyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة الأجهزة للتسليم'**
+  String get pdfReadyTitle;
+
+  /// No description provided for @pdfOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبية'**
+  String get pdfOrder;
+
+  /// No description provided for @pdfStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get pdfStatus;
+
+  /// No description provided for @pdfWait.
+  ///
+  /// In ar, this message translates to:
+  /// **'الانتظار'**
+  String get pdfWait;
+
+  /// No description provided for @pdfTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجهزة: {p0} · الزبائن: {p1}'**
+  String pdfTotal(String p0, String p1);
+
+  /// No description provided for @pdfPrinted.
+  ///
+  /// In ar, this message translates to:
+  /// **'طُبعت في'**
+  String get pdfPrinted;
 }
 
 class _AppLocalizationsDelegate

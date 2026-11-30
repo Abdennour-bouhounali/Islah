@@ -1079,5 +1079,33 @@
   "searchJournal": "Nom, numéro, client",
   "openFile": "Ouvrir le dossier complet",
   "seeDetails": "Voir le détail",
-  "noPhotos": "Aucune photo"
+  "noPhotos": "Aucune photo",
+  "comAll": "Toutes les communes",
+  "comsN": "{p0} communes",
+  "comApply": "Appliquer",
+  "comClear": "Effacer",
+  "printList": "Imprimer (PDF)",
+  "pdfReadyTitle": "Liste des appareils à remettre",
+  "pdfOrder": "Réception",
+  "pdfStatus": "Statut",
+  "pdfWait": "Attente",
+  "pdfTotal": "Appareils : {p0} · Clients : {p1}",
+  "pdfPrinted": "Imprimé le",
+  "@comsN": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@pdfTotal": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  }
 }
