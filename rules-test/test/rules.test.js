@@ -1116,3 +1116,105 @@ describe('settings and unknown collections', () => {
     await assertFails(setDoc(doc(db('admin1'), 'tickets/tReceived/notes/n1'), { a: 1 }));
   });
 });
+
+// ---------- logins: self-service username change (account_service.dart) ----------
+
+describe('logins and self rename', () => {
+  const me = (uid) => env.authenticatedContext(uid, { email: `${uid}@islah.local` }).firestore();
+  const selfLog = (uid, changes = {}) => ({
+    ...logLine(uid, 'user.update'),
+    entity: { type: 'user', id: uid, label: uid },
+    changes,
+  });
+  const rename = (fs, uid, next, { oldDoc = 'set', nextDoc = 'set', email = `${uid}@islah.local` } = {}) => {
+    const b = writeBatch(fs);
+    if (nextDoc === 'set') b.set(doc(fs, 'logins', next), { uid, email, active: true });
+    else if (nextDoc === 'update') b.update(doc(fs, 'logins', next), { active: true });
+    if (oldDoc === 'set') b.set(doc(fs, 'logins', uid), { uid, email, active: false });
+    else if (oldDoc === 'update') b.update(doc(fs, 'logins', uid), { active: false });
+    b.update(doc(fs, 'users', uid), { username: next });
+    b.set(doc(collection(fs, 'logs')), selfLog(uid, { username: [uid, next] }));
+    return b.commit();
+  };
+
+  it('anyone can read one login doc before sign-in, nobody can list them', async () => {
+    await assertSucceeds(getDoc(doc(db(null), 'logins/someone')));
+    await assertFails(getDocs(collection(db(null), 'logins')));
+    await assertFails(getDocs(collection(me('agent1'), 'logins')));
+  });
+
+  it('first sign-in backfill: own current name, own email', async () => {
+    await assertSucceeds(setDoc(doc(me('agent1'), 'logins/agent1'), { uid: 'agent1', email: 'agent1@islah.local', active: true }));
+    await assertFails(setDoc(doc(me('agent2'), 'logins/agent1x'), { uid: 'agent2', email: 'agent2@islah.local', active: true }));
+    await assertFails(setDoc(doc(me('agent2'), 'logins/agent2'), { uid: 'agent2', email: 'agent1@islah.local', active: true }));
+    await assertFails(setDoc(doc(me('agent2'), 'logins/agent2'), { uid: 'agent1', email: 'agent2@islah.local', active: true }));
+  });
+
+  it('an agent renames self', async () => {
+    await assertSucceeds(rename(me('agent1'), 'agent1', 'yacine.m'));
+  });
+
+  it('an admin renames self', async () => {
+    await assertSucceeds(rename(me('admin1'), 'admin1', 'chef'));
+  });
+
+  it('the rename needs every piece of the batch', async () => {
+    const fs = me('agent1');
+    // users doc alone
+    await assertFails(updateDoc(doc(fs, 'users/agent1'), { username: 'yacine.m' }));
+    // old name not retired
+    await assertFails(rename(fs, 'agent1', 'yacine.m', { oldDoc: 'none' }));
+    // with a foreign email
+    await assertFails(rename(fs, 'agent1', 'yacine.m', { email: 'agent2@islah.local' }));
+    // invalid name
+    await assertFails(rename(fs, 'agent1', 'Bad Name'));
+  });
+
+  it('a name held by someone else cannot be taken', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'logins/taken'), { uid: 'agent2', email: 'agent2@islah.local', active: false }),
+    );
+    await assertFails(rename(me('agent1'), 'agent1', 'taken', { nextDoc: 'update' }));
+    await assertFails(rename(me('agent1'), 'agent1', 'taken'));
+  });
+
+  it('nobody renames another account', async () => {
+    const fs = me('admin1');
+    const b = writeBatch(fs);
+    b.set(doc(fs, 'logins', 'x.y'), { uid: 'agent1', email: 'agent1@islah.local', active: true });
+    b.update(doc(fs, 'users', 'agent1'), { username: 'x.y' });
+    await assertFails(b.commit());
+  });
+
+  it('own old name can be taken back', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const fs = ctx.firestore();
+      await setDoc(doc(fs, 'logins/agent1'), { uid: 'agent1', email: 'agent1@islah.local', active: true });
+      await setDoc(doc(fs, 'logins/old1'), { uid: 'agent1', email: 'agent1@islah.local', active: false });
+    });
+    await assertSucceeds(rename(me('agent1'), 'agent1', 'old1', { oldDoc: 'update', nextDoc: 'update' }));
+  });
+
+  it('admin creates the login doc of a new account in the same batch', async () => {
+    const fs = db('admin1');
+    const b = writeBatch(fs);
+    b.set(doc(fs, 'users/new1'), { ...userDoc('new1', USERS.agent1), username: 'karim.b', createdBy: 'admin1', createdAt: serverTimestamp() });
+    b.set(doc(fs, 'logins/karim.b'), { uid: 'new1', email: 'karim.b@islah.local', active: true });
+    await assertSucceeds(b.commit());
+    await assertFails(setDoc(doc(fs, 'logins/agent2'), { uid: 'agent2', email: 'admin1@islah.local', active: true }));
+  });
+
+  it('a user logs their own password / username change, not someone else\'s', async () => {
+    await assertSucceeds(setDoc(doc(collection(db('agent1'), 'logs')), { ...selfLog('agent1'), data: { password: 'changed' } }));
+    await assertFails(setDoc(doc(collection(db('agent1'), 'logs')), selfLog('agent2')));
+    await assertFails(setDoc(doc(collection(db('agent1'), 'logs')), { ...selfLog('agent1'), action: 'user.disable' }));
+  });
+
+  it('login docs are never deleted', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'logins/agent1'), { uid: 'agent1', email: 'agent1@islah.local', active: true }),
+    );
+    await assertFails(deleteDoc(doc(me('agent1'), 'logins/agent1')));
+    await assertFails(deleteDoc(doc(db('admin1'), 'logins/agent1')));
+  });
+});

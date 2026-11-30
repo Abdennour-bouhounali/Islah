@@ -179,7 +179,19 @@ service cloud.firestore {
         (isSelf(uid)
           && changedKeys().hasOnly(['lang'])
           && incoming().lang in ['ar', 'fr'])
-        // Admin edits; username (= Auth email) and creation stamp are fixed;
+        // Anyone may rename themselves (account_service.dart): the new name
+        // must point at them in logins/ after the batch (logins/ creation is
+        // first-come, so a name held by someone else cannot be taken).
+        || (isSelf(uid)
+          && signedIn()
+          && changedKeys().hasOnly(['username'])
+          && incoming().username is string
+          && incoming().username.matches('^[a-z0-9._-]{3,20}$')
+          && getAfter(loginPath(incoming().username)).data.uid == uid
+          && getAfter(loginPath(incoming().username)).data.active == true
+          && getAfter(loginPath(resource.data.username)).data.uid == uid
+          && getAfter(loginPath(resource.data.username)).data.active == false)
+        // Admin edits; username (renamed only by its owner) and creation stamp are fixed;
         // an admin can never disable, soft-delete or demote their own account.
         || (isAdmin()
           && validUser(incoming())
@@ -188,6 +200,58 @@ service cloud.firestore {
 
       // Admin permanent deletion of another account (admin_delete.dart).
       allow delete: if isAdmin() && !isSelf(uid);
+    }
+
+    // ---------- logins: username -> fixed Auth email ----------
+
+    // logins/{username} = {uid, email, active} (account_service.dart).
+    // Read one by one before sign-in (the login page resolves the typed
+    // username); never listed. `active: false` = retired username, reserved.
+    function loginPath(name) {
+      return /databases/$(database)/documents/logins/$(name);
+    }
+
+    function validLogin(name, d) {
+      return name.matches('^[a-z0-9._-]{3,20}$')
+        && d.keys().hasAll(['uid', 'email', 'active'])
+        && d.keys().hasOnly(['uid', 'email', 'active'])
+        && d.uid is string
+        && d.email is string
+        && d.active is bool;
+    }
+
+    match /logins/{name} {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if validLogin(name, incoming())
+        && (
+          // Own name, with own Auth email: the current one (first sign-in
+          // backfill, or retiring it during a rename) or the new one of a
+          // rename (the users doc carries it after the batch).
+          (signedIn()
+            && incoming().uid == request.auth.uid
+            && incoming().email == request.auth.token.email
+            && (incoming().active == true
+                  ? getAfter(userPath(request.auth.uid)).data.username == name
+                  : get(userPath(request.auth.uid)).data.username == name))
+          // Admin creating an account (user_admin_impl.dart).
+          || (isAdmin()
+            && incoming().active == true
+            && incoming().email == name + '@islah.local'
+            && getAfter(userPath(incoming().uid)).data.username == name)
+        );
+
+      // The owner retires their current name or takes back an old one.
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && changedKeys().hasOnly(['active'])
+        && incoming().active is bool
+        && (incoming().active == false
+              ? get(userPath(request.auth.uid)).data.username == name
+              : getAfter(userPath(request.auth.uid)).data.username == name);
+
+      allow delete: if false;
     }
 
     // ---------- logs: append-only ----------
@@ -224,8 +288,13 @@ service cloud.firestore {
         && incoming().at == request.time
         && incoming().action in logActions()
         && incoming().ticketIds is list
-        // Only admins write account log lines and permanent deletions.
-        && (!(incoming().action in userLogActions()) || me().role == 'admin')
+        // Only admins write account log lines and permanent deletions,
+        // except a user's own `user.update` (username / password change).
+        && (!(incoming().action in userLogActions())
+            || me().role == 'admin'
+            || (incoming().action == 'user.update'
+                && incoming().entity.type == 'user'
+                && incoming().entity.id == request.auth.uid))
         && (incoming().action != 'admin.delete' || me().role == 'admin');
       allow update, delete: if false;
     }

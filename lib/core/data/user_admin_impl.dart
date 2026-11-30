@@ -23,6 +23,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 import '../models/people.dart';
 import '../models/soficlef_docs.dart';
+import 'account_service.dart' show loginsCol;
 import 'contracts.dart';
 import 'emulator_config.dart';
 
@@ -96,6 +97,8 @@ class FirestoreUserAdmin implements UserAdmin {
 
     final taken = await _users.where('username', isEqualTo: login).limit(1).get();
     if (taken.docs.isNotEmpty) throw _invalid('usernameTaken');
+    // A username another account used before renaming itself stays reserved.
+    if ((await _db.collection(loginsCol).doc(login).get()).exists) throw _invalid('usernameTaken');
 
     final secondary = await _openSecondary();
     try {
@@ -130,6 +133,11 @@ class FirestoreUserAdmin implements UserAdmin {
       batch.set(_users.doc(user.uid), {
         ...user.toMap(),
         'createdAt': FieldValue.serverTimestamp(),
+      });
+      batch.set(_db.collection(loginsCol).doc(login), {
+        'uid': user.uid,
+        'email': usernameToEmail(login),
+        'active': true,
       });
       batch.set(_db.collection(Col.logs).doc(), _log(
         by: by,

@@ -1517,4 +1517,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pdfPrinted => 'Imprimé le';
+
+  @override
+  String get mAccount => 'Mon compte';
+
+  @override
+  String get accUsername => 'Changer l’identifiant';
+
+  @override
+  String get accPassword => 'Changer le mot de passe';
+
+  @override
+  String get fNewUser => 'Nouvel identifiant';
+
+  @override
+  String get fCurPw => 'Mot de passe actuel';
+
+  @override
+  String get fNewPw => 'Nouveau mot de passe';
+
+  @override
+  String get fNewPw2 => 'Retapez le nouveau mot de passe';
+
+  @override
+  String get errCurPw => 'Mot de passe actuel incorrect';
+
+  @override
+  String get errPwMatch => 'Les deux mots de passe sont différents';
+
+  @override
+  String get errNoChange => 'Aucun changement';
+
+  @override
+  String get accUserNote =>
+      'Utilisez le nouvel identifiant à la prochaine connexion. L’ancien ne fonctionnera plus.';
+
+  @override
+  String get accUserDone => 'Identifiant modifié';
+
+  @override
+  String get accPwDone => 'Mot de passe modifié';
 }

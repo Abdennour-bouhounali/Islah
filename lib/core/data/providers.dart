@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/session_controller.dart';
 import '../models/people.dart';
+import 'account_service.dart';
 import 'admin_delete.dart';
 import 'contracts.dart';
 import 'handover_contracts.dart';
@@ -127,5 +128,9 @@ final photoStoreProvider = Provider<PhotoStore>((ref) => FirestorePhotoStore(ref
 
 /// Admin-only permanent deletion.
 final adminDeleteProvider = Provider<AdminDelete>((ref) => FirestoreAdminDelete(ref.watch(firestoreProvider)));
+
+/// Self-service username / password changes of the signed-in user.
+final accountServiceProvider = Provider<AccountService>(
+    (ref) => AccountService(ref.watch(firebaseAuthProvider), ref.watch(firestoreProvider)));
 
 final userAdminProvider = Provider<UserAdmin>((ref) => FirestoreUserAdmin(ref.watch(firestoreProvider)));

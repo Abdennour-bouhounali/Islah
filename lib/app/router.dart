@@ -21,6 +21,7 @@ import '../features/tickets/new_reception_page.dart';
 import '../features/tickets/receipt_page.dart';
 import '../features/tickets/reception_page.dart';
 import '../features/tickets/ticket_page.dart';
+import '../features/settings/account_page.dart';
 import '../features/tickets/tickets_page.dart';
 import '../features/users/user_form_page.dart';
 import '../features/users/users_page.dart';
@@ -46,6 +47,8 @@ class Routes {
   static const productRefs = '/users/refs';
   static const users = '/users';
   static const userNew = '/users/new';
+  static const accountUsername = '/account/username';
+  static const accountPassword = '/account/password';
 
   /// Order view.
   static String reception(String id) => '/reception/$id';
@@ -143,6 +146,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.shipments, builder: (_, _) => const ShipmentsPage()),
       GoRoute(path: Routes.alerts, builder: (_, _) => const AlertsPage()),
       GoRoute(path: Routes.journal, builder: (_, _) => const JournalPage()),
+      GoRoute(
+        path: Routes.accountUsername,
+        builder: (_, _) => const AccountPage(mode: AccountEdit.username),
+      ),
+      GoRoute(
+        path: Routes.accountPassword,
+        builder: (_, _) => const AccountPage(mode: AccountEdit.password),
+      ),
       GoRoute(path: Routes.shipmentPattern, builder: (_, s) => ShipmentPage(bonNumber: s.pathParameters['bon']!)),
       GoRoute(
         path: Routes.returnPattern,

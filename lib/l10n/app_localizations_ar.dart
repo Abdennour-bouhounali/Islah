@@ -1559,4 +1559,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pdfPrinted => 'طُبعت في';
+
+  @override
+  String get mAccount => 'حسابي';
+
+  @override
+  String get accUsername => 'تغيير اسم المستخدم';
+
+  @override
+  String get accPassword => 'تغيير كلمة السر';
+
+  @override
+  String get fNewUser => 'اسم المستخدم الجديد';
+
+  @override
+  String get fCurPw => 'كلمة السر الحالية';
+
+  @override
+  String get fNewPw => 'كلمة السر الجديدة';
+
+  @override
+  String get fNewPw2 => 'أعد كتابة كلمة السر الجديدة';
+
+  @override
+  String get errCurPw => 'كلمة السر الحالية غير صحيحة';
+
+  @override
+  String get errPwMatch => 'كلمتا السر غير متطابقتين';
+
+  @override
+  String get errNoChange => 'لا يوجد أي تغيير';
+
+  @override
+  String get accUserNote =>
+      'ستستعمل اسم المستخدم الجديد عند الدخول القادم. الاسم القديم لن يعمل بعد الآن.';
+
+  @override
+  String get accUserDone => 'تم تغيير اسم المستخدم';
+
+  @override
+  String get accPwDone => 'تم تغيير كلمة السر';
 }

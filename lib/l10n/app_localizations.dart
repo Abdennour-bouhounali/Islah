@@ -2431,6 +2431,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'طُبعت في'**
   String get pdfPrinted;
+
+  /// No description provided for @mAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get mAccount;
+
+  /// No description provided for @accUsername.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير اسم المستخدم'**
+  String get accUsername;
+
+  /// No description provided for @accPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير كلمة السر'**
+  String get accPassword;
+
+  /// No description provided for @fNewUser.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم الجديد'**
+  String get fNewUser;
+
+  /// No description provided for @fCurPw.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الحالية'**
+  String get fCurPw;
+
+  /// No description provided for @fNewPw.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الجديدة'**
+  String get fNewPw;
+
+  /// No description provided for @fNewPw2.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد كتابة كلمة السر الجديدة'**
+  String get fNewPw2;
+
+  /// No description provided for @errCurPw.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الحالية غير صحيحة'**
+  String get errCurPw;
+
+  /// No description provided for @errPwMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتا السر غير متطابقتين'**
+  String get errPwMatch;
+
+  /// No description provided for @errNoChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد أي تغيير'**
+  String get errNoChange;
+
+  /// No description provided for @accUserNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستستعمل اسم المستخدم الجديد عند الدخول القادم. الاسم القديم لن يعمل بعد الآن.'**
+  String get accUserNote;
+
+  /// No description provided for @accUserDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير اسم المستخدم'**
+  String get accUserDone;
+
+  /// No description provided for @accPwDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير كلمة السر'**
+  String get accPwDone;
 }
 
 class _AppLocalizationsDelegate

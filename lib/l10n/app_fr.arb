@@ -1107,5 +1107,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "mAccount": "Mon compte",
+  "accUsername": "Changer l’identifiant",
+  "accPassword": "Changer le mot de passe",
+  "fNewUser": "Nouvel identifiant",
+  "fCurPw": "Mot de passe actuel",
+  "fNewPw": "Nouveau mot de passe",
+  "fNewPw2": "Retapez le nouveau mot de passe",
+  "errCurPw": "Mot de passe actuel incorrect",
+  "errPwMatch": "Les deux mots de passe sont différents",
+  "errNoChange": "Aucun changement",
+  "accUserNote": "Utilisez le nouvel identifiant à la prochaine connexion. L’ancien ne fonctionnera plus.",
+  "accUserDone": "Identifiant modifié",
+  "accPwDone": "Mot de passe modifié"
 }

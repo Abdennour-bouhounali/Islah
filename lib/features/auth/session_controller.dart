@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/data/account_service.dart';
 import '../../core/data/providers.dart';
 import '../../core/models/people.dart';
 
@@ -119,10 +120,11 @@ class SessionController {
   /// Returns null on success, otherwise the reason the sign-in failed.
   Future<AuthFailure?> signIn(String username, String password) async {
     try {
-      final cred = await _auth.signInWithEmailAndPassword(
-        email: usernameToEmail(username),
-        password: password,
-      );
+      // The username may have been changed: logins/{username} gives the
+      // account's fixed Auth email (account_service.dart).
+      final email = await loginEmailFor(_db, username);
+      if (email == null) return AuthFailure.wrongCredentials;
+      final cred = await _auth.signInWithEmailAndPassword(email: email, password: password);
       final uid = cred.user!.uid;
       final snap = await _db.collection('users').doc(uid).get();
       final data = snap.data();
@@ -131,6 +133,7 @@ class SessionController {
         await _auth.signOut();
         return AuthFailure.disabled;
       }
+      await ensureLoginDoc(_db, user, cred.user!.email);
       try {
         await _db.collection('logs').add({
           'at': FieldValue.serverTimestamp(),

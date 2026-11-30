@@ -38,6 +38,25 @@ class MorePage extends ConsumerWidget {
           Card(
             child: Column(
               children: [
+                _tile(
+                  Icons.alternate_email,
+                  t.accUsername,
+                  () => context.push(Routes.accountUsername),
+                  key: const Key('more-username'),
+                ),
+                _tile(
+                  Icons.password,
+                  t.accPassword,
+                  () => context.push(Routes.accountPassword),
+                  key: const Key('more-password'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
                 _tile(Icons.people_outline, t.mClients, () => context.push(Routes.customers)),
                 _tile(Icons.description_outlined, t.mShips, () => context.push(Routes.shipments)),
                 _tile(
