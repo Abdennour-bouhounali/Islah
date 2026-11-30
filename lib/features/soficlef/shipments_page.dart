@@ -9,6 +9,7 @@ import '../../core/models/soficlef_docs.dart';
 import '../../core/models/ticket_status.dart';
 import '../../core/widgets/ref_text.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/widgets/search_field.dart';
 import '../tickets/widgets/cycle_card.dart' show fmtDate;
 
 /// Bons archive, newest first. Ported from `V.ships`.
@@ -22,20 +23,30 @@ class ShipmentsPage extends ConsumerWidget {
     final list = ref.watch(shipmentListProvider(false));
     return Scaffold(
       appBar: AppBar(title: Text(t.tShips)),
-      body: list.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(t.errGeneric)),
-        data: (items) => items.isEmpty
-            ? Center(
-                key: const Key('shipments-empty'),
-                child: Text(t.none, style: TextStyle(color: c.muted)),
-              )
-            : ListView.separated(
-                padding: const EdgeInsetsDirectional.all(14),
-                itemCount: items.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (_, i) => _ShipmentCard(shipment: items[i]),
-              ),
+      body: SearchableBody(
+        fieldKey: const Key('shipments-search'),
+        hint: t.searchBon,
+        builder: (context, q) => list.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => Center(child: Text(t.errGeneric)),
+          data: (all) {
+            final items = [
+              for (final sh in all)
+                if (matchesQuery(q, [sh.bonNumber, sh.agent.fullName, sh.agent.phone, ...sh.lines.map((l) => l.ref)])) sh,
+            ];
+            return items.isEmpty
+                ? Center(
+                    key: const Key('shipments-empty'),
+                    child: Text(t.none, style: TextStyle(color: c.muted)),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsetsDirectional.all(14),
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (_, i) => _ShipmentCard(shipment: items[i]),
+                  );
+          },
+        ),
       ),
     );
   }

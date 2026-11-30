@@ -1324,4 +1324,202 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rtSearch => 'ابحث: رقم، اسم، هاتف، مرجع، وصل، عطل';
+
+  @override
+  String durDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم',
+      zero: 'أقل من يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jrAllActions => 'كل العمليات';
+
+  @override
+  String get jrgReception => 'الاستلام';
+
+  @override
+  String get jrgSoficlef => 'SOFICLEF';
+
+  @override
+  String get jrgShop => 'الفحص وإعادة الإرسال';
+
+  @override
+  String get jrgHandover => 'الإبلاغ والتسليم';
+
+  @override
+  String get jrgAccounts => 'الحسابات';
+
+  @override
+  String get jrAllDates => 'كل التواريخ';
+
+  @override
+  String get jrToday => 'اليوم';
+
+  @override
+  String get jr7 => 'آخر 7 أيام';
+
+  @override
+  String get jr30 => 'آخر 30 يومًا';
+
+  @override
+  String get jrPick => 'اختيار فترة';
+
+  @override
+  String get jrMore => 'عرض المزيد';
+
+  @override
+  String get offBanner =>
+      'بدون اتصال. تُحفظ عملياتك على الهاتف وتُرسل عند عودة الاتصال.';
+
+  @override
+  String offPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عملية في انتظار الإرسال',
+      many: '$count عملية في انتظار الإرسال',
+      few: '$count عمليات في انتظار الإرسال',
+      two: 'عمليتان في انتظار الإرسال',
+      one: 'عملية واحدة في انتظار الإرسال',
+      zero: 'لا عملية في انتظار الإرسال',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offSaved => 'حُفظ على الهاتف، يُرسل عند عودة الاتصال';
+
+  @override
+  String get offRefused =>
+      'رُفضت عملية سُجِّلت بدون اتصال: تغيّرت حالة الجهاز في الأثناء. راجِع الملف.';
+
+  @override
+  String get hdDelete => 'حذف نهائي';
+
+  @override
+  String get hdWarnTitle => 'حذف نهائي؟';
+
+  @override
+  String get hdWarn =>
+      'لا يمكن التراجع عن هذا الحذف. يبقى في السجل سطر يذكر من حذف ماذا ومتى.';
+
+  @override
+  String hdTicket(String name) {
+    return 'سيُحذف ملف الجهاز $name وصوره، ويُزال من طلبيته ومن وصولاته.';
+  }
+
+  @override
+  String hdReception(String name) {
+    return 'ستُحذف الطلبية $name وكل أجهزتها وصورها، وتُزال من وصولاتها.';
+  }
+
+  @override
+  String hdCustomer(String name) {
+    return 'سيُحذف الزبون $name وكل طلبياته وأجهزتها وصورها.';
+  }
+
+  @override
+  String hdPhoto(String name) {
+    return 'ستُحذف هذه الصورة من الملف $name.';
+  }
+
+  @override
+  String hdUser(String name) {
+    return 'سيُحذف حساب $name. تبقى عملياته في السجل باسمه، ولا يمكن إعادة استعمال اسم المستخدم نفسه.';
+  }
+
+  @override
+  String hdAgent(String name) {
+    return 'سيُحذف العون $name من القائمة. الوصولات القديمة تحتفظ باسمه.';
+  }
+
+  @override
+  String hdRef(String name) {
+    return 'سيُحذف المرجع $name من الاقتراحات. الأجهزة المسجلة تحتفظ به.';
+  }
+
+  @override
+  String hdShipment(String name) {
+    return 'سيُحذف الوصل $name وصورته. تحتفظ الأجهزة بدوراتها.';
+  }
+
+  @override
+  String hdReturn(String name) {
+    return 'سيُحذف مستند الإرجاع $name وصوره. حالات الأجهزة لا تتغير.';
+  }
+
+  @override
+  String get hdBonBusy =>
+      'لا يمكن حذف وصل ما زالت أجهزته عند SOFICLEF. سجّل استرجاعها أولًا.';
+
+  @override
+  String get hdDone => 'حُذف نهائيًا';
+
+  @override
+  String hdLog(String name) {
+    return 'حذف نهائيًا $name';
+  }
+
+  @override
+  String get tAgents => 'أعوان SOFICLEF';
+
+  @override
+  String get tRefs => 'مراجع المنتجات';
+
+  @override
+  String get secReturns => 'مستندات الإرجاع';
+
+  @override
+  String refUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'استُعمل $count مرة',
+      many: 'استُعمل $count مرة',
+      few: 'استُعمل $count مرات',
+      two: 'استُعمل مرتين',
+      one: 'استُعمل مرة',
+      zero: 'لم يُستعمل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchHint => 'بحث';
+
+  @override
+  String get searchAgent => 'ابحث بالاسم أو الهاتف';
+
+  @override
+  String get searchRef => 'ابحث عن مرجع';
+
+  @override
+  String get searchCommune => 'ابحث عن البلدية بالعربية أو الفرنسية';
+
+  @override
+  String get searchBon => 'ابحث برقم الوصل أو اسم العون';
+
+  @override
+  String get searchUser => 'ابحث بالاسم أو اسم المستخدم أو الهاتف';
+
+  @override
+  String get searchJournal => 'ابحث: اسم، رقم، زبون';
+
+  @override
+  String get openFile => 'فتح الملف كاملًا';
+
+  @override
+  String get seeDetails => 'عرض التفاصيل';
+
+  @override
+  String get noPhotos => 'لا توجد صور';
 }

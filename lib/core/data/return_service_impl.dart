@@ -13,7 +13,7 @@ import 'ticket_transitions.dart';
 /// Registers a SOFICLEF return document in one transaction: the verdict on
 /// each ticket's last cycle, the status changes and reception counters, the
 /// shipments' `returnedCount` / `status`, the `returns/{id}` document, the agent
-/// directory, the optional scan and one `return.create` log line.
+/// directory, the optional scans and one `return.create` log line.
 ///
 /// A unit counts as physically returned when its verdict is not NO LIVRE. Such
 /// a ticket leaves `at_soficlef`, so it can never be counted twice. A NO LIVRE
@@ -36,7 +36,7 @@ class FirestoreReturnService implements ReturnService {
     required List<String> bonNumbers,
     required List<ReturnUnit> units,
     List<UnmatchedLine> unmatched = const [],
-    Uint8List? scan,
+    List<Uint8List> scans = const [],
   }) async {
     // ---- validation -------------------------------------------------------
     if (units.isEmpty && unmatched.isEmpty) throw const WorkflowError(WorkflowErrorCode.invalidInput, 'units');
@@ -65,7 +65,7 @@ class FirestoreReturnService implements ReturnService {
       cleanUnmatched.add(UnmatchedLine(ref: ref, qty: l.qty, verdict: l.verdict, note: cleanText(l.note)));
     }
     final cleanedAgent = cleanAgent(agent);
-    checkScan(scan);
+    scans.forEach(checkScan);
 
     final now = _clock();
     final number = cleanText(docNumber) ?? _generatedNumber(now);
@@ -80,13 +80,13 @@ class FirestoreReturnService implements ReturnService {
     ];
     final unitBons = {for (final u in cleanUnits) u.bonNumber};
     // tickets + shipments + return + log + agent + photo; receptions are added after the reads.
-    final fixedWrites = cleanUnits.length + unitBons.length + 3 + (scan == null ? 0 : 1);
+    final fixedWrites = cleanUnits.length + unitBons.length + 3 + scans.length;
     if (fixedWrites > maxWritesPerTransaction) {
       throw const WorkflowError(WorkflowErrorCode.invalidInput, 'too many units');
     }
 
     final returnRef = _db.collection(Col.returns).doc();
-    final photoRef = scan == null ? null : _db.collection(Col.photos).doc();
+    final photoRefs = [for (final _ in scans) _db.collection(Col.photos).doc()];
     final shipmentsCol = _db.collection(Col.shipments);
 
     return _db.runTransaction<ReturnDoc>((tx) async {
@@ -168,10 +168,10 @@ class FirestoreReturnService implements ReturnService {
       }
 
       agentTx.write(tx, by);
-      if (photoRef != null) {
+      for (var i = 0; i < scans.length; i++) {
         tx.set(
-          photoRef,
-          scanPhotoData(scan!, kind: 'return', by: by, extra: {'returnId': returnRef.id, 'docNumber': number}),
+          photoRefs[i],
+          scanPhotoData(scans[i], kind: 'return', by: by, extra: {'returnId': returnRef.id, 'docNumber': number}),
         );
       }
 
@@ -184,7 +184,8 @@ class FirestoreReturnService implements ReturnService {
         'unmatched': [for (final l in cleanUnmatched) l.toMap()],
         'receivedCount': received,
         'missingCount': missing,
-        'scanPhotoId': photoRef?.id,
+        'scanPhotoId': photoRefs.isEmpty ? null : photoRefs.first.id,
+        'scanPhotoIds': [for (final r in photoRefs) r.id],
         'createdAt': FieldValue.serverTimestamp(),
         'createdBy': by.uid,
         'updatedAt': FieldValue.serverTimestamp(),
@@ -216,7 +217,7 @@ class FirestoreReturnService implements ReturnService {
         bonNumbers: bons,
         units: cleanUnits,
         unmatched: cleanUnmatched,
-        scanPhotoId: photoRef?.id,
+        scanPhotoIds: [for (final r in photoRefs) r.id],
         createdAt: now,
         createdBy: by.uid,
       );

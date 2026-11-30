@@ -49,7 +49,7 @@ class ReturnState {
     required this.date,
     this.agent,
     this.bons = const {},
-    this.scan,
+    this.scans = const [],
     this.units = const {},
     this.unmatched = const [],
     this.issue,
@@ -65,7 +65,8 @@ class ReturnState {
   /// The agent chosen or typed in the picker, or null while none is complete.
   final SoficlefAgent? agent;
   final Set<String> bons;
-  final Uint8List? scan;
+  /// Compressed photos of the paper documents (WebP), in the order taken.
+  final List<Uint8List> scans;
   final Map<String, UnitChoice> units;
   final List<UnmatchedLine> unmatched;
   final ReturnIssue? issue;
@@ -82,7 +83,7 @@ class ReturnState {
       docNumber.trim().isNotEmpty ||
       agent != null ||
       bons.isNotEmpty ||
-      scan != null ||
+      scans.isNotEmpty ||
       units.values.any((u) => u.verdict != null) ||
       unmatched.isNotEmpty;
 
@@ -92,7 +93,7 @@ class ReturnState {
     DateTime? date,
     Object? agent = _keep,
     Set<String>? bons,
-    Object? scan = _keep,
+    List<Uint8List>? scans,
     Map<String, UnitChoice>? units,
     List<UnmatchedLine>? unmatched,
     Object? issue = _keep,
@@ -106,7 +107,7 @@ class ReturnState {
         date: date ?? this.date,
         agent: identical(agent, _keep) ? this.agent : agent as SoficlefAgent?,
         bons: bons ?? this.bons,
-        scan: identical(scan, _keep) ? this.scan : scan as Uint8List?,
+        scans: scans ?? this.scans,
         units: units ?? this.units,
         unmatched: unmatched ?? this.unmatched,
         issue: identical(issue, _keep) ? this.issue : issue as ReturnIssue?,
@@ -158,7 +159,14 @@ class ReturnController extends Notifier<ReturnState> {
     state = state.copyWith(bons: s, issue: null);
   }
 
-  void setScan(Uint8List? bytes) => state = state.copyWith(scan: bytes);
+  void addScans(List<Uint8List> bytes) {
+    if (bytes.isNotEmpty) state = state.copyWith(scans: [...state.scans, ...bytes]);
+  }
+
+  void removeScan(int index) {
+    if (index < 0 || index >= state.scans.length) return;
+    state = state.copyWith(scans: [...state.scans]..removeAt(index));
+  }
 
   void setVerdict(String ticketId, Verdict? v) {
     final cur = state.choiceOf(ticketId);
@@ -290,7 +298,7 @@ class ReturnController extends Notifier<ReturnState> {
             bonNumbers: s.bons.toList()..sort(),
             units: units,
             unmatched: s.unmatched,
-            scan: s.scan,
+            scans: s.scans,
           );
     } on WorkflowError catch (e, st) {
       debugPrint('return failed: $e\n$st');

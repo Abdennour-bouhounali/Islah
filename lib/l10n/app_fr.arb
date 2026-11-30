@@ -942,5 +942,142 @@
     }
   },
   "hideCopies": "Masquer les appareils",
-  "rtSearch": "N°, nom, tél., référence, bon, panne"
+  "rtSearch": "N°, nom, tél., référence, bon, panne",
+  "durDays": "{count, plural, =0{moins d’un jour} one{{count} jour} other{{count} jours}}",
+  "@durDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jrAllActions": "Toutes les opérations",
+  "jrgReception": "Réceptions",
+  "jrgSoficlef": "SOFICLEF",
+  "jrgShop": "Tests et renvois",
+  "jrgHandover": "Prévenir et remettre",
+  "jrgAccounts": "Comptes",
+  "jrAllDates": "Toutes les dates",
+  "jrToday": "Aujourd’hui",
+  "jr7": "7 derniers jours",
+  "jr30": "30 derniers jours",
+  "jrPick": "Choisir une période",
+  "jrMore": "Afficher plus",
+  "offBanner": "Hors ligne. Vos opérations sont gardées sur le téléphone et envoyées au retour de la connexion.",
+  "offPending": "{count, plural, =0{Aucune opération en attente d’envoi} one{{count} opération en attente d’envoi} other{{count} opérations en attente d’envoi}}",
+  "@offPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offSaved": "Enregistré sur le téléphone, envoi au retour de la connexion",
+  "offRefused": "Une opération faite hors ligne a été refusée : l’appareil avait changé entre-temps. Vérifiez le dossier.",
+  "hdDelete": "Supprimer définitivement",
+  "hdWarnTitle": "Supprimer définitivement ?",
+  "hdWarn": "Cette suppression est irréversible. Le journal garde une ligne : qui a supprimé quoi, et quand.",
+  "hdTicket": "Le dossier {name} et ses photos seront supprimés, et retirés de sa réception et de ses bons.",
+  "@hdTicket": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdReception": "La réception {name}, tous ses appareils et leurs photos seront supprimés, et retirés de leurs bons.",
+  "@hdReception": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdCustomer": "Le client {name}, toutes ses réceptions, ses appareils et leurs photos seront supprimés.",
+  "@hdCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdPhoto": "Cette photo sera supprimée du dossier {name}.",
+  "@hdPhoto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdUser": "Le compte de {name} sera supprimé. Ses opérations restent dans le journal à son nom ; son identifiant ne pourra pas être réutilisé.",
+  "@hdUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdAgent": "L’agent {name} sera retiré de la liste. Les anciens bons gardent son nom.",
+  "@hdAgent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdRef": "La référence {name} sera retirée des suggestions. Les appareils enregistrés la gardent.",
+  "@hdRef": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdShipment": "Le bon {name} et son scan seront supprimés. Les appareils gardent leurs cycles.",
+  "@hdShipment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdReturn": "Le document de retour {name} et ses scans seront supprimés. Le statut des appareils ne change pas.",
+  "@hdReturn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdBonBusy": "Impossible de supprimer un bon dont des appareils sont encore chez SOFICLEF. Saisissez d’abord leur retour.",
+  "hdDone": "Supprimé définitivement",
+  "hdLog": "a supprimé définitivement {name}",
+  "@hdLog": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tAgents": "Agents SOFICLEF",
+  "tRefs": "Références produits",
+  "secReturns": "Documents de retour",
+  "refUses": "{count, plural, =0{jamais utilisée} one{utilisée {count} fois} other{utilisée {count} fois}}",
+  "@refUses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHint": "Rechercher",
+  "searchAgent": "Nom ou téléphone",
+  "searchRef": "Rechercher une référence",
+  "searchCommune": "Rechercher une commune (FR ou AR)",
+  "searchBon": "N° de bon ou nom de l’agent",
+  "searchUser": "Nom, identifiant ou téléphone",
+  "searchJournal": "Nom, numéro, client",
+  "openFile": "Ouvrir le dossier complet",
+  "seeDetails": "Voir le détail",
+  "noPhotos": "Aucune photo"
 }

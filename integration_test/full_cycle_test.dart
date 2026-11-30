@@ -520,7 +520,7 @@ void main() {
         u(6, Verdict.echange),
         u(7, Verdict.noLivre),
       ],
-      scan: jpeg,
+      scans: [jpeg],
     );
     return1Id = r.id;
     await expectTickets({

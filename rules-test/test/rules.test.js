@@ -712,15 +712,52 @@ describe('logs', () => {
   });
 });
 
-describe('no deletes anywhere', () => {
-  it('admin cannot delete any document', async () => {
-    const fs = db('admin1');
-    for (const path of [
-      'users/agent1', 'tickets/tReceived', 'receptions/rec1', 'shipments/B-1', 'logs/seedlog', 'customers/c1',
-      'customerPhones/0558471266', 'counters/receptions-2026', 'settings/shop', 'photos/p1', 'returns/r0',
-    ]) {
+describe('deletes: admin only, never the journal', () => {
+  const deletable = [
+    'users/agent1', 'tickets/tReceived', 'receptions/rec1', 'shipments/B-1', 'customers/c1',
+    'customerPhones/0558471266', 'photos/p1', 'returns/r0', 'soficlefAgents/a1', 'productRefs/DCD-771',
+  ];
+
+  it('an agent cannot delete anything', async () => {
+    const fs = db('agent1');
+    for (const path of [...deletable, 'logs/seedlog', 'counters/receptions-2026', 'settings/shop']) {
       await assertFails(deleteDoc(doc(fs, path)));
     }
+  });
+
+  it('the admin can delete data, but not the journal, the counters, the settings or their own account', async () => {
+    const fs = db('admin1');
+    for (const path of ['logs/seedlog', 'counters/receptions-2026', 'settings/shop', 'users/admin1']) {
+      await assertFails(deleteDoc(doc(fs, path)));
+    }
+    for (const path of deletable) {
+      await assertSucceeds(deleteDoc(doc(fs, path)));
+    }
+  });
+
+  it('only the admin may write an admin.delete log line', async () => {
+    await assertFails(setDoc(doc(db('agent1'), 'logs/del1'), { ...logLine('agent1', 'admin.delete'), at: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(db('admin1'), 'logs/del2'), { ...logLine('admin1', 'admin.delete'), at: serverTimestamp() }));
+  });
+
+  it('a deletion may take a device out of its order and bon, logged as admin.delete', async () => {
+    const fs = db('admin1');
+    const logRef = doc(collection(fs, 'logs'));
+    const b = writeBatch(fs);
+    b.set(logRef, logLine('admin1', 'admin.delete', ['tReady']));
+    b.update(doc(fs, 'shipments/B-1'), {
+      ticketIds: ['tAt'], lines: [], unitCount: 1, returnedCount: 0, status: 'open', ...stamp('admin1', logRef.id),
+    });
+    b.delete(doc(fs, 'tickets/tReady'));
+    await assertSucceeds(b.commit());
+
+    // The same change by an agent, or logged as something else, is refused.
+    const fa = db('agent1');
+    const agentLog = doc(collection(fa, 'logs'));
+    const b2 = writeBatch(fa);
+    b2.set(agentLog, logLine('agent1', 'ticket.update', []));
+    b2.update(doc(fa, 'shipments/B-1'), { ticketIds: [], unitCount: 0, ...stamp('agent1', agentLog.id) });
+    await assertFails(b2.commit());
   });
 });
 

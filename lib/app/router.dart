@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/admin/reference_lists.dart';
+import '../features/alerts/alerts_page.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/session_controller.dart';
 import '../core/models/ticket_status.dart';
 import '../features/customers/customer_page.dart';
 import '../features/customers/customers_page.dart';
+import '../features/handover/ready_page.dart';
 import '../features/home/home_page.dart';
+import '../features/journal/journal_page.dart';
 import '../features/settings/more_page.dart';
 import '../features/soficlef/pickup_wizard.dart';
 import '../features/soficlef/return_wizard.dart';
@@ -36,6 +40,10 @@ class Routes {
   static const pickup = '/pickup';
   static const shipments = '/shipments';
   static const customers = '/customers';
+  static const alerts = '/alerts';
+  static const journal = '/journal';
+  static const agents = '/users/agents';
+  static const productRefs = '/users/refs';
   static const users = '/users';
   static const userNew = '/users/new';
 
@@ -112,7 +120,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: Routes.tickets, builder: (_, s) => TicketsPage(initialStatus: _statusParam(s))),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.ready, builder: (_, _) => const TicketsPage(initialStatus: DisplayStatus.ready)),
+            GoRoute(path: Routes.ready, builder: (_, _) => const ReadyPage()),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: Routes.more, builder: (_, _) => const MorePage()),
@@ -133,6 +141,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.ticketPattern, builder: (_, s) => TicketPage(ticketId: s.pathParameters['id']!)),
       GoRoute(path: Routes.pickup, builder: (_, _) => const PickupWizard()),
       GoRoute(path: Routes.shipments, builder: (_, _) => const ShipmentsPage()),
+      GoRoute(path: Routes.alerts, builder: (_, _) => const AlertsPage()),
+      GoRoute(path: Routes.journal, builder: (_, _) => const JournalPage()),
       GoRoute(path: Routes.shipmentPattern, builder: (_, s) => ShipmentPage(bonNumber: s.pathParameters['bon']!)),
       GoRoute(
         path: Routes.returnPattern,
@@ -150,6 +160,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const UsersPage(),
         routes: [
           GoRoute(path: 'new', builder: (_, _) => const UserFormPage()),
+          // Admin-only (under /users, so the admin redirect covers them).
+          GoRoute(path: 'agents', builder: (_, _) => const AgentsPage()),
+          GoRoute(path: 'refs', builder: (_, _) => const ProductRefsPage()),
           GoRoute(path: ':uid', builder: (_, s) => UserFormPage(uid: s.pathParameters['uid'])),
         ],
       ),

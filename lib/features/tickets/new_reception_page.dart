@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,10 +14,12 @@ import '../../core/data/queries.dart';
 import '../../core/models/people.dart';
 import '../../core/models/ticket_status.dart' show DisplayStatus;
 import '../../core/widgets/bottom_action.dart';
+import '../../core/widgets/photo_strip.dart';
 import '../../core/widgets/phone_actions.dart'
     show LatinDigitsFormatter, latinDigits;
 import '../../core/widgets/ref_text.dart';
 import 'new_reception_controller.dart';
+import '../../core/widgets/search_picker.dart';
 import 'widgets/customer_card.dart' show placeText;
 import 'widgets/cycle_card.dart' show fmtDate;
 
@@ -43,18 +44,19 @@ class _NewReceptionPageState extends ConsumerState<NewReceptionPage> {
     _recoverLostPhoto();
   }
 
-  /// Android may kill the app while the camera is open: pick the photo back up.
+  /// Android may kill the app while the camera is open: pick the photos back up.
   Future<void> _recoverLostPhoto() async {
     try {
       final lost = await ImagePicker().retrieveLostData();
-      final file = lost.file;
-      if (lost.isEmpty || file == null) return;
-      final bytes = await ref.read(photoStoreProvider).compress(file.path);
+      final files = lost.files ?? [?lost.file];
+      if (lost.isEmpty || files.isEmpty) return;
+      final store = ref.read(photoStoreProvider);
+      final bytes = [for (final f in files.take(maxPhotos)) await store.compress(f.path)];
       if (!mounted) return;
       final ctl = ref.read(newReceptionProvider.notifier);
       final lines = ref.read(newReceptionProvider).lines;
-      ctl.setPhoto(
-        lines.firstWhere((l) => l.photo == null, orElse: () => lines.first).id,
+      ctl.addPhotos(
+        lines.firstWhere((l) => l.photos.isEmpty, orElse: () => lines.first).id,
         bytes,
       );
     } catch (e, st) {
@@ -612,23 +614,26 @@ class _NewCustomerFormState extends ConsumerState<_NewCustomerForm> {
           onSelectionChanged: (v) => ctl.setWilaya(v.first),
         ),
         const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
+        SearchPickerField<String>(
           key: ValueKey('nc-commune-${s.wilaya}'),
-          initialValue: s.communeOk ? s.commune : null,
-          isExpanded: true,
-          hint: Text(t.pickCom),
-          decoration: InputDecoration(
-            labelText: '${t.fCom} *',
-            errorText: bad && !s.communeOk ? t.errReq : null,
-          ),
+          value: s.communeOk ? s.commune : null,
+          label: '${t.fCom} *',
+          hint: t.pickCom,
+          searchHint: t.searchCommune,
+          errorText: bad && !s.communeOk ? t.errReq : null,
+          subtitleLtr: false,
           items: [
             for (final c in list)
-              DropdownMenuItem(
+              PickerItem(
                 value: c.fr,
-                child: Text(_communeLabel(c, lang)),
+                title: lang == 'ar' ? c.ar : c.fr,
+                subtitle: lang == 'ar' ? c.fr : c.ar,
               ),
           ],
-          onChanged: (v) => v == null ? null : ctl.setCommune(v),
+          valueText: s.communeOk
+              ? list.where((c) => c.fr == s.commune).map((c) => _communeLabel(c, lang)).firstOrNull
+              : null,
+          onSelected: ctl.setCommune,
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -693,48 +698,17 @@ class _LineCardState extends ConsumerState<_LineCard> {
   }
 
   Future<void> _pickPhoto() async {
-    final source = await showModalBottomSheet<ImageSource>(
+    if (_photoBusy) return;
+    final bytes = await pickPhotos(
       context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              key: const Key('photo-camera'),
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(AppLocalizations.of(ctx).photoCamera),
-              onTap: () => Navigator.pop(ctx, ImageSource.camera),
-            ),
-            ListTile(
-              key: const Key('photo-gallery'),
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(AppLocalizations.of(ctx).photoGallery),
-              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
-            ),
-          ],
-        ),
-      ),
+      store: ref.read(photoStoreProvider),
+      limit: maxPhotos - widget.line.photos.length,
+      setBusy: (b) {
+        if (mounted) setState(() => _photoBusy = b);
+      },
     );
-    if (source == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final generic = AppLocalizations.of(context).errGeneric;
-    try {
-      final file = await ImagePicker().pickImage(
-        source: source,
-        maxWidth: 1600,
-        imageQuality: 85,
-      );
-      if (file == null || !mounted) return;
-      setState(() => _photoBusy = true);
-      final bytes = await ref.read(photoStoreProvider).compress(file.path);
-      if (mounted) {
-        ref.read(newReceptionProvider.notifier).setPhoto(widget.line.id, bytes);
-      }
-    } catch (e, st) {
-      debugPrint('$e\n$st');
-      messenger.showSnackBar(SnackBar(content: Text(generic)));
-    } finally {
-      if (mounted) setState(() => _photoBusy = false);
+    if (bytes.isNotEmpty && mounted) {
+      ref.read(newReceptionProvider.notifier).addPhotos(widget.line.id, bytes);
     }
   }
 
@@ -874,16 +848,17 @@ class _LineCardState extends ConsumerState<_LineCard> {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              _PhotoBox(
-                index: i,
-                photo: line.photo,
-                busy: _photoBusy,
-                label: t.fPhoto,
-                onTap: _pickPhoto,
-                onRemove: () => ctl.setPhoto(line.id, null),
-              ),
             ],
+          ),
+          const SizedBox(height: 10),
+          Text(t.fPhoto, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 6),
+          PhotoStrip(
+            keyPrefix: 'photo-$i',
+            photos: line.photos,
+            busy: _photoBusy,
+            onAdd: _pickPhoto,
+            onRemove: (k) => ctl.removePhoto(line.id, k),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -958,105 +933,6 @@ class _Stepper extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _PhotoBox extends StatelessWidget {
-  const _PhotoBox({
-    required this.index,
-    required this.photo,
-    required this.busy,
-    required this.label,
-    required this.onTap,
-    required this.onRemove,
-  });
-  final int index;
-  final Uint8List? photo;
-  final bool busy;
-  final String label;
-  final VoidCallback onTap;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return SizedBox(
-      width: 86,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 6),
-          if (busy)
-            Container(
-              key: Key('photo-busy-$index'),
-              height: 64,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: c.surface2,
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.4),
-              ),
-            )
-          else if (photo == null)
-            InkWell(
-              key: Key('photo-$index'),
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(11),
-              child: Container(
-                height: 64,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: c.surface2,
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: c.line),
-                ),
-                child: Icon(Icons.photo_camera_outlined, color: c.muted),
-              ),
-            )
-          else
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(11),
-                  child: Image.memory(
-                    photo!,
-                    key: Key('photo-thumb-$index'),
-                    width: 86,
-                    height: 64,
-                    cacheWidth: 172,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                PositionedDirectional(
-                  top: 0,
-                  end: 0,
-                  child: InkWell(
-                    key: Key('photo-remove-$index'),
-                    onTap: onRemove,
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        color: Colors.black54,
-                        shape: BoxShape.circle,
-                      ),
-                      padding: const EdgeInsets.all(3),
-                      child: const Icon(
-                        Icons.close,
-                        size: 14,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-        ],
       ),
     );
   }

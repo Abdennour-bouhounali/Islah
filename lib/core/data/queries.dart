@@ -109,21 +109,172 @@ String statusesKey(Iterable<TicketStatus> s) => s.map((e) => e.wire).join(',');
 /// Number of tickets per display status, for the home screen. Uses count()
 /// aggregations (cheap). Call `ref.invalidate(statusCountsProvider)` after a write
 /// or on pull-to-refresh.
+///
+/// count() needs the server. Offline it falls back to the devices in flight
+/// held in the local cache ([activeTicketsProvider]); the delivered total is
+/// then the last one the server gave (absent if it never did since the start).
 final statusCountsProvider = FutureProvider.autoDispose<Map<DisplayStatus, int>>((ref) async {
   final col = ref.watch(firestoreProvider).collection(Col.tickets);
   Future<int> count(_Q q) async => (await q.count().get()).count ?? 0;
   final statuses = TicketStatus.values.where((s) => s != TicketStatus.cancelled).toList();
-  final results = await Future.wait([
-    for (final s in statuses) count(col.where('status', isEqualTo: s.wire)),
-    count(col.where('status', isEqualTo: TicketStatus.atSoficlef.wire).where('missing', isEqualTo: true)),
-  ]);
-  final missing = results.last;
-  return {
-    for (var i = 0; i < statuses.length; i++)
-      DisplayStatus.values.byName(statuses[i].name):
-          statuses[i] == TicketStatus.atSoficlef ? results[i] - missing : results[i],
-    DisplayStatus.missing: missing,
-  };
+  final memo = ref.watch(_lastDeliveredCountProvider);
+  try {
+    final results = await Future.wait([
+      for (final s in statuses) count(col.where('status', isEqualTo: s.wire)),
+      count(col.where('status', isEqualTo: TicketStatus.atSoficlef.wire).where('missing', isEqualTo: true)),
+    ]);
+    final missing = results.last;
+    final out = {
+      for (var i = 0; i < statuses.length; i++)
+        DisplayStatus.values.byName(statuses[i].name):
+            statuses[i] == TicketStatus.atSoficlef ? results[i] - missing : results[i],
+      DisplayStatus.missing: missing,
+    };
+    memo.value = out[DisplayStatus.delivered];
+    return out;
+  } on FirebaseException catch (e) {
+    if (e.code != 'unavailable') rethrow;
+    final active = await ref.watch(activeTicketsProvider.future);
+    final out = <DisplayStatus, int>{
+      for (final s in DisplayStatus.values)
+        if (s != DisplayStatus.delivered && s != DisplayStatus.cancelled) s: 0,
+    };
+    for (final t in active) {
+      out[t.display] = (out[t.display] ?? 0) + 1;
+    }
+    final delivered = memo.value;
+    if (delivered != null) out[DisplayStatus.delivered] = delivered;
+    return out;
+  }
+});
+
+class _Memo<T> {
+  T? value;
+}
+
+final _lastDeliveredCountProvider = Provider<_Memo<int>>((ref) => _Memo<int>());
+
+/// Upper bound of [activeTicketsProvider].
+const int activeTicketsLimit = 1000;
+
+/// Every device still in flight (neither delivered nor cancelled), live, in
+/// label order. A listener, so it also works offline and shows local changes
+/// at once. Feeds the handover list, the alerts and the offline counts.
+final activeTicketsProvider = StreamProvider.autoDispose<List<Ticket>>((ref) {
+  final wires = [
+    for (final s in TicketStatus.values)
+      if (s != TicketStatus.delivered && s != TicketStatus.cancelled) s.wire,
+  ];
+  return ref
+      .watch(firestoreProvider)
+      .collection(Col.tickets)
+      .where('status', whereIn: wires)
+      .limit(activeTicketsLimit)
+      .snapshots()
+      .map((s) => _tickets(s)..sort(compareTicketLabels));
+});
+
+/// Devices waiting for their customer, in label order.
+final handoverTicketsProvider = Provider.autoDispose<AsyncValue<List<Ticket>>>((ref) {
+  return ref.watch(activeTicketsProvider).whenData((all) => [
+        for (final t in all)
+          if (t.status.isHandover) t,
+      ]);
+});
+
+// ----------------------------------------------------------------- alerts
+
+/// `settings/shop` thresholds, with the blueprint's defaults.
+typedef AlertThresholds = ({int lateAfterDays, int uncollectedAfterDays});
+
+const AlertThresholds defaultAlertThresholds = (lateAfterDays: 14, uncollectedAfterDays: 7);
+
+final alertThresholdsProvider = StreamProvider.autoDispose<AlertThresholds>((ref) {
+  int pick(Map<String, dynamic>? m, String key, int fallback) {
+    final v = m?[key];
+    return v is num && v > 0 ? v.toInt() : fallback;
+  }
+
+  return ref.watch(firestoreProvider).collection(Col.settings).doc('shop').snapshots().map((d) => (
+        lateAfterDays: pick(d.data(), 'lateAfterDays', defaultAlertThresholds.lateAfterDays),
+        uncollectedAfterDays: pick(d.data(), 'uncollectedAfterDays', defaultAlertThresholds.uncollectedAfterDays),
+      ));
+});
+
+/// What needs somebody's attention (`alerts` in the prototype).
+class Alerts {
+  const Alerts({
+    this.missing = const [],
+    this.hg = const [],
+    this.resend = const [],
+    this.late = const [],
+    this.uncollected = const [],
+  });
+
+  /// NO LIVRE: to claim from SOFICLEF.
+  final List<Ticket> missing;
+
+  /// Out of warranty: waiting for the customer's decision.
+  final List<Ticket> hg;
+
+  /// Goes back with the next visit.
+  final List<Ticket> resend;
+
+  /// At SOFICLEF for longer than `lateAfterDays`.
+  final List<Ticket> late;
+
+  /// Back in the shop for longer than `uncollectedAfterDays` (H.G excluded: it has its own group).
+  final List<Ticket> uncollected;
+
+  int get total => missing.length + hg.length + resend.length + late.length + uncollected.length;
+}
+
+/// Whole days between two dates, by calendar day (never negative).
+int daysBetween(DateTime from, DateTime to) {
+  final n = DateTime(to.year, to.month, to.day).difference(DateTime(from.year, from.month, from.day)).inDays;
+  return n < 0 ? 0 : n;
+}
+
+/// Pure: sorts [tickets] into the alert groups as of [now].
+Alerts computeAlerts(List<Ticket> tickets, {required DateTime now, AlertThresholds thresholds = defaultAlertThresholds}) {
+  final missing = <Ticket>[], hg = <Ticket>[], resend = <Ticket>[], late = <Ticket>[], unc = <Ticket>[];
+  for (final t in tickets) {
+    final c = t.lastCycle;
+    switch (t.display) {
+      case DisplayStatus.missing:
+        missing.add(t);
+      case DisplayStatus.hg:
+        hg.add(t);
+      case DisplayStatus.toResend:
+        resend.add(t);
+      case DisplayStatus.atSoficlef:
+        if (c != null && daysBetween(c.sentAt, now) > thresholds.lateAfterDays) late.add(t);
+      case DisplayStatus.ready || DisplayStatus.exchange || DisplayStatus.notRepaired || DisplayStatus.avoir:
+        final back = c?.returnedAt;
+        if (back != null && daysBetween(back, now) > thresholds.uncollectedAfterDays) unc.add(t);
+      case DisplayStatus.received || DisplayStatus.delivered || DisplayStatus.cancelled:
+        break;
+    }
+  }
+  int bySent(Ticket a, Ticket b) => (a.lastCycle?.sentAt ?? a.receivedAt).compareTo(b.lastCycle?.sentAt ?? b.receivedAt);
+  int byBack(Ticket a, Ticket b) =>
+      (a.lastCycle?.returnedAt ?? a.receivedAt).compareTo(b.lastCycle?.returnedAt ?? b.receivedAt);
+  return Alerts(
+    missing: missing,
+    hg: hg,
+    resend: resend,
+    late: late..sort(bySent), // longest wait first
+    uncollected: unc..sort(byBack),
+  );
+}
+
+/// Clock of the alerts; overridden in tests.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+final alertsProvider = Provider.autoDispose<AsyncValue<Alerts>>((ref) {
+  final thresholds = ref.watch(alertThresholdsProvider).value ?? defaultAlertThresholds;
+  final now = ref.watch(clockProvider)();
+  return ref.watch(activeTicketsProvider).whenData((all) => computeAlerts(all, now: now, thresholds: thresholds));
 });
 
 // ------------------------------------------------------------- receptions
@@ -245,6 +396,38 @@ final shipmentTicketsProvider = FutureProvider.autoDispose.family<List<Ticket>, 
   return out..sort(compareTicketLabels);
 });
 
+/// Every SOFICLEF agent, by name (admin list). At most 300.
+final allAgentsProvider = StreamProvider.autoDispose<List<SoficlefAgent>>((ref) {
+  return ref.watch(firestoreProvider).collection(Col.soficlefAgents).limit(300).snapshots().map((s) {
+    final list = _parseAll(s, (d) => SoficlefAgent.fromMap(d.data(), id: d.id));
+    return list..sort((a, b) => a.fullName.toLowerCase().compareTo(b.fullName.toLowerCase()));
+  });
+});
+
+/// One saved product reference: its document id, the reference and how often it was used.
+typedef ProductRefEntry = ({String docId, String ref, int count});
+
+/// Every saved product reference, most used first (admin list). At most 1000.
+final productRefListProvider = StreamProvider.autoDispose<List<ProductRefEntry>>((ref) {
+  return ref.watch(firestoreProvider).collection(Col.productRefs).limit(1000).snapshots().map((s) {
+    final list = _parseAll<ProductRefEntry>(
+      s,
+      (d) => (docId: d.id, ref: d.data()['ref'] as String? ?? d.id, count: (d.data()['count'] as num?)?.toInt() ?? 0),
+    );
+    return list..sort((a, b) => b.count != a.count ? b.count.compareTo(a.count) : a.ref.compareTo(b.ref));
+  });
+});
+
+/// Return documents that answer one bon, newest first.
+final returnsOfBonProvider = StreamProvider.autoDispose.family<List<ReturnDoc>, String>((ref, bon) {
+  return ref
+      .watch(firestoreProvider)
+      .collection(Col.returns)
+      .where('bonNumbers', arrayContains: bon)
+      .snapshots()
+      .map((s) => _parseAll(s, (d) => ReturnDoc.fromMap(d.id, d.data()))..sort((a, b) => b.date.compareTo(a.date)));
+});
+
 /// SOFICLEF agents seen before, most recent first.
 final soficlefAgentsProvider = StreamProvider.autoDispose<List<SoficlefAgent>>((ref) {
   return ref
@@ -278,6 +461,43 @@ final recentLogsProvider = StreamProvider.autoDispose.family<List<LogEntry>, int
       .limit(limit)
       .snapshots()
       .map((s) => _parseAll(s, (d) => LogEntry.fromMap(d.id, d.data())));
+});
+
+/// Filter of the activity journal. [uid] null = everybody; [actions] is a
+/// comma-separated list of `LogAction` values, empty = every action (at most
+/// 30, a Firestore `whereIn` limit; a string so the record stays a stable
+/// family key); [from] / [to] are local days, both inclusive, null = open.
+typedef JournalFilter = ({String? uid, String actions, DateTime? from, DateTime? to, int limit});
+
+/// The journal, newest first, filtered in the query so [JournalFilter.limit]
+/// applies to the filtered list (indexes: logs by.uid/action + at desc).
+final journalProvider = StreamProvider.autoDispose.family<List<LogEntry>, JournalFilter>((ref, f) {
+  _Q q = ref.watch(firestoreProvider).collection(Col.logs);
+  if (f.uid != null) q = q.where('by.uid', isEqualTo: f.uid);
+  final actions = f.actions.isEmpty ? const <String>[] : f.actions.split(',');
+  if (actions.length == 1) q = q.where('action', isEqualTo: actions.single);
+  if (actions.length > 1) q = q.where('action', whereIn: actions);
+  final from = f.from, to = f.to;
+  if (from != null) {
+    q = q.where('at', isGreaterThanOrEqualTo: Timestamp.fromDate(DateTime(from.year, from.month, from.day)));
+  }
+  if (to != null) {
+    q = q.where('at', isLessThan: Timestamp.fromDate(DateTime(to.year, to.month, to.day + 1)));
+  }
+  return q
+      .orderBy('at', descending: true)
+      .limit(f.limit)
+      .snapshots()
+      .map((s) => _parseAll(s, (d) => LogEntry.fromMap(d.id, d.data())));
+});
+
+/// Everyone who can appear in the journal, soft-deleted accounts included
+/// (their lines stay), by name. Readable by every signed-in user.
+final journalUsersProvider = StreamProvider.autoDispose<List<AppUser>>((ref) {
+  return ref.watch(firestoreProvider).collection(Col.users).limit(200).snapshots().map((s) {
+    final list = _parseAll(s, (d) => AppUser.fromMap(d.id, d.data()));
+    return list..sort((a, b) => a.displayName.compareTo(b.displayName));
+  });
 });
 
 // ------------------------------------------------------------------ users

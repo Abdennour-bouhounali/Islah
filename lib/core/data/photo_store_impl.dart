@@ -8,15 +8,16 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 import 'contracts.dart';
 
-/// Photos as JPEG blobs in `photos/{id}.bytes` (free plan: no Cloud Storage).
+/// Photos as WebP blobs in `photos/{id}.bytes` (free plan: no Cloud Storage).
+/// Older photos may still be JPEG; both decode with `Image.memory`.
 class FirestorePhotoStore implements PhotoStore {
   FirestorePhotoStore(this._db);
 
   final FirebaseFirestore _db;
 
   static const int maxSide = 1024;
-  static const int maxBytes = 300 * 1024;
-  static const List<int> _qualities = [85, 75, 65, 55, 45, 35, 25];
+  static const int maxBytes = 100 * 1024;
+  static const List<int> _qualities = [80, 70, 60, 50, 40, 30, 20];
 
   @override
   Future<Uint8List> compress(String filePath) async {
@@ -35,7 +36,7 @@ class FirestorePhotoStore implements PhotoStore {
           minWidth: shortTarget,
           minHeight: shortTarget,
           quality: q,
-          format: CompressFormat.jpeg,
+          format: CompressFormat.webp,
         );
         if (out == null) throw StateError('Could not compress $filePath');
         best = out;

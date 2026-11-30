@@ -218,7 +218,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('nc-commune-16')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Alger-Centre — الجزائر الوسطى').last);
+    await tester.tap(find.byKey(const Key('pick-Alger-Centre')));
     await tester.pumpAndSettle();
     await _save(tester);
     final n = h.svc.calls.single.newCustomer!;
@@ -257,7 +257,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('nc-commune-16')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('الحراش — El Harrach').last);
+      await tester.tap(find.byKey(const Key('pick-El Harrach')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('line-ref-0')), 'dcd-771');
       await _save(tester);

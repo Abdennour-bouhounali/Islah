@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islah/core/data/communes.dart';
 
 void main() {
-  test('wilaya 16 has 57 communes and wilaya 35 has 32', () {
-    expect(communes[16]!.length, 57);
+  test('wilaya 16 has 58 communes (57 + El Hamiz) and wilaya 35 has 32', () {
+    expect(communes[16]!.length, 58);
     expect(communes[35]!.length, 32);
   });
 

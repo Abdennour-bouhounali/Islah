@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,12 +9,14 @@ import '../../app/theme.dart';
 import '../../core/data/contracts.dart';
 import '../../core/data/providers.dart';
 import '../../core/data/queries.dart';
-import '../../core/models/people.dart';
+import '../../core/models/people.dart' show tsToDate;
 import '../../core/models/ticket.dart';
 import '../../core/models/ticket_status.dart';
 import '../../core/widgets/ref_text.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../l10n/app_localizations.dart';
+import '../admin/hard_delete.dart';
+import '../handover/handover_actions.dart';
 import 'widgets/check_sheets.dart';
 import 'widgets/customer_card.dart';
 import 'widgets/cycle_card.dart';
@@ -75,74 +76,79 @@ class _TicketView extends ConsumerStatefulWidget {
 class _TicketViewState extends ConsumerState<_TicketView> {
   bool _busy = false;
 
-  Future<void> _run(
-    Future<void> Function(TicketWorkflow wf, Actor by) action,
-  ) async {
+  /// Busy only while a write is in flight (not while a sheet is open).
+  void _setBusy(bool busy) {
+    if (mounted) setState(() => _busy = busy);
+  }
+
+  /// One write at a time; the snackbar says how it went.
+  Future<void> _workflow(Future<void> Function(TicketWorkflow wf) action) async {
     if (_busy) return;
-    final l = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _busy = true);
-    // The container outlives this page: the write may finish after the user left.
-    final container = ProviderScope.containerOf(context, listen: false);
     final wf = ref.read(ticketWorkflowProvider);
-    final by = ref.read(actorProvider);
-    String message;
-    try {
-      await action(wf, by);
-      // The write succeeded: nothing below may report a failure.
-      message = l.okSaved;
-      try {
-        container.invalidate(statusCountsProvider);
-      } catch (e, st) {
-        debugPrint('$e\n$st');
-      }
-    } on WorkflowError catch (e, st) {
-      debugPrint('$e\n$st');
-      message = e.code == WorkflowErrorCode.stale ? l.errStale : l.errGeneric;
-    } on FirebaseException catch (e, st) {
-      debugPrint('$e\n$st');
-      message = e.code == 'unavailable' ? l.errNetwork : l.errGeneric;
-    } catch (e, st) {
-      debugPrint('$e\n$st');
-      message = l.errGeneric;
+    await runLoggedWrite(context, () => action(wf), onBusy: _setBusy);
+  }
+
+  Future<void> _notify() async {
+    if (_busy) return;
+    await notifyCustomer(context, [widget.ticket], onBusy: _setBusy);
+  }
+
+  Future<void> _deliver() async {
+    if (_busy) return;
+    await deliverTickets(context, [widget.ticket], onBusy: _setBusy);
+  }
+
+  /// Admin: delete the whole device file, then leave the page.
+  Future<void> _hardDelete() async {
+    if (_busy) return;
+    final t = widget.ticket;
+    final router = GoRouter.maybeOf(context);
+    final navigator = Navigator.of(context);
+    final gone = await confirmHardDelete(
+      context,
+      AppLocalizations.of(context).hdTicket(t.number),
+      (service, by) => service.ticket(by: by, ticketId: t.id),
+    );
+    if (!gone || !mounted) return;
+    if (router != null && router.canPop()) {
+      router.pop();
+    } else if (navigator.canPop()) {
+      navigator.pop();
     }
-    messenger.showSnackBar(SnackBar(content: Text(message)));
-    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _reopen() async {
+    if (_busy) return;
+    await reopenTicket(context, widget.ticket, onBusy: _setBusy);
   }
 
   Future<void> _cancel() async {
     final reason = await showCancelSheet(context);
     if (reason == null || !mounted) return;
-    await _run(
-      (wf, by) => wf.cancel(by: by, ticketId: widget.ticket.id, reason: reason),
-    );
+    final by = ref.read(actorProvider);
+    await _workflow((wf) => wf.cancel(by: by, ticketId: widget.ticket.id, reason: reason));
   }
 
   Future<void> _ko() async {
     final note = await showKoSheet(context);
     if (note == null || !mounted) return;
-    await _run(
-      (wf, by) => wf.check(
-        by: by,
-        ticketId: widget.ticket.id,
-        ok: false,
-        note: note.isEmpty ? null : note,
-      ),
+    final by = ref.read(actorProvider);
+    await _workflow(
+      (wf) => wf.check(by: by, ticketId: widget.ticket.id, ok: false, note: note.isEmpty ? null : note),
     );
   }
 
-  Future<void> _ok() =>
-      _run((wf, by) => wf.check(by: by, ticketId: widget.ticket.id, ok: true));
+  Future<void> _ok() {
+    final by = ref.read(actorProvider);
+    return _workflow((wf) => wf.check(by: by, ticketId: widget.ticket.id, ok: true));
+  }
 
   Future<void> _resend() async {
     final reason = await showResendSheet(context);
     if (reason == null || !mounted) return;
-    await _run(
-      (wf, by) => wf.resend(
-        by: by,
-        ticketId: widget.ticket.id,
-        reason: reason.isEmpty ? null : reason,
-      ),
+    final by = ref.read(actorProvider);
+    await _workflow(
+      (wf) => wf.resend(by: by, ticketId: widget.ticket.id, reason: reason.isEmpty ? null : reason),
     );
   }
 
@@ -157,7 +163,7 @@ class _TicketViewState extends ConsumerState<_TicketView> {
           danger: true,
         );
       case TicketStatus.ready:
-        if (t.shopCheck == 'ok') return null;
+        if (t.shopCheck == 'ok') return _notifyAndDeliver(l.aDeliver);
         return Row(
           children: [
             Expanded(
@@ -181,17 +187,57 @@ class _TicketViewState extends ConsumerState<_TicketView> {
             ),
           ],
         );
+      case TicketStatus.exchange:
+        return _notifyAndDeliver(l.aDeliver);
+      case TicketStatus.avoir:
+        return _notifyAndDeliver(l.aGiveback);
       case TicketStatus.notRepaired:
       case TicketStatus.hg:
-        return _single(
-          key: 'act-resend',
-          label: t.status == TicketStatus.hg ? l.aResendPaid : l.aResend,
-          onPressed: _resend,
+        return _pair(
+          _Btn(
+            key: const Key('act-resend'),
+            label: t.status == TicketStatus.hg ? l.aResendPaid : l.aResend,
+            busy: _busy,
+            onPressed: _resend,
+            style: _Style.outline,
+          ),
+          _deliverBtn(l.aGiveback),
         );
+      case TicketStatus.delivered:
+        return _single(key: 'act-reopen', label: l.aReopen, onPressed: _reopen, danger: true);
       default:
         return null;
     }
   }
+
+  Widget _pair(Widget start, Widget end) => Row(
+    children: [
+      Expanded(child: start),
+      const SizedBox(width: 8),
+      Expanded(child: end),
+    ],
+  );
+
+  Widget _deliverBtn(String label) => _Btn(
+    key: const Key('act-deliver'),
+    label: label,
+    icon: Icons.back_hand_outlined,
+    busy: _busy,
+    onPressed: _deliver,
+    style: _Style.primary,
+  );
+
+  Widget _notifyAndDeliver(String deliverLabel) => _pair(
+    _Btn(
+      key: const Key('act-notify'),
+      label: AppLocalizations.of(context).aNotify,
+      icon: Icons.chat_bubble_outline,
+      busy: _busy,
+      onPressed: _notify,
+      style: _Style.outline,
+    ),
+    _deliverBtn(deliverLabel),
+  );
 
   Widget _single({
     required String key,
@@ -218,7 +264,13 @@ class _TicketViewState extends ConsumerState<_TicketView> {
       // No leaving while a write is in flight.
       canPop: !_busy,
       child: Scaffold(
-        appBar: AppBar(title: RefText(t.number)),
+        appBar: AppBar(
+          title: RefText(t.number),
+          actions: [
+            if (isAdminOf(ref))
+              HardDeleteButton(key: const Key('ticket-hard-delete'), onPressed: _hardDelete),
+          ],
+        ),
         bottomNavigationBar: actions == null
             ? null
             : SafeArea(
@@ -233,7 +285,11 @@ class _TicketViewState extends ConsumerState<_TicketView> {
             _Banner(ticket: t),
             _ReceptionLink(ticket: t),
             _DeviceCard(ticket: t),
-            CustomerCard.snap(t.customer),
+            CustomerCard.snap(
+              t.customer,
+              // Devices waiting for the customer: WhatsApp sends the "come and get it" message.
+              onWhatsapp: t.status.isHandover ? _notify : null,
+            ),
             _Section(l.secCycles),
             if (cycles.isEmpty)
               Padding(
@@ -263,7 +319,7 @@ class _TicketViewState extends ConsumerState<_TicketView> {
   }
 }
 
-enum _Style { outline, danger, ok }
+enum _Style { outline, danger, ok, primary }
 
 /// A 48+ px action button, busy while its action runs.
 class _Btn extends StatelessWidget {
@@ -273,12 +329,14 @@ class _Btn extends StatelessWidget {
     required this.onPressed,
     required this.busy,
     required this.style,
+    this.icon,
   });
 
   final String label;
   final VoidCallback onPressed;
   final bool busy;
   final _Style style;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -288,18 +346,26 @@ class _Btn extends StatelessWidget {
       _Style.danger => theme.colorScheme.error,
       _Style.ok => c.status(DisplayStatus.delivered).fg,
       _Style.outline => c.primary,
+      _Style.primary => c.action,
     };
+    final filled = style == _Style.ok || style == _Style.primary;
     final child = busy
         ? SizedBox(
             width: 18,
             height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2.4, color: color),
+            child: CircularProgressIndicator(strokeWidth: 2.4, color: filled ? Colors.white : color),
           )
-        : Text(label, textAlign: TextAlign.center);
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 6)],
+              Flexible(child: Text(label, textAlign: TextAlign.center)),
+            ],
+          );
     return SizedBox(
       width: double.infinity,
       height: 52,
-      child: style == _Style.ok
+      child: filled
           ? FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: color,
@@ -540,7 +606,7 @@ class _DeviceCard extends StatelessWidget {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: [for (final id in t.photoIds) _Photo(photoId: id)],
+              children: [for (final id in t.photoIds) _Photo(photoId: id, ticketNumber: t.number)],
             ),
           ],
         ],
@@ -551,8 +617,9 @@ class _DeviceCard extends StatelessWidget {
 
 /// A thumbnail loaded from `photos/{id}`; tap opens it full screen.
 class _Photo extends ConsumerStatefulWidget {
-  const _Photo({required this.photoId});
+  const _Photo({required this.photoId, required this.ticketNumber});
   final String photoId;
+  final String ticketNumber;
 
   @override
   ConsumerState<_Photo> createState() => _PhotoState();
@@ -578,7 +645,7 @@ class _PhotoState extends ConsumerState<_Photo> {
               : () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     fullscreenDialog: true,
-                    builder: (_) => _PhotoViewer(bytes: bytes),
+                    builder: (_) => _PhotoViewer(bytes: bytes, photoId: widget.photoId, ticketNumber: widget.ticketNumber),
                   ),
                 ),
           child: ClipRRect(
@@ -616,16 +683,34 @@ class _PhotoState extends ConsumerState<_Photo> {
   }
 }
 
-class _PhotoViewer extends StatelessWidget {
-  const _PhotoViewer({required this.bytes});
+/// Full-screen photo. The admin can delete it for good from here.
+class _PhotoViewer extends ConsumerWidget {
+  const _PhotoViewer({required this.bytes, required this.photoId, required this.ticketNumber});
   final Uint8List bytes;
+  final String photoId;
+  final String ticketNumber;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     backgroundColor: Colors.black,
     appBar: AppBar(
       backgroundColor: Colors.black,
       foregroundColor: Colors.white,
+      actions: [
+        if (isAdminOf(ref))
+          HardDeleteButton(
+            key: const Key('photo-hard-delete'),
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              final gone = await confirmHardDelete(
+                context,
+                AppLocalizations.of(context).hdPhoto(ticketNumber),
+                (service, by) => service.photo(by: by, photoId: photoId),
+              );
+              if (gone) navigator.pop();
+            },
+          ),
+      ],
     ),
     body: Center(child: InteractiveViewer(child: Image.memory(bytes))),
   );

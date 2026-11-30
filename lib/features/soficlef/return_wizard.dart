@@ -12,14 +12,15 @@ import '../../core/models/soficlef_docs.dart';
 import '../../core/models/ticket.dart';
 import '../../core/models/ticket_status.dart';
 import '../../core/widgets/bottom_action.dart';
+import '../../core/widgets/photo_strip.dart';
 import '../../core/widgets/ref_text.dart';
+import '../../core/widgets/search_field.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/wizard_scaffold.dart';
 import 'return_controller.dart';
 import 'widgets/agent_picker.dart';
 import 'widgets/date_picker.dart';
 import 'widgets/input_formatters.dart';
-import 'widgets/photo_capture.dart';
 import 'widgets/wizard_footer.dart';
 import 'widgets/verdict_buttons.dart';
 
@@ -315,6 +316,7 @@ class _Step1 extends ConsumerStatefulWidget {
 
 class _Step1State extends ConsumerState<_Step1> {
   bool _photoBusy = false;
+  String _bonQuery = '';
   ReturnState get state => widget.state;
   ReturnController get ctl => widget.ctl;
 
@@ -332,14 +334,15 @@ class _Step1State extends ConsumerState<_Step1> {
 
   Future<void> _scan() async {
     if (_photoBusy) return;
-    final bytes = await captureBonPhoto(
+    final bytes = await pickPhotos(
       context: context,
       store: ref.read(photoStoreProvider),
+      limit: maxPhotos - state.scans.length,
       setBusy: (b) {
         if (mounted) setState(() => _photoBusy = b);
       },
     );
-    if (bytes != null && mounted) ctl.setScan(bytes);
+    if (bytes.isNotEmpty && mounted) ctl.addScans(bytes);
   }
 
   @override
@@ -394,37 +397,58 @@ class _Step1State extends ConsumerState<_Step1> {
           error: (_, _) => Text(l.errGeneric),
           data: (list) => list.isEmpty
               ? Text(l.none, style: TextStyle(color: c.muted))
-              : Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final sh in list)
-                      FilterChip(
-                        key: Key('bon-${sh.bonNumber}'),
-                        selected: state.bons.contains(sh.bonNumber),
-                        showCheckmark: false,
-                        selectedColor: c.primary,
-                        labelStyle: TextStyle(
-                          color: state.bons.contains(sh.bonNumber)
-                              ? Colors.white
-                              : c.ink,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        label: Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Text(
-                            'N° ${sh.bonNumber}  ${sh.returnedCount}/${sh.unitCount}',
-                          ),
-                        ),
-                        onSelected: (_) => ctl.toggleBon(sh.bonNumber),
+                    if (list.length > 4)
+                      SearchField(
+                        key: const Key('bon-search'),
+                        hint: l.searchBon,
+                        padding: const EdgeInsetsDirectional.only(bottom: 8),
+                        onChanged: (v) => setState(() => _bonQuery = v),
                       ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final sh in list)
+                          // A selected bon always stays visible.
+                          if (state.bons.contains(sh.bonNumber) ||
+                              matchesQuery(_bonQuery, [
+                                sh.bonNumber,
+                                sh.agent.fullName,
+                                sh.agent.phone,
+                              ]))
+                            FilterChip(
+                              key: Key('bon-${sh.bonNumber}'),
+                              selected: state.bons.contains(sh.bonNumber),
+                              showCheckmark: false,
+                              selectedColor: c.primary,
+                              labelStyle: TextStyle(
+                                color: state.bons.contains(sh.bonNumber)
+                                    ? Colors.white
+                                    : c.ink,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              label: Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Text(
+                                  'N° ${sh.bonNumber}  ${sh.returnedCount}/${sh.unitCount}',
+                                ),
+                              ),
+                              onSelected: (_) => ctl.toggleBon(sh.bonNumber),
+                            ),
+                      ],
+                    ),
                   ],
                 ),
         ),
         const SizedBox(height: 14),
         OutlinedButton.icon(
           key: const Key('scan'),
-          onPressed: _photoBusy ? null : _scan,
+          onPressed: _photoBusy || state.scans.length >= maxPhotos
+              ? null
+              : _scan,
           icon: _photoBusy
               ? const SizedBox(
                   width: 18,
@@ -432,13 +456,27 @@ class _Step1State extends ConsumerState<_Step1> {
                   child: CircularProgressIndicator(strokeWidth: 2.2),
                 )
               : Icon(
-                  state.scan != null
+                  state.scans.isNotEmpty
                       ? Icons.check
                       : Icons.photo_camera_outlined,
                   size: 18,
                 ),
-          label: Text(state.scan != null ? l.scanOk : l.scan),
+          label: Text(
+            state.scans.isNotEmpty
+                ? '${l.scanOk} (${state.scans.length})'
+                : l.scan,
+          ),
         ),
+        if (state.scans.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          PhotoStrip(
+            keyPrefix: 'scan',
+            photos: state.scans,
+            busy: _photoBusy,
+            onAdd: _scan,
+            onRemove: ctl.removeScan,
+          ),
+        ],
       ],
     );
   }

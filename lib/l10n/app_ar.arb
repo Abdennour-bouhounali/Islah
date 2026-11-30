@@ -942,5 +942,142 @@
     }
   },
   "hideCopies": "إخفاء الأجهزة",
-  "rtSearch": "ابحث: رقم، اسم، هاتف، مرجع، وصل، عطل"
+  "rtSearch": "ابحث: رقم، اسم، هاتف، مرجع، وصل، عطل",
+  "durDays": "{count, plural, zero{أقل من يوم} one{يوم} two{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "@durDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jrAllActions": "كل العمليات",
+  "jrgReception": "الاستلام",
+  "jrgSoficlef": "SOFICLEF",
+  "jrgShop": "الفحص وإعادة الإرسال",
+  "jrgHandover": "الإبلاغ والتسليم",
+  "jrgAccounts": "الحسابات",
+  "jrAllDates": "كل التواريخ",
+  "jrToday": "اليوم",
+  "jr7": "آخر 7 أيام",
+  "jr30": "آخر 30 يومًا",
+  "jrPick": "اختيار فترة",
+  "jrMore": "عرض المزيد",
+  "offBanner": "بدون اتصال. تُحفظ عملياتك على الهاتف وتُرسل عند عودة الاتصال.",
+  "offPending": "{count, plural, zero{لا عملية في انتظار الإرسال} one{عملية واحدة في انتظار الإرسال} two{عمليتان في انتظار الإرسال} few{{count} عمليات في انتظار الإرسال} many{{count} عملية في انتظار الإرسال} other{{count} عملية في انتظار الإرسال}}",
+  "@offPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offSaved": "حُفظ على الهاتف، يُرسل عند عودة الاتصال",
+  "offRefused": "رُفضت عملية سُجِّلت بدون اتصال: تغيّرت حالة الجهاز في الأثناء. راجِع الملف.",
+  "hdDelete": "حذف نهائي",
+  "hdWarnTitle": "حذف نهائي؟",
+  "hdWarn": "لا يمكن التراجع عن هذا الحذف. يبقى في السجل سطر يذكر من حذف ماذا ومتى.",
+  "hdTicket": "سيُحذف ملف الجهاز {name} وصوره، ويُزال من طلبيته ومن وصولاته.",
+  "@hdTicket": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdReception": "ستُحذف الطلبية {name} وكل أجهزتها وصورها، وتُزال من وصولاتها.",
+  "@hdReception": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdCustomer": "سيُحذف الزبون {name} وكل طلبياته وأجهزتها وصورها.",
+  "@hdCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdPhoto": "ستُحذف هذه الصورة من الملف {name}.",
+  "@hdPhoto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdUser": "سيُحذف حساب {name}. تبقى عملياته في السجل باسمه، ولا يمكن إعادة استعمال اسم المستخدم نفسه.",
+  "@hdUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdAgent": "سيُحذف العون {name} من القائمة. الوصولات القديمة تحتفظ باسمه.",
+  "@hdAgent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdRef": "سيُحذف المرجع {name} من الاقتراحات. الأجهزة المسجلة تحتفظ به.",
+  "@hdRef": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdShipment": "سيُحذف الوصل {name} وصورته. تحتفظ الأجهزة بدوراتها.",
+  "@hdShipment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdReturn": "سيُحذف مستند الإرجاع {name} وصوره. حالات الأجهزة لا تتغير.",
+  "@hdReturn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hdBonBusy": "لا يمكن حذف وصل ما زالت أجهزته عند SOFICLEF. سجّل استرجاعها أولًا.",
+  "hdDone": "حُذف نهائيًا",
+  "hdLog": "حذف نهائيًا {name}",
+  "@hdLog": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tAgents": "أعوان SOFICLEF",
+  "tRefs": "مراجع المنتجات",
+  "secReturns": "مستندات الإرجاع",
+  "refUses": "{count, plural, zero{لم يُستعمل} one{استُعمل مرة} two{استُعمل مرتين} few{استُعمل {count} مرات} many{استُعمل {count} مرة} other{استُعمل {count} مرة}}",
+  "@refUses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHint": "بحث",
+  "searchAgent": "ابحث بالاسم أو الهاتف",
+  "searchRef": "ابحث عن مرجع",
+  "searchCommune": "ابحث عن البلدية بالعربية أو الفرنسية",
+  "searchBon": "ابحث برقم الوصل أو اسم العون",
+  "searchUser": "ابحث بالاسم أو اسم المستخدم أو الهاتف",
+  "searchJournal": "ابحث: اسم، رقم، زبون",
+  "openFile": "فتح الملف كاملًا",
+  "seeDetails": "عرض التفاصيل",
+  "noPhotos": "لا توجد صور"
 }

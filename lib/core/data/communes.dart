@@ -69,6 +69,7 @@ const Map<int, List<Commune>> communes = {
     Commune(fr: "Baba Hassen", ar: "بابا حسن"),
     Commune(fr: "Khraicia", ar: "خرايسية"),
     Commune(fr: "Saoula", ar: "سحاولة"),
+    Commune(fr: "El Hamiz", ar: "الحميز"),
   ],
   35: [
     Commune(fr: "Afir", ar: "اعفير"),

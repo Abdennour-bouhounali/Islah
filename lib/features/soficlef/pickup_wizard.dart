@@ -21,6 +21,8 @@ import 'widgets/date_picker.dart';
 import 'widgets/input_formatters.dart';
 import 'widgets/photo_capture.dart';
 import 'widgets/wizard_footer.dart';
+import '../../core/widgets/search_field.dart';
+import '../tickets/widgets/ticket_details_sheet.dart';
 
 /// "Send to SOFICLEF": devices -> bon -> review. Ported from `V.pickup`.
 class PickupWizard extends ConsumerStatefulWidget {
@@ -211,12 +213,20 @@ class _Footer extends ConsumerWidget {
 
 /// Step 1 as a sliver: the device rows are built lazily while scrolling
 /// ([WizardScaffold.slivers]).
-class _DevicesStep extends ConsumerWidget {
+class _DevicesStep extends ConsumerStatefulWidget {
   const _DevicesStep({required this.waiting});
   final AsyncValue<List<Ticket>> waiting;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_DevicesStep> createState() => _DevicesStepState();
+}
+
+class _DevicesStepState extends ConsumerState<_DevicesStep> {
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final waiting = widget.waiting;
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final s = ref.watch(pickupControllerProvider);
@@ -247,8 +257,10 @@ class _DevicesStep extends ConsumerWidget {
       );
     }
 
+    // The search only narrows what is shown; the selection is kept.
     final groups = <String, List<Ticket>>{};
     for (final tk in s.tickets) {
+      if (!matchesQuery(_q, [tk.productRef, tk.number, tk.customer.name, tk.customer.phone, tk.fault])) continue;
       groups.putIfAbsent(tk.productRef, () => []).add(tk);
     }
     final allOn = s.selected.length == s.tickets.length;
@@ -270,6 +282,14 @@ class _DevicesStep extends ConsumerWidget {
           ),
         ),
         SliverToBoxAdapter(
+            child: SearchField(
+              key: const Key('pickup-search'),
+              hint: t.search,
+              padding: const EdgeInsetsDirectional.only(bottom: 4),
+              onChanged: (v) => setState(() => _q = v),
+            ),
+          ),
+        SliverToBoxAdapter(
           child: Align(
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
@@ -289,11 +309,14 @@ class _DevicesStep extends ConsumerWidget {
 }
 
 class _Check extends StatelessWidget {
-  const _Check({required this.value, required this.onTap, required this.child, this.sub = false, super.key});
+  const _Check({required this.value, required this.onTap, required this.child, this.sub = false, this.trailing, super.key});
   final bool? value; // null = partial
   final VoidCallback onTap;
   final Widget child;
   final bool sub;
+
+  /// After the content, outside the tap-to-select area (e.g. "see details").
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -319,6 +342,7 @@ class _Check extends StatelessWidget {
                   IgnorePointer(child: Checkbox(tristate: true, value: value, onChanged: (_) {})),
                   const SizedBox(width: 4),
                   Expanded(child: child),
+                  ?trailing,
                 ],
               ),
             ),
@@ -370,6 +394,13 @@ class _DeviceRow extends ConsumerWidget {
       sub: true,
       value: on,
       onTap: () => ref.read(pickupControllerProvider.notifier).toggle(ticket.id),
+      // Tapping the row selects it; this button shows the device (fault, photos).
+      trailing: IconButton(
+        key: Key('dev-info-${ticket.id}'),
+        tooltip: t.seeDetails,
+        icon: Icon(ticket.photoIds.isEmpty ? Icons.info_outline : Icons.photo_library_outlined, color: c.primary),
+        onPressed: () => showTicketDetails(context, ticket),
+      ),
       child: Wrap(
         spacing: 8,
         runSpacing: 2,
@@ -377,6 +408,13 @@ class _DeviceRow extends ConsumerWidget {
         children: [
           RefText(ticket.number, style: const TextStyle(fontSize: 13)),
           Text(ticket.customer.name, style: TextStyle(color: c.muted, fontSize: 12.5)),
+          if (ticket.fault != null && ticket.fault!.trim().isNotEmpty)
+            Text(
+              ticket.fault!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: c.ink, fontSize: 12.5),
+            ),
           if (ticket.status == TicketStatus.toResend)
             // The pill does not wrap: on a narrow screen it shrinks instead of overflowing.
             FittedBox(

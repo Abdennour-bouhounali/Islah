@@ -13,6 +13,9 @@ import '../../core/widgets/bottom_action.dart';
 import '../../core/widgets/ref_text.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/widgets/search_field.dart';
+import '../admin/hard_delete.dart';
+import '../tickets/widgets/cycle_card.dart' show fmtDate, ltr;
 import 'widgets/bon_card.dart';
 
 /// One bon: its paper copy, the agent, and the devices that left with it. Ported from `V.ship`.
@@ -76,6 +79,19 @@ class ShipmentPage extends ConsumerWidget {
                   icon: const Icon(Icons.call_outlined),
                   onPressed: () => _call(context, sh.agent.phone),
                 ),
+              if (isAdminOf(ref))
+                HardDeleteButton(
+                  key: const Key('shipment-hard-delete'),
+                  onPressed: () async {
+                    final router = GoRouter.of(context);
+                    final gone = await confirmHardDelete(
+                      context,
+                      t.hdShipment(sh.bonNumber),
+                      (service, by) => service.shipment(by: by, bonNumber: sh.bonNumber),
+                    );
+                    if (gone && router.canPop()) router.pop();
+                  },
+                ),
             ],
           ),
           body: ListView(
@@ -128,8 +144,9 @@ class ShipmentPage extends ConsumerWidget {
               tickets.when(
                 loading: () => const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
                 error: (_, _) => Text(t.errGeneric),
-                data: (list) => Column(children: [for (final tk in list) _DeviceTile(ticket: tk)]),
+                data: (list) => _DeviceList(tickets: list),
               ),
+              _Returns(bonNumber: sh.bonNumber),
             ],
           ),
           bottomNavigationBar: sh.closed
@@ -210,6 +227,94 @@ class _DeviceTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Return documents that answered this bon; the admin can delete one.
+class _Returns extends ConsumerWidget {
+  const _Returns({required this.bonNumber});
+  final String bonNumber;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final list = ref.watch(returnsOfBonProvider(bonNumber)).value ?? const <ReturnDoc>[];
+    if (list.isEmpty) return const SizedBox.shrink();
+    final admin = isAdminOf(ref);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: 14, bottom: 8),
+          child: Text(t.secReturns, style: Theme.of(context).textTheme.titleSmall),
+        ),
+        for (final r in list)
+          Container(
+            key: Key('return-${r.id}'),
+            margin: const EdgeInsetsDirectional.only(bottom: 6),
+            constraints: const BoxConstraints(minHeight: 52),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
+            decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
+            child: Row(
+              children: [
+                Icon(Icons.move_to_inbox_outlined, size: 18, color: c.primary),
+                const SizedBox(width: 8),
+                RefText(r.docNumber),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${ltr(fmtDate(r.date))} · ${r.units.length}',
+                    style: TextStyle(fontSize: 12.5, color: c.muted),
+                  ),
+                ),
+                if (admin)
+                  HardDeleteButton(
+                    key: Key('return-hard-delete-${r.id}'),
+                    onPressed: () => confirmHardDelete(
+                      context,
+                      t.hdReturn(r.docNumber),
+                      (service, by) => service.returnDoc(by: by, returnId: r.id),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The devices of the bon, with a search box when there are many.
+class _DeviceList extends StatefulWidget {
+  const _DeviceList({required this.tickets});
+  final List<Ticket> tickets;
+
+  @override
+  State<_DeviceList> createState() => _DeviceListState();
+}
+
+class _DeviceListState extends State<_DeviceList> {
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = [
+      for (final tk in widget.tickets)
+        if (matchesQuery(_q, [tk.number, tk.productRef, tk.customer.name, tk.customer.phone])) tk,
+    ];
+    return Column(
+      children: [
+        if (widget.tickets.length > 6)
+          SearchField(
+            key: const Key('shipment-search'),
+            hint: AppLocalizations.of(context).search,
+            padding: const EdgeInsetsDirectional.only(bottom: 8),
+            onChanged: (v) => setState(() => _q = v),
+          ),
+        for (final tk in shown) _DeviceTile(ticket: tk),
+      ],
     );
   }
 }

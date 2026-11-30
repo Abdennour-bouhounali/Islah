@@ -9,6 +9,7 @@ import '../../core/models/people.dart';
 import '../../core/widgets/bottom_action.dart';
 import '../../core/widgets/phone_actions.dart' show LatinDigitsFormatter;
 import '../../l10n/app_localizations.dart';
+import '../admin/hard_delete.dart';
 
 /// One account, private to this screen (`users/{uid}`, live).
 final _userDocProvider = StreamProvider.autoDispose.family<AppUser?, String>((
@@ -272,6 +273,23 @@ class _FormState extends ConsumerState<_Form> {
     }
   }
 
+  /// Removes the account document for good (the journal keeps its name).
+  Future<void> _hardDelete() async {
+    final u = widget.user!;
+    final nav = Navigator.of(context);
+    setState(() => _busy = true);
+    try {
+      final gone = await confirmHardDelete(
+        context,
+        AppLocalizations.of(context).hdUser(u.displayName),
+        (service, by) => service.user(by: by, uid: u.uid),
+      );
+      if (gone) nav.maybePop();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -415,6 +433,22 @@ class _FormState extends ConsumerState<_Form> {
                       ),
                     ),
                     onTap: _isSelf || _busy ? null : _confirmDelete,
+                  ),
+                  ListTile(
+                    key: const Key('uf-hard-delete'),
+                    enabled: !_isSelf && !_busy,
+                    leading: Icon(
+                      Icons.delete_forever_outlined,
+                      color: _isSelf ? c.muted : Theme.of(context).colorScheme.error,
+                    ),
+                    title: Text(
+                      t.hdDelete,
+                      style: TextStyle(
+                        color: _isSelf ? c.muted : Theme.of(context).colorScheme.error,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    onTap: _isSelf || _busy ? null : _hardDelete,
                   ),
                 ],
               ),

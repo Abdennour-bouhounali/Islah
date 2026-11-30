@@ -27,9 +27,10 @@ class CustomerCard extends StatelessWidget {
     required this.wilaya,
     required this.commune,
     this.nameKey,
+    this.onWhatsapp,
   });
 
-  CustomerCard.snap(CustomerSnap c, {Key? key})
+  CustomerCard.snap(CustomerSnap c, {Key? key, VoidCallback? onWhatsapp})
       : this(
           key: key ?? const Key('customer-card'),
           name: c.name,
@@ -37,6 +38,7 @@ class CustomerCard extends StatelessWidget {
           hasWhatsapp: c.hasWhatsapp,
           wilaya: c.wilaya,
           commune: c.commune,
+          onWhatsapp: onWhatsapp,
         );
 
   final String name;
@@ -45,6 +47,9 @@ class CustomerCard extends StatelessWidget {
   final int wilaya;
   final String commune;
   final Key? nameKey;
+
+  /// See [PhoneActions.onWhatsapp].
+  final VoidCallback? onWhatsapp;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +65,7 @@ class CustomerCard extends StatelessWidget {
           RefText(formatPhone(phone), style: TextStyle(color: c.muted, fontSize: 13)),
           Text(placeText(context, wilaya, commune), style: TextStyle(fontSize: 12.5, color: c.muted)),
           const SizedBox(height: 10),
-          PhoneActions(phone: phone, hasWhatsapp: hasWhatsapp),
+          PhoneActions(phone: phone, hasWhatsapp: hasWhatsapp, onWhatsapp: onWhatsapp),
         ],
       ),
     );

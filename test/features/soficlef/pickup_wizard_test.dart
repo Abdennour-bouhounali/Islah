@@ -15,6 +15,7 @@ import 'package:islah/core/models/soficlef_docs.dart';
 import 'package:islah/features/soficlef/pickup_wizard.dart';
 import 'package:islah/features/soficlef/widgets/bon_card.dart';
 import 'package:islah/l10n/app_localizations.dart';
+import 'package:islah/core/widgets/search_picker.dart';
 
 class FakeShipmentService implements ShipmentService {
   final calls =
@@ -166,7 +167,7 @@ Future<void> _toStep2(WidgetTester tester) async {
 
 Future<void> _fillStep2(WidgetTester tester, {String bon = '35417'}) async {
   await tester.enterText(find.byKey(const Key('pickup-bon')), bon);
-  await tester.tap(find.byType(DropdownButtonFormField<String>));
+  await tester.tap(find.byType(SearchPickerField<String>));
   await tester.pumpAndSettle();
   await tester.tap(find.textContaining('Samir Haddad').last);
   await tester.pumpAndSettle();
@@ -275,7 +276,7 @@ void main() {
     await _pump(tester, await _seed(), svc);
     await _toStep2(tester);
     await tester.enterText(find.byKey(const Key('pickup-bon')), '1');
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byType(SearchPickerField<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('+ عون جديد').last);
     await tester.pumpAndSettle();
@@ -427,5 +428,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('pickup-confirm')), findsOneWidget); // last step, icon + long label
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('step 1: the search narrows the list without losing the selection', (tester) async {
+    final db = await _seed();
+    await _pump(tester, db, FakeShipmentService());
+    expect(find.byKey(const Key('pickup-search')), findsOneWidget);
+    expect(find.byKey(const Key('dev-t1')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('pickup-search')), 'zx');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dev-t1')), findsNothing);
+    expect(find.byKey(const Key('dev-t3')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('pickup-search')), 'R26-0001-2');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dev-t2')), findsOneWidget);
+    expect(find.byKey(const Key('dev-t3')), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('pickup-search')), '');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dev-t1')), findsOneWidget);
+  });
+
+  testWidgets('step 1: the details button shows the device, its fault and its photos', (tester) async {
+    final db = await _seed();
+    await db.collection('tickets').doc('t1').update({'fault': 'المحرك لا يدور', 'photoIds': ['p1']});
+    await _pump(tester, db, FakeShipmentService());
+    expect(find.text('المحرك لا يدور'), findsOneWidget); // the fault is on the row
+
+    await tester.tap(find.byKey(const Key('dev-info-t1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('ticket-details')), findsOneWidget);
+    expect(find.byKey(const Key('details-fault')), findsOneWidget);
+    expect(find.byKey(const Key('details-photo-p1')), findsOneWidget);
+    expect(find.text('Karim B.'), findsWidgets);
+
+    expect(find.byKey(const Key('details-open')), findsOneWidget);
   });
 }

@@ -118,7 +118,7 @@ class ReturnDoc {
     required this.bonNumbers,
     required this.units,
     this.unmatched = const [],
-    this.scanPhotoId,
+    this.scanPhotoIds = const [],
     required this.createdAt,
     required this.createdBy,
   });
@@ -130,7 +130,12 @@ class ReturnDoc {
   final List<String> bonNumbers;
   final List<ReturnUnit> units;
   final List<UnmatchedLine> unmatched;
-  final String? scanPhotoId;
+
+  /// Photos of the paper documents, in the order they were taken.
+  final List<String> scanPhotoIds;
+
+  /// The first scan (older documents stored only this one).
+  String? get scanPhotoId => scanPhotoIds.isEmpty ? null : scanPhotoIds.first;
   final DateTime createdAt;
   final String createdBy;
 
@@ -147,7 +152,9 @@ class ReturnDoc {
           for (final u in (m['unmatched'] as List? ?? const []))
             UnmatchedLine.fromMap(Map<String, dynamic>.from(u as Map)),
         ],
-        scanPhotoId: m['scanPhotoId'] as String?,
+        scanPhotoIds: m['scanPhotoIds'] is List
+            ? List<String>.from(m['scanPhotoIds'] as List)
+            : [if (m['scanPhotoId'] is String) m['scanPhotoId'] as String],
         createdAt: tsToDate(m['createdAt']) ?? DateTime.fromMillisecondsSinceEpoch(0),
         createdBy: m['createdBy'] as String? ?? '',
       );

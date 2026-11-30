@@ -5,6 +5,7 @@ import 'package:islah/l10n/app_localizations.dart';
 
 import '../../app/router.dart';
 import '../../core/data/providers.dart';
+import '../../core/data/queries.dart';
 import '../../core/models/people.dart';
 import '../auth/session_controller.dart';
 
@@ -17,6 +18,7 @@ class MorePage extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     final lang = ref.watch(localeProvider).languageCode;
     if (user == null) return const SizedBox.shrink();
+    final alerts = ref.watch(alertsProvider).value?.total ?? 0;
 
     return Scaffold(
       appBar: AppBar(title: Text(t.navMore)),
@@ -38,7 +40,19 @@ class MorePage extends ConsumerWidget {
               children: [
                 _tile(Icons.people_outline, t.mClients, () => context.push(Routes.customers)),
                 _tile(Icons.description_outlined, t.mShips, () => context.push(Routes.shipments)),
-                if (user.isAdmin) _tile(Icons.lock_outline, t.tUsers, () => context.push(Routes.users)),
+                _tile(
+                  Icons.warning_amber_outlined,
+                  t.tAlerts,
+                  () => context.push(Routes.alerts),
+                  key: const Key('more-alerts'),
+                  badge: alerts == 0 ? null : '$alerts',
+                ),
+                _tile(Icons.history, t.tJournal, () => context.push(Routes.journal), key: const Key('more-journal')),
+                if (user.isAdmin) ...[
+                  _tile(Icons.lock_outline, t.tUsers, () => context.push(Routes.users)),
+                  _tile(Icons.badge_outlined, t.tAgents, () => context.push(Routes.agents), key: const Key('more-agents')),
+                  _tile(Icons.sell_outlined, t.tRefs, () => context.push(Routes.productRefs), key: const Key('more-refs')),
+                ],
               ],
             ),
           ),
@@ -67,10 +81,17 @@ class MorePage extends ConsumerWidget {
     );
   }
 
-  static Widget _tile(IconData icon, String label, VoidCallback onTap) => ListTile(
+  static Widget _tile(IconData icon, String label, VoidCallback onTap, {Key? key, String? badge}) => ListTile(
+        key: key,
         leading: Icon(icon),
         title: Text(label),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (badge != null) ...[Badge(label: Text(badge)), const SizedBox(width: 8)],
+            const Icon(Icons.chevron_right),
+          ],
+        ),
         onTap: onTap,
       );
 

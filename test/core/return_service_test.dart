@@ -252,9 +252,10 @@ void main() {
     expect(log['ticketIds'], isEmpty);
   });
 
-  test('agent handling and scan photo', () async {
+  test('agent handling and scan photos', () async {
     final before = (await db.collection(Col.soficlefAgents).get()).size;
     final scan = Uint8List.fromList(List.filled(500, 3));
+    final scan2 = Uint8List.fromList(List.filled(400, 4));
     final doc = await returns.create(
       by: yacine,
       docNumber: 'RT-9',
@@ -262,7 +263,7 @@ void main() {
       agent: const SoficlefAgent(id: '', firstName: 'Samir', lastName: 'Haddad', phone: '0770'),
       bonNumbers: const [],
       units: [unit(0, Verdict.repar)],
-      scan: scan,
+      scans: [scan, scan2],
     );
     expect((await db.collection(Col.soficlefAgents).get()).size, before + 1);
     expect(doc.agent.id, isNotEmpty);
@@ -274,6 +275,15 @@ void main() {
     expect(photo['returnId'], doc.id);
     expect(photo.keys.length, lessThanOrEqualTo(8));
     expect((await data(Col.returns, doc.id))['scanPhotoId'], doc.scanPhotoId);
+    expect(doc.scanPhotoIds, hasLength(2));
+    expect((await data(Col.returns, doc.id))['scanPhotoIds'], doc.scanPhotoIds);
+    final photo2 = await data(Col.photos, doc.scanPhotoIds[1]);
+    expect((photo2['bytes'] as Blob).bytes, scan2);
+    expect(photo2['returnId'], doc.id);
+    // Older documents stored only `scanPhotoId`.
+    final old = ReturnDoc.fromMap('old', {'scanPhotoId': 'p1'});
+    expect(old.scanPhotoIds, ['p1']);
+    expect(old.scanPhotoId, 'p1');
 
     // Same agent picked again: no new document.
     await returns.create(

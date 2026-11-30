@@ -1290,4 +1290,194 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rtSearch => 'N°, nom, tél., référence, bon, panne';
+
+  @override
+  String durDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '$count jour',
+      zero: 'moins d’un jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jrAllActions => 'Toutes les opérations';
+
+  @override
+  String get jrgReception => 'Réceptions';
+
+  @override
+  String get jrgSoficlef => 'SOFICLEF';
+
+  @override
+  String get jrgShop => 'Tests et renvois';
+
+  @override
+  String get jrgHandover => 'Prévenir et remettre';
+
+  @override
+  String get jrgAccounts => 'Comptes';
+
+  @override
+  String get jrAllDates => 'Toutes les dates';
+
+  @override
+  String get jrToday => 'Aujourd’hui';
+
+  @override
+  String get jr7 => '7 derniers jours';
+
+  @override
+  String get jr30 => '30 derniers jours';
+
+  @override
+  String get jrPick => 'Choisir une période';
+
+  @override
+  String get jrMore => 'Afficher plus';
+
+  @override
+  String get offBanner =>
+      'Hors ligne. Vos opérations sont gardées sur le téléphone et envoyées au retour de la connexion.';
+
+  @override
+  String offPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opérations en attente d’envoi',
+      one: '$count opération en attente d’envoi',
+      zero: 'Aucune opération en attente d’envoi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offSaved =>
+      'Enregistré sur le téléphone, envoi au retour de la connexion';
+
+  @override
+  String get offRefused =>
+      'Une opération faite hors ligne a été refusée : l’appareil avait changé entre-temps. Vérifiez le dossier.';
+
+  @override
+  String get hdDelete => 'Supprimer définitivement';
+
+  @override
+  String get hdWarnTitle => 'Supprimer définitivement ?';
+
+  @override
+  String get hdWarn =>
+      'Cette suppression est irréversible. Le journal garde une ligne : qui a supprimé quoi, et quand.';
+
+  @override
+  String hdTicket(String name) {
+    return 'Le dossier $name et ses photos seront supprimés, et retirés de sa réception et de ses bons.';
+  }
+
+  @override
+  String hdReception(String name) {
+    return 'La réception $name, tous ses appareils et leurs photos seront supprimés, et retirés de leurs bons.';
+  }
+
+  @override
+  String hdCustomer(String name) {
+    return 'Le client $name, toutes ses réceptions, ses appareils et leurs photos seront supprimés.';
+  }
+
+  @override
+  String hdPhoto(String name) {
+    return 'Cette photo sera supprimée du dossier $name.';
+  }
+
+  @override
+  String hdUser(String name) {
+    return 'Le compte de $name sera supprimé. Ses opérations restent dans le journal à son nom ; son identifiant ne pourra pas être réutilisé.';
+  }
+
+  @override
+  String hdAgent(String name) {
+    return 'L’agent $name sera retiré de la liste. Les anciens bons gardent son nom.';
+  }
+
+  @override
+  String hdRef(String name) {
+    return 'La référence $name sera retirée des suggestions. Les appareils enregistrés la gardent.';
+  }
+
+  @override
+  String hdShipment(String name) {
+    return 'Le bon $name et son scan seront supprimés. Les appareils gardent leurs cycles.';
+  }
+
+  @override
+  String hdReturn(String name) {
+    return 'Le document de retour $name et ses scans seront supprimés. Le statut des appareils ne change pas.';
+  }
+
+  @override
+  String get hdBonBusy =>
+      'Impossible de supprimer un bon dont des appareils sont encore chez SOFICLEF. Saisissez d’abord leur retour.';
+
+  @override
+  String get hdDone => 'Supprimé définitivement';
+
+  @override
+  String hdLog(String name) {
+    return 'a supprimé définitivement $name';
+  }
+
+  @override
+  String get tAgents => 'Agents SOFICLEF';
+
+  @override
+  String get tRefs => 'Références produits';
+
+  @override
+  String get secReturns => 'Documents de retour';
+
+  @override
+  String refUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'utilisée $count fois',
+      one: 'utilisée $count fois',
+      zero: 'jamais utilisée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchHint => 'Rechercher';
+
+  @override
+  String get searchAgent => 'Nom ou téléphone';
+
+  @override
+  String get searchRef => 'Rechercher une référence';
+
+  @override
+  String get searchCommune => 'Rechercher une commune (FR ou AR)';
+
+  @override
+  String get searchBon => 'N° de bon ou nom de l’agent';
+
+  @override
+  String get searchUser => 'Nom, identifiant ou téléphone';
+
+  @override
+  String get searchJournal => 'Nom, numéro, client';
+
+  @override
+  String get openFile => 'Ouvrir le dossier complet';
+
+  @override
+  String get seeDetails => 'Voir le détail';
+
+  @override
+  String get noPhotos => 'Aucune photo';
 }

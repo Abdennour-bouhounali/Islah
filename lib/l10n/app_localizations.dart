@@ -2089,6 +2089,282 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابحث: رقم، اسم، هاتف، مرجع، وصل، عطل'**
   String get rtSearch;
+
+  /// No description provided for @durDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero{أقل من يوم} one{يوم} two{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String durDays(int count);
+
+  /// No description provided for @jrAllActions.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل العمليات'**
+  String get jrAllActions;
+
+  /// No description provided for @jrgReception.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام'**
+  String get jrgReception;
+
+  /// No description provided for @jrgSoficlef.
+  ///
+  /// In ar, this message translates to:
+  /// **'SOFICLEF'**
+  String get jrgSoficlef;
+
+  /// No description provided for @jrgShop.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفحص وإعادة الإرسال'**
+  String get jrgShop;
+
+  /// No description provided for @jrgHandover.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإبلاغ والتسليم'**
+  String get jrgHandover;
+
+  /// No description provided for @jrgAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات'**
+  String get jrgAccounts;
+
+  /// No description provided for @jrAllDates.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل التواريخ'**
+  String get jrAllDates;
+
+  /// No description provided for @jrToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get jrToday;
+
+  /// No description provided for @jr7.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 7 أيام'**
+  String get jr7;
+
+  /// No description provided for @jr30.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 30 يومًا'**
+  String get jr30;
+
+  /// No description provided for @jrPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار فترة'**
+  String get jrPick;
+
+  /// No description provided for @jrMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get jrMore;
+
+  /// No description provided for @offBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون اتصال. تُحفظ عملياتك على الهاتف وتُرسل عند عودة الاتصال.'**
+  String get offBanner;
+
+  /// No description provided for @offPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero{لا عملية في انتظار الإرسال} one{عملية واحدة في انتظار الإرسال} two{عمليتان في انتظار الإرسال} few{{count} عمليات في انتظار الإرسال} many{{count} عملية في انتظار الإرسال} other{{count} عملية في انتظار الإرسال}}'**
+  String offPending(int count);
+
+  /// No description provided for @offSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ على الهاتف، يُرسل عند عودة الاتصال'**
+  String get offSaved;
+
+  /// No description provided for @offRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُفضت عملية سُجِّلت بدون اتصال: تغيّرت حالة الجهاز في الأثناء. راجِع الملف.'**
+  String get offRefused;
+
+  /// No description provided for @hdDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نهائي'**
+  String get hdDelete;
+
+  /// No description provided for @hdWarnTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نهائي؟'**
+  String get hdWarnTitle;
+
+  /// No description provided for @hdWarn.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن التراجع عن هذا الحذف. يبقى في السجل سطر يذكر من حذف ماذا ومتى.'**
+  String get hdWarn;
+
+  /// No description provided for @hdTicket.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف ملف الجهاز {name} وصوره، ويُزال من طلبيته ومن وصولاته.'**
+  String hdTicket(String name);
+
+  /// No description provided for @hdReception.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف الطلبية {name} وكل أجهزتها وصورها، وتُزال من وصولاتها.'**
+  String hdReception(String name);
+
+  /// No description provided for @hdCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف الزبون {name} وكل طلبياته وأجهزتها وصورها.'**
+  String hdCustomer(String name);
+
+  /// No description provided for @hdPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف هذه الصورة من الملف {name}.'**
+  String hdPhoto(String name);
+
+  /// No description provided for @hdUser.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف حساب {name}. تبقى عملياته في السجل باسمه، ولا يمكن إعادة استعمال اسم المستخدم نفسه.'**
+  String hdUser(String name);
+
+  /// No description provided for @hdAgent.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف العون {name} من القائمة. الوصولات القديمة تحتفظ باسمه.'**
+  String hdAgent(String name);
+
+  /// No description provided for @hdRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف المرجع {name} من الاقتراحات. الأجهزة المسجلة تحتفظ به.'**
+  String hdRef(String name);
+
+  /// No description provided for @hdShipment.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف الوصل {name} وصورته. تحتفظ الأجهزة بدوراتها.'**
+  String hdShipment(String name);
+
+  /// No description provided for @hdReturn.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف مستند الإرجاع {name} وصوره. حالات الأجهزة لا تتغير.'**
+  String hdReturn(String name);
+
+  /// No description provided for @hdBonBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حذف وصل ما زالت أجهزته عند SOFICLEF. سجّل استرجاعها أولًا.'**
+  String get hdBonBusy;
+
+  /// No description provided for @hdDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف نهائيًا'**
+  String get hdDone;
+
+  /// No description provided for @hdLog.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نهائيًا {name}'**
+  String hdLog(String name);
+
+  /// No description provided for @tAgents.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعوان SOFICLEF'**
+  String get tAgents;
+
+  /// No description provided for @tRefs.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجع المنتجات'**
+  String get tRefs;
+
+  /// No description provided for @secReturns.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستندات الإرجاع'**
+  String get secReturns;
+
+  /// No description provided for @refUses.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero{لم يُستعمل} one{استُعمل مرة} two{استُعمل مرتين} few{استُعمل {count} مرات} many{استُعمل {count} مرة} other{استُعمل {count} مرة}}'**
+  String refUses(int count);
+
+  /// No description provided for @searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث'**
+  String get searchHint;
+
+  /// No description provided for @searchAgent.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الهاتف'**
+  String get searchAgent;
+
+  /// No description provided for @searchRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن مرجع'**
+  String get searchRef;
+
+  /// No description provided for @searchCommune.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن البلدية بالعربية أو الفرنسية'**
+  String get searchCommune;
+
+  /// No description provided for @searchBon.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث برقم الوصل أو اسم العون'**
+  String get searchBon;
+
+  /// No description provided for @searchUser.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو اسم المستخدم أو الهاتف'**
+  String get searchUser;
+
+  /// No description provided for @searchJournal.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث: اسم، رقم، زبون'**
+  String get searchJournal;
+
+  /// No description provided for @openFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الملف كاملًا'**
+  String get openFile;
+
+  /// No description provided for @seeDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض التفاصيل'**
+  String get seeDetails;
+
+  /// No description provided for @noPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد صور'**
+  String get noPhotos;
 }
 
 class _AppLocalizationsDelegate

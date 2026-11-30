@@ -40,6 +40,7 @@ class HomePage extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     final counts = ref.watch(statusCountsProvider);
     final logs = ref.watch(recentLogsProvider(5));
+    final alerts = ref.watch(alertsProvider).value?.total ?? 0;
     final data = counts.value == null ? null : _HomeCounts(counts.value!);
     String num(int? v) => v == null ? '–' : '$v';
 
@@ -150,7 +151,21 @@ class HomePage extends ConsumerWidget {
                     data: data,
                     onRetry: () => ref.invalidate(statusCountsProvider),
                   ),
-                  _Section(l.recent),
+                  if (alerts > 0) _AlertBanner(count: alerts),
+                  Row(
+                    children: [
+                      Expanded(child: _Section(l.recent)),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(top: 12),
+                        child: TextButton(
+                          key: const Key('home-journal'),
+                          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                          onPressed: () => context.push(Routes.journal),
+                          child: Text(l.seeAll),
+                        ),
+                      ),
+                    ],
+                  ),
                   logs.when(
                     data: (list) =>
                         Column(children: [for (final e in list) LogRow(e)]),
@@ -307,6 +322,62 @@ class _Section extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// "Needs follow-up" (`.alert`): how many devices wait for somebody to act.
+class _AlertBanner extends StatelessWidget {
+  const _AlertBanner({required this.count});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final color = context.colors.status(DisplayStatus.missing);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 12),
+      child: Material(
+        color: color.bg,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          key: const Key('home-alerts'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => context.push(Routes.alerts),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 13, vertical: 10),
+              child: Row(
+                children: [
+                  Icon(Icons.warning_amber_rounded, color: color.fg),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l.attn, style: TextStyle(fontWeight: FontWeight.w700, color: color.fg)),
+                        Text(l.attnS, style: TextStyle(fontSize: 12, color: color.fg)),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 28),
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(color: color.fg, borderRadius: BorderRadius.circular(10)),
+                    child: Text(
+                      '$count',
+                      key: const Key('home-alerts-count'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Pipeline extends StatelessWidget {

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
+import '../../core/data/admin_delete.dart' show adminDeleteAction;
 import '../../core/models/soficlef_docs.dart';
 import '../tickets/widgets/cycle_card.dart' show fmtDateTime;
 import 'log_sentence.dart';
@@ -17,6 +18,7 @@ IconData _icon(String action) => switch (action) {
   LogAction.ticketReopen || LogAction.ticketResend => Icons.redo,
   LogAction.ticketCancel => Icons.block,
   LogAction.authLogin => Icons.lock_outline,
+  adminDeleteAction => Icons.delete_forever_outlined,
   LogAction.customerCreate => Icons.person_outline,
   LogAction.userCreate ||
   LogAction.userUpdate ||
@@ -26,7 +28,7 @@ IconData _icon(String action) => switch (action) {
   _ => Icons.history,
 };
 
-/// One line of activity (`lgRow`). Tapping opens the first ticket of the entry, if any.
+/// One line of activity (`lgRow`). Tapping opens what the entry is about, if anything.
 class LogRow extends StatelessWidget {
   const LogRow(this.entry, {super.key});
 
@@ -36,7 +38,14 @@ class LogRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final theme = Theme.of(context);
-    final target = entry.ticketIds.isEmpty ? null : entry.ticketIds.first;
+    // An operation on a whole order opens the order, a bon opens the bon,
+    // anything else the (first) device it touched.
+    // Nothing to open after a permanent deletion.
+    final String? target = entry.action == adminDeleteAction ? null : switch (entry.entityType) {
+      'reception' when entry.entityId.isNotEmpty => Routes.reception(entry.entityId),
+      'shipment' when entry.entityId.isNotEmpty => Routes.shipment(entry.entityId),
+      _ => entry.ticketIds.isEmpty ? null : Routes.ticket(entry.ticketIds.first),
+    };
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: 7),
       child: Material(
@@ -46,7 +55,7 @@ class LogRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(13),
           onTap: target == null
               ? null
-              : () => context.push(Routes.ticket(target)),
+              : () => context.push(target),
           child: Padding(
             padding: const EdgeInsetsDirectional.symmetric(
               horizontal: 12,

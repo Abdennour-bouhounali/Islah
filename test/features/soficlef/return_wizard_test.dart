@@ -17,6 +17,7 @@ import 'package:islah/core/models/ticket_status.dart';
 import 'package:islah/features/soficlef/return_controller.dart';
 import 'package:islah/features/soficlef/return_wizard.dart';
 import 'package:islah/l10n/app_localizations.dart';
+import 'package:islah/core/widgets/search_picker.dart';
 
 const _actor = Actor(uid: 'u1', name: 'Yacine', role: UserRole.agent);
 
@@ -36,7 +37,7 @@ class FakeReturnService implements ReturnService {
     required List<String> bonNumbers,
     required List<ReturnUnit> units,
     List<UnmatchedLine> unmatched = const [],
-    Uint8List? scan,
+    List<Uint8List> scans = const [],
   }) async {
     if (gate != null) await gate!.future;
     if (error != null) throw error!;
@@ -48,7 +49,7 @@ class FakeReturnService implements ReturnService {
       'bonNumbers': bonNumbers,
       'units': units,
       'unmatched': unmatched,
-      'scan': scan,
+      'scans': scans,
     });
     return ReturnDoc(
       id: 'ret1',
@@ -176,7 +177,7 @@ class _Harness {
 
   /// Chooses the known agent "Sami Kaci" in the shared agent picker.
   Future<void> pickAgent() async {
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byType(SearchPickerField<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Sami Kaci').last);
     await tester.pumpAndSettle();
@@ -661,7 +662,7 @@ void main() {
   testWidgets('a new agent goes through the shared picker: 9 digits minimum, digits only', (tester) async {
     final h = await _pump(tester);
     await h.tap('bon-B1');
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byType(SearchPickerField<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('عون جديد').evaluate().isEmpty ? find.textContaining('Nouvel').last : find.text('عون جديد').last);
     await tester.pumpAndSettle();

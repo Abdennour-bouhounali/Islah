@@ -16,10 +16,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme.dart';
 import '../../../core/data/queries.dart';
 import '../../../core/models/people.dart';
 import '../../../core/widgets/ref_text.dart';
+import '../../../core/widgets/search_picker.dart';
 import '../../../l10n/app_localizations.dart';
 import 'input_formatters.dart';
 
@@ -77,7 +77,6 @@ class _SoficlefAgentPickerState extends ConsumerState<SoficlefAgentPicker> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final c = context.colors;
     final agents = ref.watch(soficlefAgentsProvider).value ?? const <SoficlefAgent>[];
     final choice = (_choice == _newKey || agents.any((a) => a.id == _choice)) ? _choice : null;
     final errBorder = widget.hasError
@@ -90,27 +89,18 @@ class _SoficlefAgentPickerState extends ConsumerState<SoficlefAgentPicker> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<String>(
-          // Re-created when the choice resolves (e.g. the agents list arrives after a prefill).
+        SearchPickerField<String>(
           key: ValueKey('agent-dropdown-$choice'),
-          initialValue: choice,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: '${t.fAgent} *', enabledBorder: errBorder, border: errBorder),
+          value: choice,
+          label: '${t.fAgent} *',
+          searchHint: t.searchAgent,
+          border: errBorder,
           items: [
             for (final a in agents)
-              DropdownMenuItem(
-                value: a.id,
-                child: Row(
-                  children: [
-                    Flexible(child: Text(a.fullName, overflow: TextOverflow.ellipsis)),
-                    const SizedBox(width: 8),
-                    RefText(formatPhone(a.phone), style: TextStyle(fontSize: 12, color: c.muted)),
-                  ],
-                ),
-              ),
-            DropdownMenuItem(value: _newKey, child: Text(t.newAgent)),
+              PickerItem(value: a.id, title: a.fullName, subtitle: formatPhone(a.phone), search: [a.phone]),
           ],
-          onChanged: (v) {
+          action: PickerItem(value: _newKey, title: t.newAgent),
+          onSelected: (v) {
             setState(() => _choice = v);
             if (v == _newKey) {
               _emitNew();

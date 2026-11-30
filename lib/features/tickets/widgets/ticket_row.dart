@@ -23,9 +23,13 @@ String agoText(BuildContext context, DateTime? at, {DateTime? now}) {
 
 /// One device in a list (`tkRow`): reference, status, customer, number, age, cycle badge.
 class TicketRow extends StatelessWidget {
-  const TicketRow(this.ticket, {super.key});
+  const TicketRow(this.ticket, {super.key, this.detail});
 
   final Ticket ticket;
+
+  /// Replaces the "n days ago" text of the third line (`x` of `tkRow`), e.g.
+  /// the bon and how long it has been away in the alerts.
+  final InlineSpan? detail;
 
   @override
   Widget build(BuildContext context) {
@@ -90,12 +94,13 @@ class TicketRow extends StatelessWidget {
                         Text.rich(
                           TextSpan(
                             children: [
-                              TextSpan(
-                                text: agoText(
-                                  context,
-                                  ticket.updatedAt ?? ticket.receivedAt,
-                                ),
-                              ),
+                              detail ??
+                                  TextSpan(
+                                    text: agoText(
+                                      context,
+                                      ticket.updatedAt ?? ticket.receivedAt,
+                                    ),
+                                  ),
                               if (cycles > 1) ...[
                                 const TextSpan(text: ' · '),
                                 TextSpan(

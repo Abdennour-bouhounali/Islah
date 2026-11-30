@@ -13,23 +13,24 @@ import '../../core/widgets/phone_actions.dart' show latinDigits;
 
 /// One product line of the form.
 class LineState {
-  const LineState({required this.id, this.ref = '', this.qty = 1, this.fault = '', this.photo});
+  const LineState({required this.id, this.ref = '', this.qty = 1, this.fault = '', this.photos = const []});
 
   /// Stable identity inside the form (survives removals of other lines).
   final int id;
   final String ref;
   final int qty;
   final String fault;
-  final Uint8List? photo;
+  /// Compressed photos of the device (WebP), in the order they were taken.
+  final List<Uint8List> photos;
 
   bool get refOk => ref.trim().isNotEmpty;
 
-  LineState copyWith({String? ref, int? qty, String? fault, Uint8List? photo, bool clearPhoto = false}) => LineState(
+  LineState copyWith({String? ref, int? qty, String? fault, List<Uint8List>? photos}) => LineState(
         id: id,
         ref: ref ?? this.ref,
         qty: qty ?? this.qty,
         fault: fault ?? this.fault,
-        photo: clearPhoto ? null : (photo ?? this.photo),
+        photos: photos ?? this.photos,
       );
 }
 
@@ -185,8 +186,15 @@ class NewReceptionController extends Notifier<NewReceptionState> {
     return next;
   }
 
-  void setPhoto(int id, Uint8List? bytes) =>
-      _updateLine(id, (l) => bytes == null ? l.copyWith(clearPhoto: true) : l.copyWith(photo: bytes));
+  void addPhotos(int id, List<Uint8List> bytes) {
+    if (bytes.isEmpty) return;
+    _updateLine(id, (l) => l.copyWith(photos: [...l.photos, ...bytes]));
+  }
+
+  void removePhoto(int id, int index) => _updateLine(id, (l) {
+        if (index < 0 || index >= l.photos.length) return l;
+        return l.copyWith(photos: [...l.photos]..removeAt(index));
+      });
 
   // -------------------------------------------------------------- submit
 
@@ -221,7 +229,7 @@ class NewReceptionController extends Notifier<NewReceptionState> {
                   ref: l.ref.trim().toUpperCase(),
                   qty: l.qty,
                   fault: l.fault.trim().isEmpty ? null : l.fault.trim(),
-                  photos: [if (l.photo != null) l.photo!],
+                  photos: l.photos,
                 ),
             ],
           );

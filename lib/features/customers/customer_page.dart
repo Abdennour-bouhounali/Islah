@@ -11,6 +11,7 @@ import '../../core/models/ticket.dart';
 import '../../core/widgets/ref_text.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../l10n/app_localizations.dart';
+import '../admin/hard_delete.dart';
 import '../tickets/widgets/customer_card.dart';
 import '../tickets/widgets/retry_view.dart';
 
@@ -63,7 +64,24 @@ class CustomerPage extends ConsumerWidget {
     final cust = ref.watch(_customerProvider(customerId));
     final tickets = ref.watch(_customerTicketsProvider(customerId));
     return Scaffold(
-      appBar: AppBar(title: Text(t.secClient)),
+      appBar: AppBar(
+        title: Text(t.secClient),
+        actions: [
+          if (isAdminOf(ref) && cust.value != null)
+            HardDeleteButton(
+              key: const Key('customer-hard-delete'),
+              onPressed: () async {
+                final router = GoRouter.of(context);
+                final gone = await confirmHardDelete(
+                  context,
+                  t.hdCustomer(cust.value!.name),
+                  (service, by) => service.customer(by: by, customerId: customerId),
+                );
+                if (gone && router.canPop()) router.pop();
+              },
+            ),
+        ],
+      ),
       body: cust.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, st) {

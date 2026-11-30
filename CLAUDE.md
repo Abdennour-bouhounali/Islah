@@ -17,7 +17,7 @@ Flutter + Firebase app that tracks devices a shop sends to SOFICLEF for repair. 
 ## Rules for writes
 - One user action = one transaction that writes the change and its `logs` line together.
 - Ticket status changes only through the transition table in `ticket_status.dart`.
-- Nothing is ever deleted: accounts are disabled, tickets are cancelled with a reason.
+- Nothing is ever deleted: accounts are disabled, tickets are cancelled with a reason. The one exception is the admin's permanent delete (`lib/core/data/admin_delete.dart`), always after a warning and always with an `admin.delete` log line. Logs are never deleted.
 - Free Firebase plan: no Cloud Storage, no Cloud Functions. Photos are JPEG blobs in `photos/{id}`.
 - Search uses `search[]` tokens from `lib/core/data/search_index.dart` on both the write and the query side.
 

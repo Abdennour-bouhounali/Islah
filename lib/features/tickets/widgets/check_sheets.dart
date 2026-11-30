@@ -29,6 +29,19 @@ Future<String?> showCancelSheet(BuildContext context) {
   );
 }
 
+/// The customer brought a delivered device back: the reason is required.
+Future<String?> showReopenSheet(BuildContext context) {
+  final l = AppLocalizations.of(context);
+  return _showNoteSheet(
+    context,
+    title: l.tReopen,
+    subtitle: l.reopenS,
+    label: l.fReason,
+    required: true,
+    destructive: true,
+  );
+}
+
 /// Send a `not_repaired` / `hg` device again: confirmation with an optional reason.
 Future<String?> showResendSheet(BuildContext context) {
   final l = AppLocalizations.of(context);

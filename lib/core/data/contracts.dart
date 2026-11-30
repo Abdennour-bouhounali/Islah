@@ -62,7 +62,7 @@ class WorkflowError implements Exception {
   String toString() => 'WorkflowError(${code.name}${detail == null ? '' : ', $detail'})';
 }
 
-/// One line typed in the reception form. [photos] are already-compressed JPEGs.
+/// One line typed in the reception form. [photos] are already-compressed WebP images.
 class ReceptionLineInput {
   const ReceptionLineInput({required this.ref, required this.qty, this.fault, this.photos = const []});
   final String ref;
@@ -121,6 +121,7 @@ abstract interface class ReturnService {
   ///    cycle.returnedAt = [date], shipment.returnedCount + 1 (bon closes when all are back).
   ///  * NO LIVRE: status stays `at_soficlef`, `missing = true`.
   /// A unit whose ticket is not `at_soficlef` throws [WorkflowErrorCode.stale].
+  /// Each of [scans] (photos of the paper documents) becomes a `photos/{id}` document.
   Future<ReturnDoc> create({
     required Actor by,
     required String docNumber,
@@ -129,13 +130,13 @@ abstract interface class ReturnService {
     required List<String> bonNumbers,
     required List<ReturnUnit> units,
     List<UnmatchedLine> unmatched = const [],
-    Uint8List? scan,
+    List<Uint8List> scans = const [],
   });
 }
 
 /// Photos live in Firestore (`photos/{id}`, field `bytes` as a Blob) because the
 /// project is on the free plan without Cloud Storage. One photo per document,
-/// JPEG, longest side <= 1024 px, <= 300 KB.
+/// WebP, longest side <= 1024 px, <= 100 KB.
 abstract interface class PhotoStore {
   /// Compresses a picked image file to the limits above.
   Future<Uint8List> compress(String filePath);

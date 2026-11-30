@@ -10,6 +10,7 @@ import '../../core/models/people.dart';
 import '../../core/models/ticket_status.dart';
 import '../../core/widgets/ref_text.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/widgets/search_field.dart';
 
 /// Admin: list of accounts (`V.users`).
 class UsersPage extends ConsumerWidget {
@@ -51,21 +52,33 @@ class UsersPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: users.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(t.errGeneric)),
-        data: (list) => ListView(
-          padding: const EdgeInsetsDirectional.all(16),
-          children: [
-            Card(
-              child: Column(
-                children: [
-                  for (final u in list)
-                    _UserTile(user: u, isSelf: u.uid == me.uid),
-                ],
-              ),
-            ),
-          ],
+      body: SearchableBody(
+        fieldKey: const Key('users-search'),
+        hint: t.searchUser,
+        builder: (context, q) => users.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => Center(child: Text(t.errGeneric)),
+          data: (all) {
+            final list = [
+              for (final u in all)
+                if (matchesQuery(q, [u.displayName, u.username, u.phone])) u,
+            ];
+            return ListView(
+              padding: const EdgeInsetsDirectional.all(16),
+              children: [
+                if (list.isEmpty) Center(child: Text(t.none)),
+                if (list.isNotEmpty)
+                  Card(
+                    child: Column(
+                      children: [
+                        for (final u in list)
+                          _UserTile(user: u, isSelf: u.uid == me.uid),
+                      ],
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );

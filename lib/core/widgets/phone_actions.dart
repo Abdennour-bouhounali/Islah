@@ -56,10 +56,15 @@ class PhoneActions extends StatelessWidget {
     super.key,
     required this.phone,
     required this.hasWhatsapp,
+    this.onWhatsapp,
   });
 
   final String phone;
   final bool hasWhatsapp;
+
+  /// Replaces the default "open an empty chat" of the WhatsApp button, e.g.
+  /// with the notify sheet when devices are waiting for this customer.
+  final VoidCallback? onWhatsapp;
 
   Future<void> _open(BuildContext context, Uri uri) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -94,7 +99,8 @@ class PhoneActions extends StatelessWidget {
                   borderRadius: BorderRadius.circular(13),
                 ),
               ),
-              onPressed: () => _open(context, whatsappUri(phone)),
+              key: const Key('customer-wa'),
+              onPressed: onWhatsapp ?? () => _open(context, whatsappUri(phone)),
               icon: const Icon(Icons.chat_outlined, size: 18),
               label: Text(l.viaWa),
             ),

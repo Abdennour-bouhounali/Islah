@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/data/admin_delete.dart' show adminDeleteAction;
 import '../../core/models/soficlef_docs.dart';
 import '../../core/models/ticket.dart';
 import '../../core/models/ticket_status.dart' show Verdict;
@@ -100,6 +101,8 @@ String logSentence(BuildContext context, LogEntry e, {Ticket? ticket}) {
       return l.lUdelete(label);
     case LogAction.authLogin:
       return l.lLogin;
+    case adminDeleteAction:
+      return l.hdLog(ltr(label));
     default:
       return neutral;
   }

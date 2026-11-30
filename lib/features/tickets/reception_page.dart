@@ -9,6 +9,10 @@ import '../../core/models/ticket_status.dart';
 import '../../core/widgets/ref_text.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:go_router/go_router.dart';
+
+import '../admin/hard_delete.dart';
+import '../handover/handover_actions.dart';
 import 'widgets/customer_card.dart';
 import 'widgets/cycle_card.dart';
 import 'widgets/retry_view.dart';
@@ -57,9 +61,65 @@ class _ReceptionView extends ConsumerWidget {
     final r = reception;
     final tickets = ref.watch(receptionTicketsProvider(r.id));
     final groups = _groups(r, tickets.value ?? const []);
+    // Back in the shop, waiting for the customer.
+    final hand = [
+      for (final t in tickets.value ?? const <Ticket>[])
+        if (t.status.isHandover) t,
+    ];
 
     return Scaffold(
-      appBar: AppBar(title: RefText(r.number)),
+      appBar: AppBar(
+        title: RefText(r.number),
+        actions: [
+          if (isAdminOf(ref))
+            HardDeleteButton(
+              key: const Key('reception-hard-delete'),
+              onPressed: () async {
+                final router = GoRouter.maybeOf(context);
+                final gone = await confirmHardDelete(
+                  context,
+                  l.hdReception(r.number),
+                  (service, by) => service.reception(by: by, receptionId: r.id),
+                );
+                if (gone && router != null && router.canPop()) router.pop();
+              },
+            ),
+        ],
+      ),
+      bottomNavigationBar: hand.isEmpty
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 52,
+                        child: OutlinedButton.icon(
+                          key: const Key('rcp-notify'),
+                          onPressed: () => notifyCustomer(context, hand),
+                          icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                          label: Text(l.aNotify),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: SizedBox(
+                        height: 52,
+                        child: FilledButton.icon(
+                          key: const Key('rcp-deliver'),
+                          onPressed: () => deliverTickets(context, hand),
+                          icon: const Icon(Icons.back_hand_outlined, size: 18),
+                          label: Text(l.aDeliverN('${hand.length}')),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
       body: ListView(
         padding: const EdgeInsetsDirectional.all(16),
         children: [
@@ -80,7 +140,7 @@ class _ReceptionView extends ConsumerWidget {
               ],
             ),
           ),
-          CustomerCard.snap(r.customer),
+          CustomerCard.snap(r.customer, onWhatsapp: hand.isEmpty ? null : () => notifyCustomer(context, hand)),
           Padding(
             padding: const EdgeInsetsDirectional.only(top: 14, bottom: 4, start: 2),
             child: Text(l.secProducts,
