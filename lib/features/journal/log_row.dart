@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/data/admin_delete.dart' show adminDeleteAction;
+import '../../core/data/customer_edit.dart' show customerUpdateAction;
 import '../../core/models/soficlef_docs.dart';
 import '../tickets/widgets/cycle_card.dart' show fmtDateTime;
 import 'log_sentence.dart';
@@ -19,7 +20,7 @@ IconData _icon(String action) => switch (action) {
   LogAction.ticketCancel => Icons.block,
   LogAction.authLogin => Icons.lock_outline,
   adminDeleteAction => Icons.delete_forever_outlined,
-  LogAction.customerCreate => Icons.person_outline,
+  LogAction.customerCreate || customerUpdateAction => Icons.person_outline,
   LogAction.userCreate ||
   LogAction.userUpdate ||
   LogAction.userDisable ||

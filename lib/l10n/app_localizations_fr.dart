@@ -434,6 +434,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String lCupdate(String p0) {
+    return 'a modifié le client $p0';
+  }
+
+  @override
+  String get tCedit => 'Modifier le client';
+
+  @override
   String get tNew => 'Nouvelle réception';
 
   @override

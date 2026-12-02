@@ -443,6 +443,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String lCupdate(String p0) {
+    return 'عدّل الزبون $p0';
+  }
+
+  @override
+  String get tCedit => 'تعديل الزبون';
+
+  @override
   String get tNew => 'استلام أجهزة';
 
   @override

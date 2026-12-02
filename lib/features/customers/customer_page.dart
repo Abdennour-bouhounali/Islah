@@ -21,7 +21,8 @@ import '../tickets/widgets/retry_view.dart';
 Future<void> openCustomer(BuildContext context, String customerId) =>
     context.push<void>(Routes.customer(customerId));
 
-final _customerProvider = StreamProvider.autoDispose.family<Customer?, String>((
+/// One customer, live. Shared with the edit page.
+final customerProvider = StreamProvider.autoDispose.family<Customer?, String>((
   ref,
   id,
 ) {
@@ -61,12 +62,19 @@ class CustomerPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final cust = ref.watch(_customerProvider(customerId));
+    final cust = ref.watch(customerProvider(customerId));
     final tickets = ref.watch(_customerTicketsProvider(customerId));
     return Scaffold(
       appBar: AppBar(
         title: Text(t.secClient),
         actions: [
+          if (cust.value != null)
+            IconButton(
+              key: const Key('customer-edit'),
+              tooltip: t.tCedit,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => context.push(Routes.customerEdit(customerId)),
+            ),
           if (isAdminOf(ref) && cust.value != null)
             HardDeleteButton(
               key: const Key('customer-hard-delete'),
@@ -86,7 +94,7 @@ class CustomerPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, st) {
           debugPrint('$e\n$st');
-          return RetryView(onRetry: () => ref.invalidate(_customerProvider(customerId)));
+          return RetryView(onRetry: () => ref.invalidate(customerProvider(customerId)));
         },
         data: (cu) {
           if (cu == null) return Center(child: Text(t.none));

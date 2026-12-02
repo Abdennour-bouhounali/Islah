@@ -7,6 +7,7 @@
 // The payloads below mirror what the services in lib/core/data/*_impl.dart
 // write; a "legit" case that fails here means a service write would be refused.
 
+import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -1051,7 +1052,9 @@ describe('customers, phones, photos, counters', () => {
   it('customers create / update by agent, creation stamp fixed', async () => {
     const fs = db('agent1');
     await assertSucceeds(setDoc(doc(fs, 'customers/c3'), { name: 'Ali' }));
-    await assertSucceeds(updateDoc(doc(fs, 'customers/c1'), { name: 'Kamel T', commune: 'Kouba' }));
+    await assertSucceeds(updateDoc(doc(fs, 'customers/c1'), { receptionCount: increment(1), lastVisitAt: serverTimestamp() }));
+    // The identity changes only as a logged correction (see 'customer correction').
+    await assertFails(updateDoc(doc(fs, 'customers/c1'), { name: 'Kamel T', commune: 'Kouba' }));
     await assertFails(updateDoc(doc(fs, 'customers/c1'), { createdBy: 'agent1' }));
     await assertFails(updateDoc(doc(fs, 'customers/c1'), { createdAt: serverTimestamp() }));
   });
@@ -1100,6 +1103,95 @@ describe('customers, phones, photos, counters', () => {
     const fs = db('agent1');
     await assertSucceeds(setDoc(doc(fs, 'soficlefAgents/a2'), { firstName: 'Said', lastName: 'K', phone: '0661' }));
     await assertSucceeds(setDoc(doc(fs, 'productRefs/DCD-771'), { ref: 'DCD-771', count: 3 }));
+  });
+});
+
+/**
+ * A correction as customer_edit.dart writes it: log line, customers/c1, the
+ * phone index when the phone changes, and the copy inside one device and one
+ * order. `over` tweaks parts of it to build attacks.
+ */
+function correctionBatch(uid, over = {}) {
+  const fs = db(uid);
+  const logRef = doc(collection(fs, 'logs'));
+  const next = { name: 'Kamel T', phone: '0558471266', hasWhatsapp: true, wilaya: 16, commune: 'Kouba', ...(over.customer ?? {}) };
+  const b = writeBatch(fs);
+  if (over.log !== false) {
+    b.set(logRef, { ...logLine(uid, over.action ?? 'customer.update', []), entity: { type: 'customer', id: 'c1', label: next.name } });
+  }
+  if (over.customerDoc !== false) {
+    b.update(doc(fs, 'customers/c1'), { ...next, search: ['ka'], ...stamp(uid, logRef.id) });
+  }
+  if (next.phone !== '0558471266') {
+    if (over.dropOld !== false) b.delete(doc(fs, 'customerPhones/0558471266'));
+    if (over.link !== false) b.set(doc(fs, 'customerPhones', next.phone), { customerId: 'c1' });
+  }
+  const copy = { id: 'c1', ...next, ...(over.copy ?? {}) };
+  b.update(doc(fs, 'tickets/tReceived'), { customer: copy, search: ['ka', 'kam'], ...(over.ticket ?? {}) });
+  b.update(doc(fs, 'receptions/rec1'), { customer: copy, ...(over.reception ?? {}) });
+  return b.commit();
+}
+
+describe('customer correction', () => {
+  it('an agent corrects the name and commune; orders and devices follow', async () => {
+    await assertSucceeds(correctionBatch('agent1'));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const t = (await getDoc(doc(ctx.firestore(), 'tickets/tReceived'))).data();
+      assert.equal(t.customer.name, 'Kamel T');
+      // The device keeps its own stamp: it does not move in the lists.
+      assert.equal(t.lastLogId, 'seedlog');
+    });
+  });
+
+  it('a new phone moves the phone index', async () => {
+    await assertSucceeds(correctionBatch('agent1', { customer: { phone: '0770123456' } }));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      assert.equal((await getDoc(doc(ctx.firestore(), 'customerPhones/0558471266'))).exists(), false);
+      assert.equal((await getDoc(doc(ctx.firestore(), 'customerPhones/0770123456'))).data().customerId, 'c1');
+    });
+  });
+
+  it('a new phone needs its index entry, and cannot take another customer\'s', async () => {
+    await assertFails(correctionBatch('agent1', { customer: { phone: '0770123456' }, link: false }));
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'customerPhones/0660000000'), { customerId: 'c5' }));
+    await assertFails(correctionBatch('agent1', { customer: { phone: '0660000000' } }));
+    await assertFails(correctionBatch('agent1', { customer: { phone: '0660000000' }, link: false }));
+  });
+
+  it('the phone index entry of a customer who keeps the phone cannot be removed', async () => {
+    await assertFails(deleteDoc(doc(db('agent1'), 'customerPhones/0558471266')));
+  });
+
+  it('needs its own log line', async () => {
+    await assertFails(correctionBatch('agent1', { log: false }));
+    await assertFails(correctionBatch('agent1', { action: 'ticket.update' }));
+    await assertFails(updateDoc(doc(db('agent1'), 'customers/c1'), { name: 'Kamel T', ...stamp('agent1', 'seedlog') }));
+  });
+
+  it('refuses bad values', async () => {
+    await assertFails(correctionBatch('agent1', { customer: { name: '' } }));
+    await assertFails(correctionBatch('agent1', { customer: { wilaya: 31 } }));
+    await assertFails(correctionBatch('agent1', { customer: { hasWhatsapp: 'yes' } }));
+  });
+
+  it('the copies must equal the corrected customer and change nothing else', async () => {
+    await assertFails(correctionBatch('agent1', { copy: { name: 'Someone else' } }));
+    await assertFails(correctionBatch('agent1', { copy: { id: 'c5' } }));
+    await assertFails(correctionBatch('agent1', { copy: { extra: 1 } }));
+    await assertFails(correctionBatch('agent1', { ticket: { status: 'delivered' } }));
+    await assertFails(correctionBatch('agent1', { ticket: { productRef: 'OTHER' } }));
+    await assertFails(correctionBatch('agent1', { reception: { ticketIds: ['tReceived', 'tX'] } }));
+  });
+
+  it('a copy cannot change without the customer being corrected', async () => {
+    const copy = { ...CUSTOMER, name: 'Kamel T' };
+    await assertFails(updateDoc(doc(db('agent1'), 'tickets/tReceived'), { customer: copy }));
+    await assertFails(updateDoc(doc(db('agent1'), 'receptions/rec1'), { customer: copy }));
+    await assertFails(correctionBatch('agent1', { customerDoc: false }));
+  });
+
+  it('a disabled user cannot correct', async () => {
+    await assertFails(correctionBatch('disabled1'));
   });
 });
 

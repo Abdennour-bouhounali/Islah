@@ -7,6 +7,8 @@ rules_version = '2';
 // Nothing is deleted, except by an admin (lib/core/data/admin_delete.dart):
 // devices, orders, customers, photos, product references, accounts, SOFICLEF
 // agents, bons and returns. Logs and counters are never deleted.
+// One index entry also goes away without an admin: customerPhones/{phone} when
+// that customer's phone is corrected (lib/core/data/customer_edit.dart).
 // Spec: docs/islah-blueprint.html sections 08-11, 13. Contracts: lib/core/data/contracts.dart.
 // The legitimate writers are the services in lib/core/data/*_impl.dart (plus
 // the login log line and the `lang` switch in features/auth/session_controller.dart);
@@ -27,7 +29,8 @@ rules_version = '2';
 //     - receptions/{receptionId}  (ticket create: getAfter)
 //     - shipments/{bon}           (ticket entering at_soficlef: getAfter)
 //     - counters/receptions-20YY  (reception create: exists/get/getAfter)
-//     - customers/{id}            (customerPhones create: getAfter)
+//     - customers/{id}            (customerPhones create / delete, and the
+//                                  customer copies of a correction: getAfter)
 //   so a whole transaction costs < 10 distinct access calls whatever the
 //   number of tickets. Writing several log lines in one transaction is allowed
 //   but each distinct lastLogId costs 2 more calls: keep it <= 5.
@@ -260,7 +263,7 @@ service cloud.firestore {
     // allow-list, not a pattern: "user.disable\n" or "User.create" are refused.
     function logActions() {
       return [
-        'reception.create', 'customer.create',
+        'reception.create', 'customer.create', 'customer.update',
         'ticket.update', 'ticket.cancel', 'ticket.check', 'ticket.resend',
         'ticket.notify', 'ticket.deliver', 'ticket.reopen',
         'shipment.create', 'return.create',
@@ -300,6 +303,36 @@ service cloud.firestore {
     }
 
     // ---------- logged collections ----------
+
+    // ----- customer correction (lib/core/data/customer_edit.dart) -----
+
+    function customerPath(id) {
+      return /databases/$(database)/documents/customers/$(id);
+    }
+
+    function customerPhonePath(phone) {
+      return /databases/$(database)/documents/customerPhones/$(phone);
+    }
+
+    // The copy of the customer kept inside an order or a device may only be
+    // rewritten to follow its customers/{id} document, in the request that
+    // corrects that document: the customer's lastLogId names a 'customer.update'
+    // line that did not exist before (so the customers rule below checked the
+    // correction and its author). The copy keeps its own stamp fields.
+    function customerCopySynced() {
+      let copy = request.resource.data.customer;
+      let c = getAfter(customerPath(resource.data.customer.id)).data;
+      return signedIn()
+        && !exists(logPath(c.lastLogId))
+        && getAfter(logPath(c.lastLogId)).data.action == 'customer.update'
+        && copy.keys().hasOnly(['id', 'name', 'phone', 'hasWhatsapp', 'wilaya', 'commune'])
+        && copy.id == resource.data.customer.id
+        && copy.name == c.name
+        && copy.phone == c.phone
+        && copy.hasWhatsapp == c.hasWhatsapp
+        && copy.wilaya == c.wilaya
+        && copy.commune == c.commune;
+    }
 
     // ----- tickets -----
 
@@ -429,7 +462,11 @@ service cloud.firestore {
         && loggedTicket(ticketId)
         && ticketUpdateOk(ticketId))
         // A photo deleted by the admin leaves the device's photo list.
-        || (adminDeleting() && changedKeys().hasOnly(['photoIds', 'lastLogId', 'updatedBy', 'updatedAt']));
+        || (adminDeleting() && changedKeys().hasOnly(['photoIds', 'lastLogId', 'updatedBy', 'updatedAt']))
+        // A corrected customer: the copy and the search tokens made from it.
+        || (customerCopySynced()
+          && changedKeys().hasOnly(['customer', 'search'])
+          && incoming().search is list);
       allow delete: if isAdmin();
     }
 
@@ -476,7 +513,9 @@ service cloud.firestore {
         || (adminDeleting()
           && changedKeys().hasOnly(['ticketIds', 'counts', 'lines', 'lastLogId', 'updatedBy', 'updatedAt'])
           && incoming().ticketIds is list
-          && incoming().ticketIds.size() > 0);
+          && incoming().ticketIds.size() > 0)
+        // A corrected customer: the copy only.
+        || (customerCopySynced() && changedKeys().hasOnly(['customer']));
       allow delete: if isAdmin();
     }
 
@@ -557,15 +596,33 @@ service cloud.firestore {
 
     // ---------- reference data ----------
 
-    function customerPath(id) {
-      return /databases/$(database)/documents/customers/$(id);
+    // Counters and the visit date change with every order; the creation stamp
+    // never does. The identity (name, phone, WhatsApp flag, wilaya, commune)
+    // changes only as a logged correction (customer_edit.dart), and a new
+    // phone must be this customer's in the phone index after the write.
+    function customerIdentityKeys() {
+      return ['name', 'phone', 'hasWhatsapp', 'wilaya', 'commune'];
     }
 
-    // Names, commune, WhatsApp flag... stay editable (agents fix typos);
-    // the creation stamp does not.
+    function customerCorrectionOk(customerId) {
+      let d = request.resource.data;
+      return logged()
+        && getAfter(logPath(d.lastLogId)).data.action == 'customer.update'
+        && d.name is string
+        && d.name.size() > 0
+        && d.phone is string
+        && d.hasWhatsapp is bool
+        && d.wilaya in [16, 35]
+        && d.commune is string
+        && (!changedKeys().hasAny(['phone'])
+            || getAfter(customerPhonePath(d.phone)).data.customerId == customerId);
+    }
+
     match /customers/{customerId} {
       allow read, create: if signedIn();
-      allow update: if signedIn() && unchanged(['createdAt', 'createdBy']);
+      allow update: if signedIn()
+        && unchanged(['createdAt', 'createdBy'])
+        && (!changedKeys().hasAny(customerIdentityKeys()) || customerCorrectionOk(customerId));
       allow delete: if isAdmin();
     }
 
@@ -573,6 +630,8 @@ service cloud.firestore {
     // means a write over an existing doc = update = denied. The id is the
     // normalised phone (search_index.dart normalizePhone: digits only, 10 for
     // a mobile, 9 for a landline) and must be the customer's phone after the write.
+    // An entry is removed when its customer's phone is corrected (the number
+    // is free again) or by the admin's permanent delete.
     match /customerPhones/{phone} {
       allow read: if signedIn();
       allow create: if signedIn()
@@ -581,7 +640,8 @@ service cloud.firestore {
         && incoming().customerId is string
         && getAfter(customerPath(incoming().customerId)).data.phone == phone;
       allow update: if false;
-      allow delete: if isAdmin();
+      allow delete: if isAdmin()
+        || (signedIn() && getAfter(customerPath(resource.data.customerId)).data.phone != phone);
     }
 
     match /soficlefAgents/{agentId} {

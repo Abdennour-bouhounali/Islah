@@ -107,6 +107,8 @@
   "lUdelete": "حذف حساب {p0}",
   "lLogin": "سجّل الدخول",
   "lCcreate": "أضاف الزبون {p0}",
+  "lCupdate": "عدّل الزبون {p0}",
+  "tCedit": "تعديل الزبون",
   "tNew": "استلام أجهزة",
   "cSearch": "ابحث عن الزبون بالاسم أو رقم الهاتف",
   "newClient": "زبون جديد",
@@ -556,6 +558,13 @@
     }
   },
   "@lUdelete": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lCupdate": {
     "placeholders": {
       "p0": {
         "type": "String"

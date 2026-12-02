@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/data/admin_delete.dart' show adminDeleteAction;
+import '../../core/data/customer_edit.dart' show customerUpdateAction;
 import '../../core/models/soficlef_docs.dart';
 import '../../core/models/ticket.dart';
 import '../../core/models/ticket_status.dart' show Verdict;
@@ -45,6 +46,8 @@ String logSentence(BuildContext context, LogEntry e, {Ticket? ticket}) {
       return l.lCreate(_count(pick('units'), e.ticketIds.length), pick('customer'), pick('number', label));
     case LogAction.customerCreate:
       return l.lCcreate(pick('name', label));
+    case customerUpdateAction:
+      return l.lCupdate(pick('name', label));
     case LogAction.shipmentCreate:
       final bon = pick('bonNumber', label);
       if (inTicket) {

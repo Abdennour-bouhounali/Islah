@@ -7,6 +7,7 @@ import '../features/alerts/alerts_page.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/session_controller.dart';
 import '../core/models/ticket_status.dart';
+import '../features/customers/customer_edit_page.dart';
 import '../features/customers/customer_page.dart';
 import '../features/customers/customers_page.dart';
 import '../features/handover/ready_page.dart';
@@ -61,6 +62,7 @@ class Routes {
       bon == null ? '/return' : Uri(path: '/return', queryParameters: {'bon': bon}).toString();
   static String user(String uid) => '/users/$uid';
   static String customer(String id) => '/customers/$id';
+  static String customerEdit(String id) => '/customers/$id/edit';
 
   /// Device list opened on one status.
   static String ticketsWith(DisplayStatus status) => '/tickets?status=${status.name}';
@@ -163,7 +165,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.customers,
         builder: (_, _) => const CustomersPage(),
         routes: [
-          GoRoute(path: ':id', builder: (_, s) => CustomerPage(customerId: s.pathParameters['id']!)),
+          GoRoute(
+            path: ':id',
+            builder: (_, s) => CustomerPage(customerId: s.pathParameters['id']!),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, s) => CustomerEditPage(customerId: s.pathParameters['id']!),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(

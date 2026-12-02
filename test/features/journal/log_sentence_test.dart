@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islah/core/data/customer_edit.dart' show customerUpdateAction;
 import 'package:islah/core/models/people.dart';
 import 'package:islah/core/models/soficlef_docs.dart';
 import 'package:islah/core/models/ticket.dart';
@@ -54,6 +55,7 @@ final _written = <LogEntry>[
   _e(LogAction.ticketReopen, {}),
   _e(LogAction.ticketUpdate, {}),
   _e('something.unknown', {}),
+  _e(customerUpdateAction, {'name': 'Kamel', 'phone': '0558471266', 'commune': 'Alger'}),
 ];
 
 Future<List<String>> _sentences(WidgetTester tester, String lang, {Ticket? ticket}) async {
@@ -101,6 +103,11 @@ void main() {
     expect(o[7], 'a mis LBL en renvoi');
     expect(o[8], 'a créé le compte Agent Un');
     expect(o[14], 'Action sur LBL'); // notify: no writer yet
+  });
+
+  testWidgets('a corrected customer is worded in both languages', (tester) async {
+    expect((await _sentences(tester, 'fr')).last, 'a modifié le client Kamel');
+    expect((await _sentences(tester, 'ar')).last, 'عدّل الزبون Kamel');
   });
 
   testWidgets('journal sentences carry the written data (ar)', (tester) async {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../core/data/admin_delete.dart' show adminDeleteAction;
+import '../../core/data/customer_edit.dart' show customerUpdateAction;
 import '../../core/data/queries.dart';
 import '../../core/models/soficlef_docs.dart';
 import '../../core/widgets/filter_chips.dart';
@@ -15,7 +16,7 @@ import '../../core/widgets/search_field.dart';
 
 /// Families of actions offered by the "operation" filter.
 enum JournalGroup {
-  reception([LogAction.receptionCreate, LogAction.customerCreate]),
+  reception([LogAction.receptionCreate, LogAction.customerCreate, customerUpdateAction]),
   soficlef([LogAction.shipmentCreate, LogAction.returnCreate]),
   shop([LogAction.ticketCheck, LogAction.ticketResend, LogAction.ticketReopen, LogAction.ticketCancel, LogAction.ticketUpdate]),
   handover([LogAction.ticketNotify, LogAction.ticketDeliver]),

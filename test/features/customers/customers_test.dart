@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:islah/core/data/providers.dart';
 import 'package:islah/core/data/search_index.dart';
+import 'package:islah/core/models/people.dart';
+import 'package:islah/features/customers/customer_edit_page.dart';
 import 'package:islah/features/customers/customer_page.dart';
 import 'package:islah/features/customers/customers_page.dart';
 import 'package:islah/l10n/app_localizations.dart';
@@ -115,7 +117,12 @@ Future<FakeFirebaseFirestore> _pump(
   );
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [firestoreProvider.overrideWithValue(db)],
+      overrides: [
+        firestoreProvider.overrideWithValue(db),
+        currentUserProvider.overrideWithValue(
+          const AppUser(uid: 'u1', displayName: 'Karim', username: 'karim', phone: '', role: UserRole.agent),
+        ),
+      ],
       child: MaterialApp.router(
         routerConfig: router,
         locale: Locale(lang),
@@ -206,5 +213,63 @@ void main() {
     await tester.pump();
     expect(tester.widget<TextField>(find.byKey(const Key('cl-search'))).controller!.text, '0558');
     await tester.pump(const Duration(milliseconds: 400));
+  });
+  testWidgets('customer page has an edit button', (tester) async {
+    await _pump(tester, const CustomerPage(customerId: 'c1'));
+    expect(find.byKey(const Key('customer-edit')), findsOneWidget);
+  });
+
+  testWidgets('edit: prefilled, saving corrects the customer and their devices', (tester) async {
+    final db = await _pump(tester, const CustomerEditPage(customerId: 'c1'));
+    expect(find.text('Modifier le client'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Samir Haddad'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '0558471266'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('ce-name')), 'Samir Hadded');
+    await tester.enterText(find.byKey(const Key('ce-phone')), '0770123456');
+    await tester.tap(find.byKey(const Key('ce-save')));
+    await tester.pumpAndSettle();
+
+    final c = (await db.collection('customers').doc('c1').get()).data()!;
+    expect(c['name'], 'Samir Hadded');
+    expect(c['phone'], '0770123456');
+    final t = (await db.collection('tickets').doc('t1').get()).data()!;
+    expect(t['customer']['name'], 'Samir Hadded');
+    expect(t['customer']['phone'], '0770123456');
+    final other = (await db.collection('tickets').doc('t3').get()).data()!;
+    expect(other['customer']['name'], 'x');
+    final logs = await db.collection('logs').get();
+    expect(logs.docs.single.data()['action'], 'customer.update');
+    expect(find.text('Enregistré'), findsOneWidget);
+  });
+
+  testWidgets('edit: required fields and a phone that belongs to someone else', (tester) async {
+    final db = await _pump(tester, const CustomerEditPage(customerId: 'c1'));
+    await db.collection('customerPhones').doc('0661000111').set({'customerId': 'c2'});
+
+    await tester.enterText(find.byKey(const Key('ce-name')), ' ');
+    await tester.enterText(find.byKey(const Key('ce-phone')), '0661');
+    await tester.tap(find.byKey(const Key('ce-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Complétez les champs requis'), findsNWidgets(2));
+
+    await tester.enterText(find.byKey(const Key('ce-name')), 'Samir');
+    await tester.enterText(find.byKey(const Key('ce-phone')), '0661000111');
+    await tester.pumpAndSettle();
+    expect(find.text('Numéro déjà connu : Leila Boudiaf'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('ce-save')));
+    await tester.pumpAndSettle();
+    expect((await db.collection('customers').doc('c1').get()).data()!['name'], 'Samir Haddad');
+    expect((await db.collection('logs').get()).docs, isEmpty);
+  });
+
+  testWidgets('edit: changing the wilaya asks for a commune of that wilaya', (tester) async {
+    final db = await _pump(tester, const CustomerEditPage(customerId: 'c1'));
+    await tester.tap(find.textContaining('35 ·'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ce-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Complétez les champs requis'), findsOneWidget);
+    expect((await db.collection('logs').get()).docs, isEmpty);
   });
 }

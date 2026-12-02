@@ -14,6 +14,7 @@ import '../models/people.dart';
 import 'account_service.dart';
 import 'admin_delete.dart';
 import 'contracts.dart';
+import 'customer_edit.dart';
 import 'handover_contracts.dart';
 import 'handover_service_impl.dart';
 import 'offline_write.dart';
@@ -132,5 +133,9 @@ final adminDeleteProvider = Provider<AdminDelete>((ref) => FirestoreAdminDelete(
 /// Self-service username / password changes of the signed-in user.
 final accountServiceProvider = Provider<AccountService>(
     (ref) => AccountService(ref.watch(firebaseAuthProvider), ref.watch(firestoreProvider)));
+
+/// Corrects a customer and the copies kept in their orders and devices.
+final customerEditorProvider =
+    Provider<CustomerEditor>((ref) => FirestoreCustomerEditor(ref.watch(firestoreProvider)));
 
 final userAdminProvider = Provider<UserAdmin>((ref) => FirestoreUserAdmin(ref.watch(firestoreProvider)));

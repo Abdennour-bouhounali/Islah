@@ -740,6 +740,18 @@ abstract class AppLocalizations {
   /// **'أضاف الزبون {p0}'**
   String lCcreate(String p0);
 
+  /// No description provided for @lCupdate.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل الزبون {p0}'**
+  String lCupdate(String p0);
+
+  /// No description provided for @tCedit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الزبون'**
+  String get tCedit;
+
   /// No description provided for @tNew.
   ///
   /// In ar, this message translates to:

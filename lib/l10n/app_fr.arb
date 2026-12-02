@@ -107,6 +107,8 @@
   "lUdelete": "a supprimé {p0}",
   "lLogin": "s’est connecté",
   "lCcreate": "a ajouté le client {p0}",
+  "lCupdate": "a modifié le client {p0}",
+  "tCedit": "Modifier le client",
   "tNew": "Nouvelle réception",
   "cSearch": "Chercher le client : nom ou téléphone",
   "newClient": "Nouveau client",
@@ -556,6 +558,13 @@
     }
   },
   "@lUdelete": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "@lCupdate": {
     "placeholders": {
       "p0": {
         "type": "String"
