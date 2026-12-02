@@ -62,6 +62,20 @@ void main() {
     expect(find.byKey(const Key('login-error')), findsOneWidget);
   });
 
+  testWidgets('the eye button shows and hides the password', (tester) async {
+    await _pump(tester);
+    bool hidden() => tester
+        .widget<TextField>(find.byKey(const Key('login-password')))
+        .obscureText;
+    expect(hidden(), isTrue);
+    await tester.tap(find.byKey(const Key('login-pw-toggle')));
+    await tester.pump();
+    expect(hidden(), isFalse);
+    await tester.tap(find.byKey(const Key('login-pw-toggle')));
+    await tester.pump();
+    expect(hidden(), isTrue);
+  });
+
   testWidgets('wrong credentials show an error line', (tester) async {
     final auth = _RejectingAuth();
     await _pump(tester, auth: auth);

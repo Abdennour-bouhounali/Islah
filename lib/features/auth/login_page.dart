@@ -18,6 +18,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _pass = TextEditingController();
   _Err? _err;
   bool _busy = false;
+  bool _showPw = false;
 
   @override
   void dispose() {
@@ -130,12 +131,26 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         TextField(
                           key: const Key('login-password'),
                           controller: _pass,
-                          obscureText: true,
+                          obscureText: !_showPw,
+                          autocorrect: false,
+                          enableSuggestions: false,
                           textDirection: TextDirection.ltr,
                           textInputAction: TextInputAction.done,
                           autofillHints: const [AutofillHints.password],
                           onSubmitted: (_) => _busy ? null : _submit(),
-                          decoration: InputDecoration(labelText: t.fPass),
+                          decoration: InputDecoration(
+                            labelText: t.fPass,
+                            suffixIcon: IconButton(
+                              key: const Key('login-pw-toggle'),
+                              icon: Icon(
+                                _showPw
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                              ),
+                              onPressed: () =>
+                                  setState(() => _showPw = !_showPw),
+                            ),
+                          ),
                         ),
                         if (message != null) ...[
                           const SizedBox(height: 12),
