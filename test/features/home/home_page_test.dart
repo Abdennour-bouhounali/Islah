@@ -163,6 +163,13 @@ void main() {
     expect(selected.selected, isTrue);
   });
 
+  testWidgets('the "to hand over" counter opens the hand-over screen', (tester) async {
+    final router = await _pump(tester);
+    await tester.tap(find.byKey(const Key('pp-hand')));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.ready);
+  });
+
   testWidgets('counter error shows a retry that reloads', (tester) async {
     var calls = 0;
     await _pump(

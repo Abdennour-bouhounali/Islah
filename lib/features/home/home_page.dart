@@ -400,7 +400,7 @@ class _Pipeline extends StatelessWidget {
       return const _Skeleton(height: 64, count: 1, columns: 4);
     }
     // group key, count, label, colour of the status group, status opened on tap.
-    // "hand" has no single display status: it opens the list on `ready`.
+    // "hand" has no single display status: it opens the hand-over screen instead.
     final items = [
       (
         'received',
@@ -445,11 +445,14 @@ class _Pipeline extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
+                  // "To hand over" has its own screen; the others open the filtered list.
                   onTap: () => context.go(
-                    Uri(
-                      path: Routes.tickets,
-                      queryParameters: {'status': items[i].$5.name},
-                    ).toString(),
+                    items[i].$1 == 'hand'
+                        ? Routes.ready
+                        : Uri(
+                            path: Routes.tickets,
+                            queryParameters: {'status': items[i].$5.name},
+                          ).toString(),
                   ),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 64),
