@@ -7,6 +7,9 @@ rules_version = '2';
 // Nothing is deleted, except by an admin (lib/core/data/admin_delete.dart):
 // devices, orders, customers, photos, product references, accounts, SOFICLEF
 // agents, bons and returns. Logs and counters are never deleted.
+// The admin can also correct what was entered (lib/core/data/admin_edit.dart):
+// a device's reference, fault, photos and status, a bon, a return document.
+// Every correction is logged as 'admin.edit'.
 // One index entry also goes away without an admin: customerPhones/{phone} when
 // that customer's phone is corrected (lib/core/data/customer_edit.dart).
 // Spec: docs/islah-blueprint.html sections 08-11, 13. Contracts: lib/core/data/contracts.dart.
@@ -125,6 +128,16 @@ service cloud.firestore {
       return isAdmin()
         && logged()
         && getAfter(logPath(request.resource.data.lastLogId)).data.action == 'admin.delete';
+    }
+
+    // Admin correction (lib/core/data/admin_edit.dart): the write is logged by
+    // the admin with 'admin.edit'. The admin is trusted with the content (they
+    // can already delete it); each collection below still keeps the document
+    // well-formed and its identity fixed.
+    function adminEditing() {
+      return isAdmin()
+        && logged()
+        && getAfter(logPath(request.resource.data.lastLogId)).data.action == 'admin.edit';
     }
 
     // Same, and the log line lists this ticket in its ticketIds.
@@ -268,7 +281,7 @@ service cloud.firestore {
         'ticket.notify', 'ticket.deliver', 'ticket.reopen',
         'shipment.create', 'return.create',
         'user.create', 'user.update', 'user.disable', 'user.enable', 'user.delete',
-        'auth.login', 'admin.delete'
+        'auth.login', 'admin.delete', 'admin.edit'
       ];
     }
 
@@ -298,7 +311,7 @@ service cloud.firestore {
             || (incoming().action == 'user.update'
                 && incoming().entity.type == 'user'
                 && incoming().entity.id == request.auth.uid))
-        && (incoming().action != 'admin.delete' || me().role == 'admin');
+        && (!(incoming().action in ['admin.delete', 'admin.edit']) || me().role == 'admin');
       allow update, delete: if false;
     }
 
@@ -423,6 +436,26 @@ service cloud.firestore {
         && (!changedKeys().hasAny(['cancelReason']) || (d.status == 'cancelled' && d.cancelReason is string));
     }
 
+    // An admin correction may rewrite the reference, the fault, the photos,
+    // the status and the cycles, outside the status table. What identifies the
+    // device (number, order, customer, reception date) never changes, and the
+    // document stays readable by the app.
+    function adminTicketEditOk() {
+      let d = request.resource.data;
+      return unchanged(['number', 'receptionId', 'receptionNumber', 'index', 'customer', 'receivedAt', 'createdBy'])
+        && d.status in nextStatuses()
+        && d.missing is bool
+        && (d.missing == false || d.status == 'at_soficlef')
+        && d.cycles is list
+        && d.cycleCount == d.cycles.size()
+        && d.productRef is string
+        && d.productRef.size() > 0
+        && nullableString(d.get('fault', null))
+        && nullableString(d.get('currentBon', null))
+        && d.get('photoIds', []) is list
+        && d.get('search', []) is list;
+    }
+
     // A ticket is only ever created together with its reception, which lists it.
     function ticketCreateOk(ticketId) {
       let d = request.resource.data;
@@ -463,6 +496,8 @@ service cloud.firestore {
         && ticketUpdateOk(ticketId))
         // A photo deleted by the admin leaves the device's photo list.
         || (adminDeleting() && changedKeys().hasOnly(['photoIds', 'lastLogId', 'updatedBy', 'updatedAt']))
+        // A correction by the admin.
+        || (adminEditing() && adminTicketEditOk())
         // A corrected customer: the copy and the search tokens made from it.
         || (customerCopySynced()
           && changedKeys().hasOnly(['customer', 'search'])
@@ -514,6 +549,11 @@ service cloud.firestore {
           && changedKeys().hasOnly(['ticketIds', 'counts', 'lines', 'lastLogId', 'updatedBy', 'updatedAt'])
           && incoming().ticketIds is list
           && incoming().ticketIds.size() > 0)
+        // A device corrected by the admin: the lines and the status counters.
+        || (adminEditing()
+          && changedKeys().hasOnly(['lines', 'counts', 'lastLogId', 'updatedBy', 'updatedAt'])
+          && incoming().lines is list
+          && incoming().counts is map)
         // A corrected customer: the copy only.
         || (customerCopySynced() && changedKeys().hasOnly(['customer']));
       allow delete: if isAdmin();
@@ -524,9 +564,32 @@ service cloud.firestore {
     // Document id = printed bon number. A set() over an existing bon is
     // evaluated as an UPDATE, which may only touch returnedCount / status /
     // stamps: a second registration of the same bon is therefore refused.
+    // A bon as the admin may leave it after a correction: counters true to
+    // its list, open exactly while a unit is still away.
+    function adminBonOk(bon) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'bonNumber', 'date', 'agent', 'lines', 'ticketIds', 'unitCount',
+          'returnedCount', 'status', 'scanPhotoId',
+          'createdAt', 'createdBy', 'lastLogId', 'updatedBy', 'updatedAt'])
+        && d.bonNumber == bon
+        && d.date is timestamp
+        && d.agent is map
+        && d.lines is list
+        && d.ticketIds is list
+        && d.ticketIds.size() > 0
+        && d.unitCount == d.ticketIds.size()
+        && d.returnedCount is int
+        && d.returnedCount >= 0
+        && d.returnedCount <= d.unitCount
+        && d.status == (d.returnedCount == d.unitCount ? 'closed' : 'open');
+    }
+
     match /shipments/{bon} {
       allow read: if signedIn();
-      allow create: if signedIn()
+      // A bon renumbered by the admin is written under its new number.
+      allow create: if (adminEditing() && adminBonOk(bon))
+        || signedIn()
         && logged()
         && incoming().keys().hasOnly([
           'bonNumber', 'date', 'agent', 'lines', 'ticketIds', 'unitCount',
@@ -559,11 +622,13 @@ service cloud.firestore {
             'lastLogId', 'updatedBy', 'updatedAt'])
           && incoming().unitCount == incoming().ticketIds.size()
           && incoming().returnedCount <= incoming().unitCount
-          && incoming().status == (incoming().returnedCount == incoming().unitCount ? 'closed' : 'open'));
+          && incoming().status == (incoming().returnedCount == incoming().unitCount ? 'closed' : 'open'))
+        // A correction by the admin: header, devices, counters.
+        || (adminEditing() && unchanged(['createdAt', 'createdBy']) && adminBonOk(bon));
       allow delete: if isAdmin();
     }
 
-    // ----- returns: immutable after create (except the stamps) -----
+    // ----- returns: immutable after create (except the stamps), unless the admin corrects them -----
 
     match /returns/{returnId} {
       allow read: if signedIn();
@@ -588,9 +653,21 @@ service cloud.firestore {
         && incoming().get('scanPhotoIds', []).size() <= 20
         && incoming().createdAt == request.time
         && incoming().createdBy == request.auth.uid;
-      allow update: if signedIn()
+      allow update: if (signedIn()
         && logged()
-        && changedKeys().hasOnly(stampKeys());
+        && changedKeys().hasOnly(stampKeys()))
+        // A correction by the admin: number, date, bons, verdicts.
+        || (adminEditing()
+          && changedKeys().hasOnly(['docNumber', 'date', 'bonNumbers', 'units', 'receivedCount', 'missingCount',
+            'lastLogId', 'updatedBy', 'updatedAt'])
+          && incoming().docNumber is string
+          && incoming().docNumber.size() > 0
+          && incoming().date is timestamp
+          && incoming().bonNumbers is list
+          && incoming().units is list
+          && incoming().receivedCount is int
+          && incoming().missingCount is int
+          && incoming().receivedCount + incoming().missingCount == incoming().units.size());
       allow delete: if isAdmin();
     }
 

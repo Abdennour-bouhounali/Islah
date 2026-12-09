@@ -1565,4 +1565,119 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accPwDone => 'Mot de passe modifié';
+
+  @override
+  String get aeMenu => 'Corriger (admin)';
+
+  @override
+  String get aeDevice => 'Modifier l’appareil';
+
+  @override
+  String get aeStatus => 'Changer le statut';
+
+  @override
+  String get aeBon => 'Modifier le bon';
+
+  @override
+  String get aeBonAdd => 'Ajouter des appareils au bon';
+
+  @override
+  String aeBonAddN(String n) {
+    return 'Ajouter ($n)';
+  }
+
+  @override
+  String get aeBonAddNone => 'Aucun appareil en attente d’envoi';
+
+  @override
+  String get aeBonRemove => 'Retirer du bon';
+
+  @override
+  String aeBonRemoveAsk(String number) {
+    return 'Retirer $number de ce bon ? L’appareil redevient comme s’il n’était jamais parti avec.';
+  }
+
+  @override
+  String get aeReturn => 'Modifier le retour';
+
+  @override
+  String get aeVerdict => 'Corriger le verdict';
+
+  @override
+  String get aeAddPhoto => 'Ajouter une photo';
+
+  @override
+  String get aeStatusWarn =>
+      'Ce changement contourne le parcours normal de l’appareil. Il est inscrit au journal avec le motif.';
+
+  @override
+  String get aeVerdictNote =>
+      'Tant que l’appareil n’a pas bougé, son statut suit le nouveau verdict.';
+
+  @override
+  String get aeReasonReq => 'Indiquez le motif';
+
+  @override
+  String get aeRefReq => 'Indiquez la référence';
+
+  @override
+  String get aeDone => 'Correction enregistrée';
+
+  @override
+  String get aeErrNoBon =>
+      'Cet appareil n’est parti sur aucun bon : ajoutez-le à un bon';
+
+  @override
+  String get aeErrReturned =>
+      'Cet appareil a déjà un verdict sur ce bon : corrigez d’abord le retour';
+
+  @override
+  String get aeErrLastUnit =>
+      'Un bon ne peut pas rester vide : supprimez le bon';
+
+  @override
+  String get aeErrSuperseded =>
+      'Un retour plus récent concerne cet appareil : corrigez celui-là';
+
+  @override
+  String get aeErrMovedOn =>
+      'L’appareil a continué son parcours : NO LIVRE ne peut plus être modifié';
+
+  @override
+  String get jrgEdits => 'Corrections (admin)';
+
+  @override
+  String lEditDevice(String label) {
+    return 'a corrigé l’appareil $label';
+  }
+
+  @override
+  String lEditStatus(String label, String from, String to) {
+    return 'a changé le statut de $label : $from → $to';
+  }
+
+  @override
+  String lEditBon(String label) {
+    return 'a corrigé le bon $label';
+  }
+
+  @override
+  String lEditBonAdd(String n, String label) {
+    return 'a ajouté des appareils ($n) au bon $label';
+  }
+
+  @override
+  String lEditBonRemove(String n, String label) {
+    return 'a retiré des appareils ($n) du bon $label';
+  }
+
+  @override
+  String lEditReturn(String label) {
+    return 'a corrigé le retour $label';
+  }
+
+  @override
+  String lEditVerdict(String label, String from, String to) {
+    return 'a corrigé le verdict de $label : $from → $to';
+  }
 }

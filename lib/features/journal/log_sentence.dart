@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../core/data/admin_delete.dart' show adminDeleteAction;
+import '../../core/data/admin_edit.dart' show EditKind, adminEditAction;
 import '../../core/data/customer_edit.dart' show customerUpdateAction;
 import '../../core/models/soficlef_docs.dart';
 import '../../core/models/ticket.dart';
-import '../../core/models/ticket_status.dart' show Verdict;
+import '../../core/models/ticket_status.dart' show DisplayStatus, Verdict;
+import '../../core/widgets/status_pill.dart' show statusLabel;
 import '../../l10n/app_localizations.dart';
 import '../tickets/widgets/cycle_card.dart' show ltr;
 
@@ -106,6 +108,22 @@ String logSentence(BuildContext context, LogEntry e, {Ticket? ticket}) {
       return l.lLogin;
     case adminDeleteAction:
       return l.hdLog(ltr(label));
+    case adminEditAction:
+      final ref = ltr(label);
+      String status(String key) =>
+          DisplayStatus.values.where((s) => s.name == d[key]).map((s) => statusLabel(l, s)).firstOrNull ?? pick(key, '?');
+      String verdict(String key) =>
+          Verdict.values.where((v) => v.wire == d[key]).map((v) => v.code).firstOrNull ?? pick(key, '?');
+      return switch (d['kind']) {
+        EditKind.deviceInfo => l.lEditDevice(ref),
+        EditKind.deviceStatus => l.lEditStatus(ref, status('from'), status('to')),
+        EditKind.bonHeader => l.lEditBon(ref),
+        EditKind.bonAdd => l.lEditBonAdd(pick('units', '${e.ticketIds.length}'), ref),
+        EditKind.bonRemove => l.lEditBonRemove(pick('units', '${e.ticketIds.length}'), ref),
+        EditKind.returnHeader => l.lEditReturn(ref),
+        EditKind.returnVerdict => l.lEditVerdict(ref, ltr(verdict('from')), ltr(verdict('to'))),
+        _ => neutral,
+      };
     default:
       return neutral;
   }

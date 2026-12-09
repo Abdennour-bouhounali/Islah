@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../core/data/admin_delete.dart' show adminDeleteAction;
+import '../../core/data/admin_edit.dart' show adminEditAction;
 import '../../core/data/customer_edit.dart' show customerUpdateAction;
 import '../../core/data/queries.dart';
 import '../../core/models/soficlef_docs.dart';
@@ -28,6 +29,7 @@ enum JournalGroup {
     LogAction.userDelete,
     LogAction.authLogin,
   ]),
+  edits([adminEditAction]),
   deletions([adminDeleteAction]);
 
   const JournalGroup(this.actions);
@@ -39,6 +41,7 @@ enum JournalGroup {
         JournalGroup.shop => l.jrgShop,
         JournalGroup.handover => l.jrgHandover,
         JournalGroup.accounts => l.jrgAccounts,
+        JournalGroup.edits => l.jrgEdits,
         JournalGroup.deletions => l.hdDelete,
       };
 }

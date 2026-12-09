@@ -15,6 +15,7 @@ import '../../core/models/ticket_status.dart';
 import '../../core/widgets/ref_text.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../l10n/app_localizations.dart';
+import '../admin/admin_edit_sheets.dart';
 import '../admin/hard_delete.dart';
 import '../handover/handover_actions.dart';
 import 'widgets/check_sheets.dart';
@@ -267,8 +268,20 @@ class _TicketViewState extends ConsumerState<_TicketView> {
         appBar: AppBar(
           title: RefText(t.number),
           actions: [
-            if (isAdminOf(ref))
+            if (isAdminOf(ref)) ...[
+              AdminEditButton(
+                key: const Key('ticket-edit-device'),
+                tooltip: l.aeDevice,
+                onPressed: () => showDeviceInfoSheet(context, t),
+              ),
+              AdminEditButton(
+                key: const Key('ticket-edit-status'),
+                tooltip: l.aeStatus,
+                icon: Icons.swap_horiz,
+                onPressed: () => showDeviceStatusSheet(context, t),
+              ),
               HardDeleteButton(key: const Key('ticket-hard-delete'), onPressed: _hardDelete),
+            ],
           ],
         ),
         bottomNavigationBar: actions == null
@@ -301,8 +314,21 @@ class _TicketViewState extends ConsumerState<_TicketView> {
                 ),
               )
             else
-              for (final c in cycles)
+              for (final c in cycles) ...[
                 CycleCard(key: Key('cycle-${c.n}'), cycle: c),
+                // The admin corrects the verdict of a trip a return document answered.
+                if (c.returnId != null && isAdminOf(ref))
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton.icon(
+                      key: Key('cycle-verdict-${c.n}'),
+                      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                      onPressed: () => showVerdictSheet(context, t, c),
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: Text(l.aeVerdict),
+                    ),
+                  ),
+              ],
             _Section(l.secHist),
             logs.when(
               loading: () => const Padding(

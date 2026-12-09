@@ -14,6 +14,7 @@ import '../../core/widgets/ref_text.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/widgets/search_field.dart';
+import '../admin/admin_edit_sheets.dart';
 import '../admin/hard_delete.dart';
 import '../tickets/widgets/cycle_card.dart' show fmtDate, ltr;
 import 'widgets/bon_card.dart';
@@ -79,7 +80,30 @@ class ShipmentPage extends ConsumerWidget {
                   icon: const Icon(Icons.call_outlined),
                   onPressed: () => _call(context, sh.agent.phone),
                 ),
-              if (isAdminOf(ref))
+              if (isAdminOf(ref)) ...[
+                AdminEditButton(
+                  key: const Key('shipment-edit'),
+                  tooltip: t.aeBon,
+                  onPressed: () async {
+                    final router = GoRouter.of(context);
+                    final number = await showBonHeaderSheet(context, sh);
+                    if (number == null) return;
+                    // A renumbered bon lives at another address.
+                    if (number != sh.bonNumber) {
+                      router.pushReplacement(Routes.shipment(number));
+                    } else {
+                      ref.invalidate(shipmentTicketsProvider(bonNumber));
+                    }
+                  },
+                ),
+                AdminEditButton(
+                  key: const Key('shipment-add'),
+                  tooltip: t.aeBonAdd,
+                  icon: Icons.playlist_add,
+                  onPressed: () async {
+                    if (await showBonAddSheet(context, sh)) ref.invalidate(shipmentTicketsProvider(bonNumber));
+                  },
+                ),
                 HardDeleteButton(
                   key: const Key('shipment-hard-delete'),
                   onPressed: () async {
@@ -92,6 +116,7 @@ class ShipmentPage extends ConsumerWidget {
                     if (gone && router.canPop()) router.pop();
                   },
                 ),
+              ],
             ],
           ),
           body: ListView(
@@ -144,7 +169,7 @@ class ShipmentPage extends ConsumerWidget {
               tickets.when(
                 loading: () => const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
                 error: (_, _) => Text(t.errGeneric),
-                data: (list) => _DeviceList(tickets: list),
+                data: (list) => _DeviceList(tickets: list, bonNumber: sh.bonNumber),
               ),
               _Returns(bonNumber: sh.bonNumber),
             ],
@@ -181,13 +206,17 @@ class ShipmentPage extends ConsumerWidget {
   }
 }
 
-class _DeviceTile extends StatelessWidget {
-  const _DeviceTile({required this.ticket});
+class _DeviceTile extends ConsumerWidget {
+  const _DeviceTile({required this.ticket, required this.bonNumber});
   final Ticket ticket;
+  final String bonNumber;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    // The admin takes a device out of the bon while this bon is still its open trip.
+    final last = ticket.cycles.isEmpty ? null : ticket.cycles.last;
+    final removable = isAdminOf(ref) && last != null && last.bonNumber == bonNumber && last.returnId == null;
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: 8),
       child: Material(
@@ -220,7 +249,19 @@ class _DeviceTile extends StatelessWidget {
                     ),
                   ),
                   StatusPill(ticket.display),
-                  const Icon(Icons.chevron_right),
+                  if (removable)
+                    IconButton(
+                      key: Key('ship-remove-${ticket.id}'),
+                      tooltip: AppLocalizations.of(context).aeBonRemove,
+                      icon: const Icon(Icons.playlist_remove),
+                      onPressed: () async {
+                        if (await confirmBonRemove(context, bonNumber, ticket)) {
+                          ref.invalidate(shipmentTicketsProvider(bonNumber));
+                        }
+                      },
+                    )
+                  else
+                    const Icon(Icons.chevron_right),
                 ],
               ),
             ),
@@ -270,6 +311,12 @@ class _Returns extends ConsumerWidget {
                   ),
                 ),
                 if (admin)
+                  AdminEditButton(
+                    key: Key('return-edit-${r.id}'),
+                    tooltip: t.aeReturn,
+                    onPressed: () => showReturnHeaderSheet(context, r),
+                  ),
+                if (admin)
                   HardDeleteButton(
                     key: Key('return-hard-delete-${r.id}'),
                     onPressed: () => confirmHardDelete(
@@ -288,8 +335,9 @@ class _Returns extends ConsumerWidget {
 
 /// The devices of the bon, with a search box when there are many.
 class _DeviceList extends StatefulWidget {
-  const _DeviceList({required this.tickets});
+  const _DeviceList({required this.tickets, required this.bonNumber});
   final List<Ticket> tickets;
+  final String bonNumber;
 
   @override
   State<_DeviceList> createState() => _DeviceListState();
@@ -313,7 +361,7 @@ class _DeviceListState extends State<_DeviceList> {
             padding: const EdgeInsetsDirectional.only(bottom: 8),
             onChanged: (v) => setState(() => _q = v),
           ),
-        for (final tk in shown) _DeviceTile(ticket: tk),
+        for (final tk in shown) _DeviceTile(ticket: tk, bonNumber: widget.bonNumber),
       ],
     );
   }

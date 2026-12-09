@@ -762,6 +762,141 @@ describe('deletes: admin only, never the journal', () => {
   });
 });
 
+describe('admin corrections (admin_edit.dart)', () => {
+  /** One batch by `uid`: a log line with `action`, then `write(batch, fs, stamp)`. */
+  const corrected = (uid, action, write, ticketIds = []) => {
+    const fs = db(uid);
+    const logRef = doc(collection(fs, 'logs'));
+    const b = writeBatch(fs);
+    b.set(logRef, logLine(uid, action, ticketIds));
+    write(b, fs, stamp(uid, logRef.id));
+    return b.commit();
+  };
+
+  it('only the admin may write an admin.edit log line', async () => {
+    await assertFails(setDoc(doc(db('agent1'), 'logs/e1'), logLine('agent1', 'admin.edit')));
+    await assertSucceeds(setDoc(doc(db('admin1'), 'logs/e2'), logLine('admin1', 'admin.edit')));
+  });
+
+  const INFO = { productRef: 'DCD-800', fault: 'moteur', photoIds: ['p1'], search: ['dcd-800'] };
+
+  it('the admin corrects a device: reference, fault, photos', async () => {
+    const write = (b, fs, st) => b.update(doc(fs, 'tickets/tReceived'), { ...INFO, ...st });
+    await assertFails(corrected('agent1', 'ticket.update', write, ['tReceived']));
+    await assertFails(corrected('admin1', 'ticket.update', write, ['tReceived']));
+    await assertSucceeds(corrected('admin1', 'admin.edit', write, ['tReceived']));
+  });
+
+  it('the admin puts a device in any status, outside the table', async () => {
+    // received -> ready, and cancelled -> received, are not in the table.
+    const ready = (b, fs, st) => b.update(doc(fs, 'tickets/tReceived'), { status: 'ready', ...st });
+    await assertFails(corrected('admin1', 'ticket.update', ready, ['tReceived']));
+    await assertSucceeds(corrected('admin1', 'admin.edit', ready, ['tReceived']));
+    await assertSucceeds(
+      corrected('admin1', 'admin.edit', (b, fs, st) =>
+        b.update(doc(fs, 'tickets/tCancelled'), { status: 'received', cancelReason: null, ...st })),
+    );
+    // Taking a device out of a bon removes its last cycle.
+    await assertSucceeds(
+      corrected('admin1', 'admin.edit', (b, fs, st) =>
+        b.update(doc(fs, 'tickets/tAtSoficlef'), { status: 'received', cycles: [], cycleCount: 0, currentBon: null, ...st })),
+    );
+  });
+
+  it('a correction keeps the device well-formed and its identity', async () => {
+    const bad = (fields) =>
+      assertFails(corrected('admin1', 'admin.edit', (b, fs, st) => b.update(doc(fs, 'tickets/tReceived'), { ...fields, ...st })));
+    await bad({ number: 'R26-0001-9' });
+    await bad({ receptionId: 'rec2' });
+    await bad({ customer: { ...CUSTOMER, name: 'X' } });
+    await bad({ status: 'lost' });
+    await bad({ status: 'ready', missing: true });
+    await bad({ productRef: '' });
+    await bad({ cycles: [cycle(1, 'B-1')], cycleCount: 0 });
+  });
+
+  it('an agent cannot correct, even with an admin.edit log line of their own', async () => {
+    const fs = db('agent1');
+    const logRef = doc(collection(fs, 'logs'));
+    const b = writeBatch(fs);
+    b.set(logRef, logLine('agent1', 'admin.edit', ['tReceived']));
+    b.update(doc(fs, 'tickets/tReceived'), { ...INFO, ...stamp('agent1', logRef.id) });
+    await assertFails(b.commit());
+  });
+
+  it('the order follows: lines and counters only', async () => {
+    const lines = [{ ref: 'DCD-800', qty: 1, fault: 'moteur', photoIds: [] }];
+    await assertSucceeds(
+      corrected('admin1', 'admin.edit', (b, fs, st) => b.update(doc(fs, 'receptions/rec1'), { lines, ...st })),
+    );
+    // (Other lines than the admin just wrote: the same value would change nothing.)
+    await assertFails(
+      corrected('agent1', 'ticket.update', (b, fs, st) => b.update(doc(fs, 'receptions/rec1'), { lines: [], ...st })),
+    );
+    await assertFails(
+      corrected('admin1', 'admin.edit', (b, fs, st) => b.update(doc(fs, 'receptions/rec1'), { number: 'R26-0009', ...st })),
+    );
+  });
+
+  it('the admin corrects a bon: date, agent, devices', async () => {
+    const grown = {
+      date: Timestamp.fromDate(new Date('2026-11-05T09:00:00Z')),
+      agent: { id: 'a2', firstName: 'Samir', lastName: 'H', phone: '' },
+      ticketIds: ['tAtSoficlef', 'tReceived'],
+      lines: [{ ref: 'DCD-771', qty: 2, ticketIds: ['tAtSoficlef', 'tReceived'] }],
+      unitCount: 2,
+      returnedCount: 0,
+      status: 'open',
+    };
+    const write = (fields) => (b, fs, st) => b.update(doc(fs, 'shipments/B-1'), { ...fields, ...st });
+    await assertFails(corrected('agent1', 'ticket.update', write(grown)));
+    await assertFails(corrected('admin1', 'shipment.create', write(grown)));
+    // Counters must stay true to the list.
+    await assertFails(corrected('admin1', 'admin.edit', write({ ...grown, unitCount: 5 })));
+    await assertFails(corrected('admin1', 'admin.edit', write({ ...grown, returnedCount: 2, status: 'open' })));
+    await assertFails(corrected('admin1', 'admin.edit', write({ ...grown, ticketIds: [], lines: [], unitCount: 0, status: 'closed' })));
+    await assertFails(corrected('admin1', 'admin.edit', write({ ...grown, createdBy: 'admin2' })));
+    await assertSucceeds(corrected('admin1', 'admin.edit', write(grown)));
+  });
+
+  it('the admin renumbers a bon: written under the new number, the old one deleted', async () => {
+    let old;
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      old = (await getDoc(doc(ctx.firestore(), 'shipments/B-2X'))).data();
+    });
+    const moved = (number) => (b, fs, st) => {
+      b.set(doc(fs, 'shipments', number), { ...old, bonNumber: number, ...st });
+      b.delete(doc(fs, 'shipments/B-2X'));
+      b.update(doc(fs, 'tickets/tAtSoficlef2'), {
+        cycles: [cycle(1, 'B-1', { verdict: 'HG' }), cycle(2, number)], currentBon: number, ...st,
+      });
+    };
+    await assertFails(corrected('agent1', 'ticket.update', moved('B-9')));
+    await assertSucceeds(corrected('admin1', 'admin.edit', moved('B-9')));
+    // The document must carry its own number.
+    await assertFails(
+      corrected('admin1', 'admin.edit', (b, fs, st) => b.set(doc(fs, 'shipments/B-10'), { ...old, bonNumber: 'B-11', ...st })),
+    );
+  });
+
+  it('the admin corrects a return document', async () => {
+    const fixed = {
+      docNumber: 'RT-9',
+      date: Timestamp.fromDate(new Date('2026-11-22T09:00:00Z')),
+      units: [{ ticketId: 'tReady', bonNumber: 'B-1', ref: 'DCD-771', verdict: 'norepar', intervention: null }],
+      receivedCount: 1,
+      missingCount: 0,
+    };
+    const write = (fields) => (b, fs, st) => b.update(doc(fs, 'returns/r0'), { ...fields, ...st });
+    await assertFails(corrected('agent1', 'ticket.update', write(fixed)));
+    await assertFails(corrected('admin1', 'return.create', write(fixed)));
+    await assertFails(corrected('admin1', 'admin.edit', write({ ...fixed, missingCount: 3 })));
+    await assertFails(corrected('admin1', 'admin.edit', write({ ...fixed, docNumber: '' })));
+    await assertFails(corrected('admin1', 'admin.edit', write({ ...fixed, createdBy: 'admin2' })));
+    await assertSucceeds(corrected('admin1', 'admin.edit', write(fixed)));
+  });
+});
+
 describe('receptions', () => {
   it('reception without log line is denied', async () => {
     await assertFails(

@@ -13,6 +13,7 @@ import '../../features/auth/session_controller.dart';
 import '../models/people.dart';
 import 'account_service.dart';
 import 'admin_delete.dart';
+import 'admin_edit.dart';
 import 'contracts.dart';
 import 'customer_edit.dart';
 import 'handover_contracts.dart';
@@ -129,6 +130,9 @@ final photoStoreProvider = Provider<PhotoStore>((ref) => FirestorePhotoStore(ref
 
 /// Admin-only permanent deletion.
 final adminDeleteProvider = Provider<AdminDelete>((ref) => FirestoreAdminDelete(ref.watch(firestoreProvider)));
+
+/// Admin-only corrections of devices, bons and return documents.
+final adminEditProvider = Provider<AdminEdit>((ref) => FirestoreAdminEdit(ref.watch(firestoreProvider)));
 
 /// Self-service username / password changes of the signed-in user.
 final accountServiceProvider = Provider<AccountService>(

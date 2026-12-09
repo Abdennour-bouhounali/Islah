@@ -1607,4 +1607,115 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accPwDone => 'تم تغيير كلمة السر';
+
+  @override
+  String get aeMenu => 'تصحيح (المدير)';
+
+  @override
+  String get aeDevice => 'تعديل معلومات الجهاز';
+
+  @override
+  String get aeStatus => 'تغيير الحالة';
+
+  @override
+  String get aeBon => 'تعديل الوصل';
+
+  @override
+  String get aeBonAdd => 'إضافة أجهزة إلى الوصل';
+
+  @override
+  String aeBonAddN(String n) {
+    return 'إضافة ($n)';
+  }
+
+  @override
+  String get aeBonAddNone => 'لا توجد أجهزة تنتظر الإرسال';
+
+  @override
+  String get aeBonRemove => 'إخراج من الوصل';
+
+  @override
+  String aeBonRemoveAsk(String number) {
+    return 'إخراج $number من هذا الوصل؟ يعود الجهاز كأنه لم يُرسَل معه.';
+  }
+
+  @override
+  String get aeReturn => 'تعديل وثيقة الإرجاع';
+
+  @override
+  String get aeVerdict => 'تصحيح القرار';
+
+  @override
+  String get aeAddPhoto => 'إضافة صورة';
+
+  @override
+  String get aeStatusWarn =>
+      'هذا التغيير يتجاوز المسار العادي للجهاز. يُسجَّل في السجل مع السبب.';
+
+  @override
+  String get aeVerdictNote =>
+      'ما دام الجهاز في مكانه، حالته تتبع القرار الجديد.';
+
+  @override
+  String get aeReasonReq => 'اكتب السبب';
+
+  @override
+  String get aeRefReq => 'اكتب المرجع';
+
+  @override
+  String get aeDone => 'تم التصحيح';
+
+  @override
+  String get aeErrNoBon => 'هذا الجهاز لم يخرج في أي وصل: أضفه إلى وصل';
+
+  @override
+  String get aeErrReturned =>
+      'لهذا الجهاز قرار في هذا الوصل: صحّح الإرجاع أولًا';
+
+  @override
+  String get aeErrLastUnit => 'لا يمكن ترك الوصل فارغًا: احذف الوصل';
+
+  @override
+  String get aeErrSuperseded => 'وثيقة إرجاع أحدث تخص هذا الجهاز: صحّحها هي';
+
+  @override
+  String get aeErrMovedOn => 'الجهاز تجاوز هذه المرحلة: لا يمكن تغيير NO LIVRE';
+
+  @override
+  String get jrgEdits => 'تصحيحات المدير';
+
+  @override
+  String lEditDevice(String label) {
+    return 'صحّح معلومات $label';
+  }
+
+  @override
+  String lEditStatus(String label, String from, String to) {
+    return 'غيّر حالة $label: $from ← $to';
+  }
+
+  @override
+  String lEditBon(String label) {
+    return 'صحّح الوصل $label';
+  }
+
+  @override
+  String lEditBonAdd(String n, String label) {
+    return 'أضاف أجهزة ($n) إلى الوصل $label';
+  }
+
+  @override
+  String lEditBonRemove(String n, String label) {
+    return 'أخرج أجهزة ($n) من الوصل $label';
+  }
+
+  @override
+  String lEditReturn(String label) {
+    return 'صحّح الإرجاع $label';
+  }
+
+  @override
+  String lEditVerdict(String label, String from, String to) {
+    return 'صحّح قرار $label: $from ← $to';
+  }
 }

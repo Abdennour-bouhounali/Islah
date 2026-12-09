@@ -2521,6 +2521,186 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم تغيير كلمة السر'**
   String get accPwDone;
+
+  /// No description provided for @aeMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصحيح (المدير)'**
+  String get aeMenu;
+
+  /// No description provided for @aeDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل معلومات الجهاز'**
+  String get aeDevice;
+
+  /// No description provided for @aeStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الحالة'**
+  String get aeStatus;
+
+  /// No description provided for @aeBon.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الوصل'**
+  String get aeBon;
+
+  /// No description provided for @aeBonAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة أجهزة إلى الوصل'**
+  String get aeBonAdd;
+
+  /// No description provided for @aeBonAddN.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ({n})'**
+  String aeBonAddN(String n);
+
+  /// No description provided for @aeBonAddNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أجهزة تنتظر الإرسال'**
+  String get aeBonAddNone;
+
+  /// No description provided for @aeBonRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخراج من الوصل'**
+  String get aeBonRemove;
+
+  /// No description provided for @aeBonRemoveAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخراج {number} من هذا الوصل؟ يعود الجهاز كأنه لم يُرسَل معه.'**
+  String aeBonRemoveAsk(String number);
+
+  /// No description provided for @aeReturn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل وثيقة الإرجاع'**
+  String get aeReturn;
+
+  /// No description provided for @aeVerdict.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصحيح القرار'**
+  String get aeVerdict;
+
+  /// No description provided for @aeAddPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صورة'**
+  String get aeAddPhoto;
+
+  /// No description provided for @aeStatusWarn.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا التغيير يتجاوز المسار العادي للجهاز. يُسجَّل في السجل مع السبب.'**
+  String get aeStatusWarn;
+
+  /// No description provided for @aeVerdictNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما دام الجهاز في مكانه، حالته تتبع القرار الجديد.'**
+  String get aeVerdictNote;
+
+  /// No description provided for @aeReasonReq.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب السبب'**
+  String get aeReasonReq;
+
+  /// No description provided for @aeRefReq.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المرجع'**
+  String get aeRefReq;
+
+  /// No description provided for @aeDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التصحيح'**
+  String get aeDone;
+
+  /// No description provided for @aeErrNoBon.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الجهاز لم يخرج في أي وصل: أضفه إلى وصل'**
+  String get aeErrNoBon;
+
+  /// No description provided for @aeErrReturned.
+  ///
+  /// In ar, this message translates to:
+  /// **'لهذا الجهاز قرار في هذا الوصل: صحّح الإرجاع أولًا'**
+  String get aeErrReturned;
+
+  /// No description provided for @aeErrLastUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن ترك الوصل فارغًا: احذف الوصل'**
+  String get aeErrLastUnit;
+
+  /// No description provided for @aeErrSuperseded.
+  ///
+  /// In ar, this message translates to:
+  /// **'وثيقة إرجاع أحدث تخص هذا الجهاز: صحّحها هي'**
+  String get aeErrSuperseded;
+
+  /// No description provided for @aeErrMovedOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز تجاوز هذه المرحلة: لا يمكن تغيير NO LIVRE'**
+  String get aeErrMovedOn;
+
+  /// No description provided for @jrgEdits.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصحيحات المدير'**
+  String get jrgEdits;
+
+  /// No description provided for @lEditDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحّح معلومات {label}'**
+  String lEditDevice(String label);
+
+  /// No description provided for @lEditStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر حالة {label}: {from} ← {to}'**
+  String lEditStatus(String label, String from, String to);
+
+  /// No description provided for @lEditBon.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحّح الوصل {label}'**
+  String lEditBon(String label);
+
+  /// No description provided for @lEditBonAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضاف أجهزة ({n}) إلى الوصل {label}'**
+  String lEditBonAdd(String n, String label);
+
+  /// No description provided for @lEditBonRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرج أجهزة ({n}) من الوصل {label}'**
+  String lEditBonRemove(String n, String label);
+
+  /// No description provided for @lEditReturn.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحّح الإرجاع {label}'**
+  String lEditReturn(String label);
+
+  /// No description provided for @lEditVerdict.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحّح قرار {label}: {from} ← {to}'**
+  String lEditVerdict(String label, String from, String to);
 }
 
 class _AppLocalizationsDelegate
