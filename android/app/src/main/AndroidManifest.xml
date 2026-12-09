@@ -2,6 +2,8 @@
     <!-- Firestore / Auth. Declared here, not only in the debug manifest, so
          release builds never depend on the merge of a debug-only file. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Status-change notifications (Android 13+ asks the user). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <!-- allowBackup="false": the Firestore offline cache holds customer phones
          and device photos; it must not leave the phone in an Android backup.
@@ -34,6 +36,14 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Notifications that arrive while the app is closed: channel (created
+             in lib/features/push/push_notifications.dart) and status bar icon. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="status_changes" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_islah" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -1,0 +1,13 @@
+# Islah push sender. Deploy: see worker/README.md.
+name = "islah-push"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+# No public URL: the Worker only runs on its schedule.
+workers_dev = false
+
+[triggers]
+crons = ["* * * * *"] # every minute
+
+[observability]
+enabled = true

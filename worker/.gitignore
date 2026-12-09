@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.dev.vars
+# The Firebase service account key must never be committed.
+*firebase-adminsdk*.json
+*service-account*.json
